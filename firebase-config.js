@@ -20,6 +20,12 @@ const auth = firebase.auth();
 const db = firebase.firestore();
 const storage = firebase.storage();
 
+// ✅ Persistance Firebase : l'utilisateur reste connecté indéfiniment
+// (Pas besoin de stocker le mot de passe — c'est Firebase qui gère)
+auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
+    .then(() => console.log('✅ Persistance Firebase LOCAL activée'))
+    .catch(err => console.warn('⚠️ Erreur persistance:', err));
+
 // Activer la persistance offline
 db.enablePersistence()
     .then(() => console.log('📱 Mode hors ligne activé'))
