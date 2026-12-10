@@ -5,6 +5,7 @@
 /* ✅ MODIFIÉ : outils visibles mobile + marges 0 + produits auto height */
 /* ✅ MODIFIÉ : recherche moderne + steps modernes + bouton flèche en haut */
 /* ✅ MODIFIÉ : bouton flèche en 1ère COUCHE ABSOLUE (z-index max) */
+/* ✅ MODIFIÉ : style visuel inspiré de l'image (boutons 3D doux, dégradés, ombres) */
 
 :root {
     --white: #FFFFFF;
@@ -726,8 +727,6 @@ body {
 ✅ POS SYSTEM
 ============================================================ */
 
-/* ✅ MODIFIÉ : height:auto + min-height:100vh + max-height:none + padding-bottom:140px
-   → permet au scroll d'atteindre le bouton Valider en bas du panier */
 #dynamicContent {
     overflow-y: auto !important;
     overflow-x: hidden !important;
@@ -738,7 +737,6 @@ body {
     position: relative !important;
 }
 
-/* ✅ MODIFIÉ : padding latéral 0 pour 100% largeur */
 .pos-container {
     display: flex !important;
     flex-direction: column !important;
@@ -826,7 +824,6 @@ body {
     height: auto !important;
 }
 
-/* ✅ MODIFIÉ : height:auto (au lieu de 75vh) + max-height 55vh sur mobile */
 .pos-products-panel {
     width: 100% !important;
     min-width: 0 !important;
@@ -845,8 +842,6 @@ body {
     transition: background 0.3s ease, border-color 0.3s ease;
 }
 
-/* ✅ MODIFIÉ PANIER PANEL : overflow:visible (au lieu de hidden) + max-height:none
-   → le footer/bouton Valider n'est plus clippé */
 .pos-cart-panel {
     position: static !important;
     width: 100% !important;
@@ -1091,7 +1086,6 @@ body {
 
 #posToggleToolsBtn.active { background: #EF4444 !important; }
 
-/* ✅ MODIFIÉ : plus de display:none — TOUJOURS VISIBLE */
 #posToolsContainer {
     display: flex !important;
     flex-direction: column !important;
@@ -1114,7 +1108,6 @@ body {
     border: 1px solid var(--border) !important;
 }
 
-/* ✅ MODIFIÉ : recherche/micro/tables/en ligne TOUJOURS visibles */
 #posSearchInput { display: flex !important; }
 #posMicBtn { display: flex !important; }
 .pos-categories-bar { display: flex !important; }
@@ -1129,8 +1122,6 @@ body {
     display: flex !important;
 }
 
-/* ✅ MODIFIÉ ARTICLES PANIER : max-height:none (au lieu de 350px)
-   → le panier n'est plus bridé, il prend la hauteur nécessaire (min 280px) */
 .pos-cart-items {
     flex: 1 1 auto !important;
     overflow-y: auto !important;
@@ -1706,7 +1697,6 @@ button .fa-brands {
 ✅ CLIENT - POS IDENTIQUE À L'ADMIN
 ============================================================ */
 
-/* ✅ MODIFIÉ : height:auto + min-height:100vh + max-height:none (même correction que #dynamicContent) */
 #clientDynamicContent {
     overflow-y: auto !important;
     overflow-x: hidden !important;
@@ -1717,7 +1707,6 @@ button .fa-brands {
     position: relative !important;
 }
 
-/* ✅ MODIFIÉ : padding latéral 0 pour 100% largeur */
 #clientDynamicContent .pos-container {
     display: flex !important;
     flex-direction: column !important;
@@ -1815,7 +1804,6 @@ button .fa-brands {
     flex: none !important;
 }
 
-/* ✅ MODIFIÉ : overflow:visible + max-height:none (même correction que .pos-cart-panel) */
 #clientDynamicContent .pos-cart-panel {
     position: static !important;
     width: 100% !important;
@@ -1983,7 +1971,6 @@ button .fa-brands {
 
 #clientDynamicContent .pos-cat-btn img { max-width: 20px !important; max-height: 20px !important; border-radius: 4px !important; object-fit: contain !important; }
 
-/* ✅ MODIFIÉ : max-height:none + min-height:280px (même correction que .pos-cart-items) */
 #clientDynamicContent .pos-cart-items {
     flex: 1 1 auto !important;
     overflow-y: auto !important;
@@ -2237,7 +2224,6 @@ button .fa-brands {
    pour sortir physiquement le bouton du stacking context
 ============================================================ */
 
-/* Bouton flèche universel — cible les 2 versions (classe + onclick) */
 .pos-scroll-top-btn,
 button[onclick*="scrollIntoView"] {
     position: fixed !important;
@@ -2285,14 +2271,12 @@ button[onclick*="scrollIntoView"]:active {
     transform: translateZ(0) scale(0.94) !important;
 }
 
-/* Modales EN DESSOUS du bouton (bouton reste cliquable par-dessus) */
 .modal,
 .modal-overlay,
 #modalOverlay {
     z-index: 9998 !important;
 }
 
-/* Mobile : plus petit mais 1ère couche absolue */
 @media (max-width: 768px) {
     .pos-scroll-top-btn,
     button[onclick*="scrollIntoView"] {
@@ -2315,7 +2299,6 @@ button[onclick*="scrollIntoView"]:active {
     }
 }
 
-/* Dark mode */
 [data-theme="dark"] .pos-scroll-top-btn,
 [data-theme="dark"] button[onclick*="scrollIntoView"] {
     border-color: #1C2333 !important;
