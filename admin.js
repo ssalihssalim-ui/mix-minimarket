@@ -74,86 +74,127 @@ if (val instanceof Date) return val;
 return null;
 }
 
-// ==================== 🎨 STYLE DASHBOARD PRO MINIMALISTE ====================
+// ==================== 🎨 STYLE DASHBOARD PRO MINIMALISTE (STYLE IMAGE) ====================
 function injectAdminStyles() {
     var styleId = 'admin-dashboard-pro';
     if (document.getElementById(styleId)) return;
     var style = document.createElement('style');
     style.id = styleId;
     style.textContent = `
-        #dashboardPage { background: #F7F8FA !important; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important; color: #1A1D1F; }
-        .dash-welcome { background: #FFFFFF; border-radius: 14px; padding: 22px 24px; margin-bottom: 18px; border: 1px solid #EAECEF; box-shadow: 0 1px 3px rgba(0,0,0,0.04); display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
-        .dash-welcome h1 { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.4px; color: #1A1D1F; margin: 0 0 4px 0; line-height: 1.2; }
-        .dash-welcome p { margin: 0; font-size: 0.88rem; color: #6F767E; font-weight: 500; }
-        .dash-welcome-badge { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; background: #EFF6FF; color: #2563EB; border-radius: 999px; font-size: 0.78rem; font-weight: 700; white-space: nowrap; border: 1px solid #BFDBFE; }
-        .dash-welcome-badge i { font-size: 0.75rem; }
-        .dash-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 18px; }
-        .dash-kpi { background: #FFFFFF; border: 1px solid #EAECEF; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); transition: all 0.2s ease; }
-        .dash-kpi:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
-        .dash-kpi-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.05rem; flex-shrink: 0; background: #EFF6FF; color: #2563EB; }
-        .dash-kpi-label { font-size: 0.72rem; font-weight: 700; color: #6F767E; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin: 0; }
-        .dash-kpi-value { font-size: 1.4rem; font-weight: 800; color: #1A1D1F; letter-spacing: -0.5px; line-height: 1.1; display: block; margin-top: 2px; }
-        .smart-alert-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-bottom: 18px; }
-        .smart-alert-card { background: #FFFFFF; border-radius: 14px; padding: 18px; border: 1px solid #EAECEF; box-shadow: 0 1px 3px rgba(0,0,0,0.04); transition: all 0.2s ease; }
-        .smart-alert-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.06); transform: translateY(-2px); }
-        .smart-alert-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
-        .smart-alert-header h4 { margin: 0; font-size: 0.95rem; font-weight: 700; color: #1A1D1F; letter-spacing: -0.2px; }
-        .smart-alert-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: #EFF6FF; color: #2563EB; }
-        .smart-alert-icon i { font-size: 1rem; }
-        .smart-alert-badges { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
-        .smart-badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; white-space: nowrap; border: 1px solid #EAECEF; background: #F8FAFC; color: #64748B; }
-        .smart-badge.red { background: #FEF2F2; color: #B91C1C; border-color: #FECACA; }
-        .smart-badge.orange { background: #FFFBEB; color: #92400E; border-color: #FDE68A; }
-        .smart-badge.yellow { background: #FEFCE8; color: #713F12; border-color: #FDE68A; }
+        /* === RESET & BASE === */
+        body { background: #F8FAFC !important; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important; }
+        #dashboardPage { color: #0F172A; padding: 20px; }
+
+        /* === HEADER (Welcome) === */
+        .dash-welcome { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px; }
+        .dash-welcome h1 { font-size: 1.8rem; font-weight: 800; letter-spacing: -0.5px; color: #0F172A; margin: 0; }
+        .dash-welcome p { margin: 4px 0 0 0; font-size: 0.9rem; color: #64748B; font-weight: 500; }
+        .header-actions { display: flex; gap: 12px; align-items: center; }
+        .search-bar { display: flex; align-items: center; background: #F1F5F9; border-radius: 12px; padding: 10px 16px; gap: 10px; border: 1px solid transparent; transition: 0.2s; }
+        .search-bar:focus-within { background: #FFF; border-color: #2563EB; box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+        .search-bar input { border: none; background: transparent; outline: none; font-size: 0.9rem; color: #0F172A; width: 200px; font-family: inherit; }
+        .search-bar i { color: #94A3B8; }
+        .btn-calendar { background: #FFF; color: #2563EB; border: 1px solid #E2E8F0; border-radius: 12px; padding: 10px 18px; font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 8px; }
+        .btn-calendar:hover { background: #EFF6FF; border-color: #BFDBFE; }
+
+        /* === KPI GRID === */
+        .dash-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 24px; }
+        .dash-kpi { background: #FFFFFF; border-radius: 16px; padding: 24px; border: 1px solid #F1F5F9; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02); display: flex; flex-direction: column; gap: 12px; transition: transform 0.2s ease; }
+        .dash-kpi:hover { transform: translateY(-2px); }
+        .dash-kpi.primary { background: #2563EB; color: white; border: none; }
+        .dash-kpi.primary .dash-kpi-label { color: #DBEAFE; }
+        .dash-kpi.primary .dash-kpi-value { color: #FFF; }
+        .dash-kpi.primary .dash-kpi-icon { background: #3B82F6; color: #FFF; }
+        .dash-kpi.primary .badge-delta { background: rgba(255,255,255,0.2); color: #FFF; }
+        .dash-kpi-header { display: flex; justify-content: space-between; align-items: flex-start; }
+        .dash-kpi-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; background: #EFF6FF; color: #2563EB; }
+        .dash-kpi-label { font-size: 0.85rem; font-weight: 600; color: #64748B; text-transform: uppercase; letter-spacing: 0.5px; }
+        .dash-kpi-value { font-size: 1.8rem; font-weight: 800; color: #0F172A; letter-spacing: -0.5px; line-height: 1.2; }
+        .badge-delta { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 8px; font-size: 0.75rem; font-weight: 700; background: #D1FAE5; color: #065F46; }
+
+        /* === ALERTES INTELLIGENTES === */
+        .smart-alert-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-bottom: 24px; }
+        .smart-alert-card { background: #FFF; border-radius: 16px; padding: 20px; border: 1px solid #F1F5F9; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02); }
+        .smart-alert-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+        .smart-alert-header h4 { margin: 0; font-size: 1rem; font-weight: 700; color: #0F172A; }
+        .smart-alert-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: #EFF6FF; color: #2563EB; font-size: 1rem; }
+        .smart-badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 8px; font-size: 0.7rem; font-weight: 700; }
+        .smart-badge.red { background: #FEE2E2; color: #B91C1C; }
+        .smart-badge.orange { background: #FEF3C7; color: #92400E; }
+        .smart-badge.green { background: #D1FAE5; color: #065F46; }
+        .smart-badge.yellow { background: #FEFCE8; color: #713F12; border: 1px solid #FDE68A; }
         .smart-alert-summary { font-size: 0.82rem; color: #6F767E; line-height: 1.5; font-weight: 500; }
         .smart-alert-summary strong { color: #1A1D1F; font-weight: 700; }
         .smart-forecast-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
         .smart-forecast-item { background: #F7F8FA; border-radius: 10px; padding: 10px 12px; border: 1px solid #EAECEF; }
         .smart-forecast-item .label { display: block; font-size: 0.68rem; color: #6F767E; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 3px; }
         .smart-forecast-item .value { display: block; font-size: 1.15rem; font-weight: 800; letter-spacing: -0.4px; color: #1A1D1F; }
+
+        /* === SECTIONS === */
         .dash-section { background: #FFFFFF; border-radius: 14px; border: 1px solid #EAECEF; padding: 20px; margin-bottom: 18px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
         .dash-section-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
         .dash-section-title { display: flex; align-items: center; gap: 10px; font-size: 1rem; font-weight: 800; color: #1A1D1F; letter-spacing: -0.3px; margin: 0; }
-        .dash-section-title i { width: 32px; height: 32px; border-radius: 8px; background: #EFF6FF; color: #2563EB; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; }
         .dash-section-subtitle { font-size: 0.8rem; color: #6F767E; font-weight: 500; margin-top: 2px; }
         .dash-btn-refresh { background: #F8FAFC; color: #6F767E; border: 1px solid #EAECEF; border-radius: 8px; padding: 7px 14px; font-size: 0.78rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s ease; font-family: inherit; }
         .dash-btn-refresh:hover { background: #2563EB; color: #fff; border-color: #2563EB; transform: translateY(-1px); }
-        .quick-access-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
-        .qa-tile { cursor: pointer; background: #FFFFFF; border: 1px solid #EAECEF; border-radius: 12px; padding: 16px 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; transition: all 0.2s ease; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
-        .qa-tile:hover { transform: translateY(-3px); border-color: #BFDBFE; box-shadow: 0 4px 12px rgba(37,99,235,0.08); }
-        .qa-tile-icon { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; background: #EFF6FF; color: #2563EB; transition: all 0.2s ease; }
-        .qa-tile:hover .qa-tile-icon { background: #2563EB; color: #FFFFFF; }
-        .qa-tile-label { font-weight: 700; font-size: 0.82rem; color: #1A1D1F; line-height: 1.2; }
-        .qa-tile-desc { font-size: 0.68rem; color: #6F767E; font-weight: 500; line-height: 1.3; }
-        #dashboardPage .table-container { background: #FFFFFF; border-radius: 10px; overflow-x: auto; border: 1px solid #EAECEF; }
-        #dashboardPage .data-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-        #dashboardPage .data-table thead th { background: #F8FAFC !important; color: #64748B !important; font-size: 0.7rem !important; text-transform: uppercase !important; letter-spacing: 0.5px !important; font-weight: 700 !important; padding: 12px 14px !important; border-bottom: 1.5px solid #EAECEF !important; text-align: left; }
-        #dashboardPage .data-table tbody td { padding: 12px 14px !important; font-size: 0.85rem !important; color: #1A1D1F !important; border-bottom: 1px solid #F1F5F9 !important; vertical-align: middle !important; }
-        #dashboardPage .data-table tbody tr:last-child td { border-bottom: none !important; }
-        #dashboardPage .data-table tbody tr:hover td { background: #FAFBFC !important; }
-        #dashboardPage .btn-add { padding: 6px 14px !important; border-radius: 8px !important; font-size: 0.75rem !important; font-weight: 700 !important; background: #2563EB !important; color: #FFFFFF !important; border: none !important; cursor: pointer !important; box-shadow: 0 1px 3px rgba(37,99,235,0.2) !important; transition: all 0.2s ease !important; display: inline-flex !important; align-items: center !important; gap: 5px !important; font-family: inherit !important; }
-        #dashboardPage .btn-add:hover { background: #1D4ED8 !important; transform: translateY(-1px) !important; box-shadow: 0 4px 10px rgba(37,99,235,0.3) !important; }
-        #dashboardPage .btn-delete { padding: 6px 14px !important; border-radius: 8px !important; font-size: 0.75rem !important; font-weight: 700 !important; background: #F8FAFC !important; color: #6F767E !important; border: 1px solid #EAECEF !important; cursor: pointer !important; transition: all 0.2s ease !important; display: inline-flex !important; align-items: center !important; gap: 5px !important; font-family: inherit !important; }
-        #dashboardPage .btn-delete:hover { background: #1A1D1F !important; color: #FFFFFF !important; border-color: #1A1D1F !important; transform: translateY(-1px) !important; }
-        #dashboardPage .status-warning { background: #F8FAFC !important; color: #6F767E !important; padding: 3px 10px !important; border-radius: 6px !important; font-size: 0.72rem !important; font-weight: 700 !important; border: 1px solid #EAECEF !important; display: inline-block !important; text-transform: capitalize !important; }
+
+        /* === ACCÈS RAPIDE === */
+        .quick-access-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+        .qa-tile { cursor: pointer; background: #FFF; border: 1px solid #F1F5F9; border-radius: 14px; padding: 16px 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; transition: all 0.2s ease; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+        .qa-tile:hover { transform: translateY(-3px); border-color: #BFDBFE; box-shadow: 0 8px 16px rgba(37,99,235,0.08); }
+        .qa-tile-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; background: #EFF6FF; color: #2563EB; transition: 0.2s; }
+        .qa-tile:hover .qa-tile-icon { background: #2563EB; color: #FFF; }
+        .qa-tile-label { font-weight: 700; font-size: 0.9rem; color: #0F172A; }
+        .qa-tile-desc { font-size: 0.75rem; color: #64748B; font-weight: 500; }
+
+        /* === TABLES === */
+        #dashboardPage .table-container { background: #FFF; border-radius: 16px; overflow-x: auto; border: 1px solid #F1F5F9; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02); }
+        #dashboardPage .data-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        #dashboardPage .data-table thead th { background: #F8FAFC; color: #64748B; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; padding: 14px 20px; border-bottom: 1px solid #F1F5F9; text-align: left; }
+        #dashboardPage .data-table tbody td { padding: 16px 20px; color: #0F172A; border-bottom: 1px solid #F1F5F9; vertical-align: middle; }
+        #dashboardPage .data-table tbody tr:last-child td { border-bottom: none; }
+        #dashboardPage .data-table tbody tr:hover td { background: #F8FAFC; }
+
+        /* === BOUTONS === */
+        .btn-add { padding: 10px 20px; border-radius: 10px; font-size: 0.85rem; font-weight: 600; background: #2563EB; color: #FFF; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: 0.2s; font-family: inherit; }
+        .btn-add:hover { background: #1D4ED8; transform: translateY(-1px); }
+        .btn-delete { padding: 10px 20px; border-radius: 10px; font-size: 0.85rem; font-weight: 600; background: #F1F5F9; color: #64748B; border: 1px solid #E2E8F0; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: 0.2s; font-family: inherit; }
+        .btn-delete:hover { background: #FEE2E2; color: #B91C1C; border-color: #FECACA; }
+        .status-warning { background: #F8FAFC; color: #6F767E; padding: 3px 10px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; border: 1px solid #EAECEF; display: inline-block; text-transform: capitalize; }
+
+        /* === ANIMATIONS === */
         @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
         .dash-welcome, .dash-kpi, .smart-alert-card, .dash-section { animation: fadeUp 0.35s ease both; }
-        @media (max-width: 1024px) { .dash-welcome { padding: 20px; } .dash-welcome h1 { font-size: 1.2rem; } .dash-kpi-grid { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); } .quick-access-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); } }
+
+        /* === RESPONSIVE === */
+        @media (max-width: 1024px) {
+            .dash-welcome h1 { font-size: 1.4rem; }
+            .dash-kpi-grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+            .quick-access-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+        }
         @media (max-width: 768px) {
             #dashboardPage { padding: 0 2px; }
-            .dash-welcome { padding: 16px; border-radius: 12px; flex-direction: column; align-items: flex-start; gap: 10px; }
-            .dash-welcome h1 { font-size: 1.1rem; }
+            .dash-welcome { flex-direction: column; align-items: flex-start; gap: 10px; }
+            .dash-welcome h1 { font-size: 1.2rem; }
+            .search-bar { display: none; }
             .dash-kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
-            .dash-kpi { padding: 14px; gap: 8px; }
-            .dash-kpi-value { font-size: 1.1rem; }
+            .dash-kpi { padding: 16px; gap: 8px; }
+            .dash-kpi-value { font-size: 1.3rem; }
             .smart-alert-grid { grid-template-columns: 1fr; gap: 10px; }
             .dash-section { padding: 14px; }
             .quick-access-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
             .qa-tile { padding: 12px 6px; gap: 6px; border-radius: 10px; }
             .qa-tile-desc { display: none; }
         }
-        @media (max-width: 480px) { .dash-kpi-grid { gap: 8px; } .quick-access-grid { grid-template-columns: repeat(2, 1fr); gap: 6px; } .smart-forecast-grid { grid-template-columns: 1fr; } }
-        @media (min-width: 1600px) { .dash-kpi-grid { grid-template-columns: repeat(5, 1fr); } .quick-access-grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); } }
+        @media (max-width: 480px) {
+            .dash-kpi-grid { gap: 8px; }
+            .quick-access-grid { grid-template-columns: repeat(2, 1fr); gap: 6px; }
+            .smart-forecast-grid { grid-template-columns: 1fr; }
+        }
+        @media (min-width: 1600px) {
+            .dash-kpi-grid { grid-template-columns: repeat(4, 1fr); }
+            .quick-access-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+        }
 
         /* ============================================================ */
         /* 🆕 📅 CALENDRIER PRO — 90% de la page                        */
@@ -212,7 +253,6 @@ function injectAdminStyles() {
         .dcp-event-desc { font-size: 12px; opacity: 0.9; }
         .dcp-empty { text-align: center; padding: 40px; background: white; border-radius: 14px; border: 1px dashed #CBD5E1; color: #94A3B8; }
         .dcp-empty i { font-size: 2.5rem; display: block; margin-bottom: 10px; opacity: 0.5; }
-        /* 🆕 Alarme imminente */
         .dcp-event-card.alarm-soon { box-shadow: 0 0 0 3px #F59E0B, 0 4px 12px rgba(245,158,11,0.3); animation: pulseAlarm 1.5s ease-in-out infinite; }
         @keyframes pulseAlarm { 0%,100% { box-shadow: 0 0 0 3px #F59E0B, 0 4px 12px rgba(245,158,11,0.3); } 50% { box-shadow: 0 0 0 5px #FBBF24, 0 4px 16px rgba(245,158,11,0.5); } }
         .dcp-alarm-badge { display: inline-flex; align-items: center; gap: 4px; background: #FEF3C7; color: #B45309; padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 800; border: 1px solid #FDE68A; }
@@ -256,7 +296,6 @@ window._calendarState = window._calendarState || {
     periodType: 'month'
 };
 
-// 🆕 Stockage événements personnels + overrides des événements par défaut
 window._dcpCustomEvents = window._dcpCustomEvents || [];
 window._dcpDefaultOverrides = window._dcpDefaultOverrides || {};
 
@@ -297,12 +336,10 @@ async function dcpSaveCustomEvents() {
     } catch(e) {}
 }
 
-// ✅ Fêtes + saisons préétablies (avec support overrides + heure)
 function dcpGetPredefinedEvents(year) {
     var events = [];
     var ov = window._dcpDefaultOverrides || {};
 
-    // 🇲🇦 Fêtes nationales marocaines
     events.push({ key: 'nat_01_01', date: year + '-01-01', type: 'national', titre: 'Nouvel An', icon: '🎉', description: 'Jour de l\'An' });
     events.push({ key: 'nat_01_11', date: year + '-01-11', type: 'national', titre: 'Manifeste de l\'Indépendance', icon: '🇲🇦', description: 'Fête nationale' });
     events.push({ key: 'nat_01_14', date: year + '-01-14', type: 'national', titre: 'Nouvel An Amazigh', icon: '🏔️', description: 'Fête nationale amazighe' });
@@ -314,13 +351,11 @@ function dcpGetPredefinedEvents(year) {
     events.push({ key: 'nat_11_06', date: year + '-11-06', type: 'national', titre: 'Marche Verte', icon: '💚', description: 'Fête nationale' });
     events.push({ key: 'nat_11_18', date: year + '-11-18', type: 'national', titre: 'Fête de l\'Indépendance', icon: '🇲🇦', description: 'Fête nationale' });
 
-    // 🌸 Saisons (hémisphère Nord)
     events.push({ key: 'saison_03_20', date: year + '-03-20', type: 'saison', titre: 'Début du Printemps', icon: '🌸', description: 'Équinoxe de printemps' });
     events.push({ key: 'saison_06_21', date: year + '-06-21', type: 'saison', titre: 'Début de l\'Été', icon: '☀️', description: 'Solstice d\'été' });
     events.push({ key: 'saison_09_22', date: year + '-09-22', type: 'saison', titre: 'Début de l\'Automne', icon: '🍂', description: 'Équinoxe d\'automne' });
     events.push({ key: 'saison_12_21', date: year + '-12-21', type: 'saison', titre: 'Début de l\'Hiver', icon: '❄️', description: 'Solstice d\'hiver' });
 
-    // 🕌 Fêtes musulmanes (dates estimées)
     var muslimDates = {
         2024: [
             { key: 'mus_ramadan_2024', date: '2024-03-11', titre: 'Début Ramadan', icon: '🌙', desc: '1er jour du mois de Ramadan' },
@@ -359,7 +394,6 @@ function dcpGetPredefinedEvents(year) {
         events.push({ key: e.key, date: e.date, type: 'muslim', titre: e.titre, icon: e.icon, description: e.desc });
     });
 
-    // 🆕 Appliquer les surcharges (modifs/suppressions des événements par défaut)
     events = events.map(function(ev) {
         var o = ov[ev.key];
         if (!o) return ev;
@@ -378,7 +412,6 @@ function dcpGetPredefinedEvents(year) {
         };
     }).filter(function(e) { return e !== null; });
 
-    // ✅ Ajouter les événements personnels
     (window._dcpCustomEvents || []).forEach(function(ce) {
         events.push({
             date: ce.date,
@@ -397,7 +430,6 @@ function dcpGetPredefinedEvents(year) {
     return events;
 }
 
-// ✅ Filtre période
 function dcpFilterByPeriod(events, centerDate, periodType) {
     var start = new Date(centerDate);
     var end = new Date(centerDate);
@@ -417,7 +449,6 @@ function dcpFilterByPeriod(events, centerDate, periodType) {
     }).sort(function(a, b) { return new Date(a.date) - new Date(b.date); });
 }
 
-// ✅ Météo Open-Meteo
 async function dcpFetchWeather(cityIndex) {
     var city = CALENDAR_CITIES[cityIndex];
     if (!city) return null;
@@ -482,7 +513,6 @@ function dcpGetPeriodLabel(date, periodType) {
     return d.toLocaleDateString('fr-FR');
 }
 
-// ✅ Modale principale (90% de la page)
 async function openDashboardCalendar() {
     var old = document.getElementById('modalCalendarPro');
     if (old) old.remove();
@@ -492,13 +522,11 @@ async function openDashboardCalendar() {
     html += '<div id="modalCalendarPro" class="dcp-overlay">';
     html += '  <div class="dcp-modal">';
 
-    // HEADER
     html += '    <div class="dcp-header">';
     html += '      <h2><i class="fas fa-calendar-alt"></i> Calendrier & Événements</h2>';
     html += '      <button onclick="dcCloseCalendar()" class="dcp-close"><i class="fas fa-times"></i></button>';
     html += '    </div>';
 
-    // TOOLBAR
     html += '    <div class="dcp-toolbar">';
     html += '      <div style="display:flex;align-items:center;gap:8px;">';
     html += '        <label>📍 Ville</label>';
@@ -528,7 +556,6 @@ async function openDashboardCalendar() {
     html += '      </div>';
     html += '    </div>';
 
-    // BODY
     html += '    <div class="dcp-body" id="dcpBodyContent"></div>';
 
     html += '  </div>';
@@ -537,7 +564,6 @@ async function openDashboardCalendar() {
 
     await dcpLoadCustomEvents();
     await dcpRenderBody();
-    // 🆕 Planifier les alarmes
     if (typeof dcpScheduleAlarms === 'function') dcpScheduleAlarms();
 }
 
@@ -558,14 +584,12 @@ async function dcpRenderBody() {
 
     var html = '';
 
-    // Titre période
     var periodLabel = dcpGetPeriodLabel(state.currentDate, state.periodType);
     html += '<div class="dcp-period-title">';
     html += '  <h3>' + periodLabel + '</h3>';
     html += '  <span class="dcp-city-badge">📍 ' + city.name + '</span>';
     html += '</div>';
 
-    // Widget météo
     if (weather && weather.current) {
         var cur = weather.current;
         var wInfo = dcpGetWeatherLabel(cur.weather_code);
@@ -598,7 +622,6 @@ async function dcpRenderBody() {
         html += '</div>';
     }
 
-    // Liste événements
     html += '<h4 class="dcp-events-title"><i class="fas fa-star"></i> Événements de la période (' + filteredEvents.length + ')</h4>';
 
     if (filteredEvents.length === 0) {
@@ -612,7 +635,6 @@ async function dcpRenderBody() {
             if (e.time) dateLabel += ' à ' + e.time;
             var isPast = evDate < new Date(new Date().setHours(0,0,0,0));
 
-            // 🆕 Détection alarme imminente
             var alarmSoon = false;
             if (e.alarm && e.time) {
                 var now = new Date();
@@ -630,7 +652,6 @@ async function dcpRenderBody() {
             if (e.description) html += '  <div class="dcp-event-desc">' + escapeHtml(e.description) + '</div>';
             if (e.alarm) html += '  <div class="dcp-alarm-badge">🔔 Rappel ' + (e.alarmMinutes || 30) + ' min avant</div>';
 
-            // ✅ Boutons Modifier/Supprimer pour TOUS les événements
             if (e.type === 'custom' && e.id) {
                 html += '  <div style="display:flex;gap:6px;margin-top:8px;">';
                 html += '    <button onclick="dcpOpenEventForm(\'' + e.id + '\')" style="background:#3B82F6;color:white;border:none;border-radius:6px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:4px;"><i class="fas fa-edit"></i> Modifier</button>';
@@ -650,7 +671,6 @@ async function dcpRenderBody() {
     body.innerHTML = html;
 }
 
-// ✅ Helpers navigation
 function dcpNavigate(delta) {
     var state = window._calendarState;
     var d = new Date(state.currentDate);
@@ -691,9 +711,6 @@ function dcCloseCalendar() {
 window.dcCloseCalendar = dcCloseCalendar;
 window.openDashboardCalendar = openDashboardCalendar;
 
-// ====================================================
-//  ✏️ CRUD ÉVÉNEMENTS (personnels ET par défaut)
-// ====================================================
 window.dcpOpenEventForm = function(eventId, defaultKey) {
     var old = document.getElementById('dcpFormOverlay');
     if (old) old.remove();
@@ -729,13 +746,11 @@ window.dcpOpenEventForm = function(eventId, defaultKey) {
         html += '    <div style="background:#FEF3C7;border:1px solid #FDE68A;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:12px;color:#92400E;font-weight:600;">⚠️ Événement par défaut — vos modifications seront sauvegardées</div>';
     }
 
-    // Titre
     html += '    <div style="margin-bottom:14px;">';
     html += '      <label style="font-size:11px;font-weight:800;color:#64748B;text-transform:uppercase;display:block;margin-bottom:6px;">Titre *</label>';
     html += '      <input type="text" id="dcpEvTitle" placeholder="Ex: Réunion fournisseur" maxlength="80" value="' + (ev ? escapeHtml(ev.titre) : '') + '" style="width:100%;padding:11px 14px;border:1.5px solid #E2E8F0;border-radius:10px;font-size:14px;font-family:inherit;outline:none;box-sizing:border-box;">';
     html += '    </div>';
 
-    // Date début + Heure
     html += '    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">';
     html += '      <div>';
     html += '        <label style="font-size:11px;font-weight:800;color:#64748B;text-transform:uppercase;display:block;margin-bottom:6px;">Date début *</label>';
@@ -747,7 +762,6 @@ window.dcpOpenEventForm = function(eventId, defaultKey) {
     html += '      </div>';
     html += '    </div>';
 
-    // Date fin (seulement pour custom)
     if (!isEditDefault) {
         html += '    <div style="margin-bottom:14px;">';
         html += '      <label style="font-size:11px;font-weight:800;color:#64748B;text-transform:uppercase;display:block;margin-bottom:6px;">Date fin (optionnel)</label>';
@@ -757,7 +771,6 @@ window.dcpOpenEventForm = function(eventId, defaultKey) {
         html += '<input type="hidden" id="dcpEvEndDate" value="">';
     }
 
-    // Icône
     html += '    <div style="margin-bottom:14px;">';
     html += '      <label style="font-size:11px;font-weight:800;color:#64748B;text-transform:uppercase;display:block;margin-bottom:6px;">Icône</label>';
     html += '      <select id="dcpEvIcon" style="width:100%;padding:11px 14px;border:1.5px solid #E2E8F0;border-radius:10px;font-size:14px;font-family:inherit;outline:none;box-sizing:border-box;cursor:pointer;">';
@@ -776,13 +789,11 @@ window.dcpOpenEventForm = function(eventId, defaultKey) {
     html += '      </select>';
     html += '    </div>';
 
-    // Description
     html += '    <div style="margin-bottom:14px;">';
     html += '      <label style="font-size:11px;font-weight:800;color:#64748B;text-transform:uppercase;display:block;margin-bottom:6px;">Description (optionnel)</label>';
     html += '      <textarea id="dcpEvDesc" placeholder="Détails..." maxlength="300" style="width:100%;padding:11px 14px;border:1.5px solid #E2E8F0;border-radius:10px;font-size:14px;font-family:inherit;outline:none;resize:vertical;min-height:60px;box-sizing:border-box;">' + (ev ? escapeHtml(ev.description || '') : '') + '</textarea>';
     html += '    </div>';
 
-    // 🔔 Alarme
     html += '    <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:14px;margin-bottom:18px;">';
     html += '      <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;font-weight:700;color:#0F172A;">';
     html += '        <input type="checkbox" id="dcpEvAlarm" ' + ((ev && ev.alarm) ? 'checked' : '') + ' style="width:18px;height:18px;cursor:pointer;">';
@@ -804,7 +815,6 @@ window.dcpOpenEventForm = function(eventId, defaultKey) {
     html += '      </div>';
     html += '    </div>';
 
-    // Actions
     html += '    <div style="display:flex;gap:10px;justify-content:flex-end;">';
     html += '      <button onclick="dcpCloseEventForm()" style="background:#F1F5F9;color:#64748B;border:none;border-radius:10px;padding:11px 20px;font-weight:700;cursor:pointer;font-size:13px;">Annuler</button>';
     var saveArg = isEditCustom ? ("'" + eventId + "'") : (isEditDefault ? ("null, '" + defaultKey + "'") : 'null');
@@ -841,7 +851,6 @@ window.dcpSaveEvent = async function(eventId, defaultKey) {
     if (!date) { alert('❌ La date de début est obligatoire'); return; }
     if (endDate && endDate < date) { alert('❌ La date de fin doit être après la date de début'); return; }
 
-    // 🆕 Modification d'un événement par défaut
     if (defaultKey) {
         if (!window._dcpDefaultOverrides) window._dcpDefaultOverrides = {};
         window._dcpDefaultOverrides[defaultKey] = {
@@ -862,7 +871,6 @@ window.dcpSaveEvent = async function(eventId, defaultKey) {
         return;
     }
 
-    // Modification / création d'un événement personnel
     if (eventId) {
         var ev = window._dcpCustomEvents.find(function(x) { return x.id === eventId; });
         if (ev) {
@@ -899,7 +907,6 @@ window.dcpSaveEvent = async function(eventId, defaultKey) {
 };
 
 window.dcpDeleteEvent = async function(eventId, defaultKey) {
-    // 🆕 Suppression d'un événement par défaut → on le masque
     if (defaultKey) {
         if (!confirm('Masquer cet événement par défaut ?\n\nVous pourrez le restaurer plus tard en rechargeant les événements par défaut.')) return;
         if (!window._dcpDefaultOverrides) window._dcpDefaultOverrides = {};
@@ -910,7 +917,6 @@ window.dcpDeleteEvent = async function(eventId, defaultKey) {
         return;
     }
 
-    // Suppression d'un événement personnel
     var ev = window._dcpCustomEvents.find(function(x) { return x.id === eventId; });
     if (!ev) { alert('❌ Événement introuvable'); return; }
     if (!confirm('Supprimer cet événement ?\n\n"' + ev.titre + '"\n\nCette action est irréversible.')) return;
@@ -920,9 +926,6 @@ window.dcpDeleteEvent = async function(eventId, defaultKey) {
     alert('🗑️ Événement supprimé');
 };
 
-// ====================================================
-//  🔔 SYSTÈME D'ALARMES (notifications)
-// ====================================================
 window._dcpAlarmTimers = window._dcpAlarmTimers || [];
 window._dcpNotifiedEvents = window._dcpNotifiedEvents || {};
 
@@ -937,7 +940,6 @@ window.dcpRequestNotificationPermission = async function() {
 };
 
 window.dcpScheduleAlarms = async function() {
-    // Nettoyer les anciens timers
     (window._dcpAlarmTimers || []).forEach(function(t) { clearTimeout(t); });
     window._dcpAlarmTimers = [];
 
@@ -952,20 +954,16 @@ window.dcpScheduleAlarms = async function() {
         var alarmTime = new Date(evDate.getTime() - (e.alarmMinutes || 30) * 60000);
         var delay = alarmTime.getTime() - now.getTime();
 
-        // Déjà passé → skip
         if (delay < 0) return;
 
-        // Éviter les doublons (événement déjà notifié)
         var evKey = (e.id || e.key || '') + '_' + e.date + '_' + e.time;
         if (window._dcpNotifiedEvents[evKey]) return;
 
-        // Programmer (max 24h à l'avance pour éviter les dérives)
         if (delay > 24 * 3600 * 1000) return;
 
         var timer = setTimeout(function() {
             window._dcpNotifiedEvents[evKey] = true;
             var msg = '🔔 ' + e.titre + '\n\nDans ' + (e.alarmMinutes || 30) + ' minutes (' + e.time + ')\n' + (e.description || '');
-            // Notification navigateur
             if (hasPerm && 'Notification' in window && Notification.permission === 'granted') {
                 try {
                     new Notification('📅 ' + e.titre, {
@@ -976,7 +974,6 @@ window.dcpScheduleAlarms = async function() {
                     });
                 } catch(err) { console.warn('Notification error:', err); }
             }
-            // Fallback : alerte visuelle
             alert(msg);
         }, delay);
 
@@ -1228,83 +1225,94 @@ return false;
 });
 }
 
-// ==================== DASHBOARD PRO MINIMALISTE ====================
+// ==================== DASHBOARD PRO MINIMALISTE (STYLE IMAGE) ====================
 function loadDashboardPage(c) {
     injectAdminStyles();
     var userRole = (window.currentUserData && window.currentUserData.userData && window.currentUserData.userData.role) ? window.currentUserData.userData.role : 'admin';
     var userName = (window.currentUserData && window.currentUserData.userData) ? (window.currentUserData.userData.prenom || 'Utilisateur') : 'Utilisateur';
 
-    var welcomeHTML =
-        '<div class="dash-welcome">' +
-            '<div>' +
-                '<h1>Bonjour, ' + escapeHtml(userName) + ' 👋</h1>' +
-                '<p>Voici votre tableau de bord E-SOLUTION POS</p>' +
-            '</div>' +
-            '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">' +
-                '<button onclick="openDashboardCalendar()" style="background:linear-gradient(135deg,#8B5CF6,#6D28D9);color:#fff;border:none;border-radius:10px;padding:9px 18px;font-size:0.82rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:7px;"><i class="fas fa-calendar-alt"></i> Calendrier</button>' +
-                '<div class="dash-welcome-badge">' +
-                    '<i class="fas fa-shield-halved"></i> ' +
-                    '<span>' + (userRole === 'admin' ? 'Administrateur' : userRole === 'caissier' ? 'Caissier' : 'Client') + '</span>' +
-                '</div>' +
-            '</div>' +
-        '</div>';
+    var welcomeHTML = `
+        <div class="dash-welcome">
+            <div>
+                <h1>Welcome back, ${escapeHtml(userName)} 👋</h1>
+                <p>Here's what's happening with your store today.</p>
+            </div>
+            <div class="header-actions">
+                <div class="search-bar">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search...">
+                </div>
+                <button onclick="openDashboardCalendar()" class="btn-calendar">
+                    <i class="far fa-calendar-alt"></i> Calendar
+                </button>
+            </div>
+        </div>
+    `;
 
-    var kpiHTML = '<div class="dash-kpi-grid">' +
-        '<div class="dash-kpi">' +
-            '<div class="dash-kpi-icon"><i class="fas fa-money-bill-wave"></i></div>' +
-            '<span class="dash-kpi-label">CA du jour</span>' +
-            '<span class="dash-kpi-value" id="kpiCaJour">0 MAD</span>' +
-        '</div>' +
-        '<div class="dash-kpi">' +
-            '<div class="dash-kpi-icon"><i class="fas fa-shopping-cart"></i></div>' +
-            '<span class="dash-kpi-label">Ventes du jour</span>' +
-            '<span class="dash-kpi-value" id="kpiVentesJour">0</span>' +
-        '</div>' +
-        '<div class="dash-kpi">' +
-            '<div class="dash-kpi-icon"><i class="fas fa-box"></i></div>' +
-            '<span class="dash-kpi-label">Produits</span>' +
-            '<span class="dash-kpi-value" id="productsCount">0</span>' +
-        '</div>' +
-        '<div class="dash-kpi">' +
-            '<div class="dash-kpi-icon"><i class="fas fa-users"></i></div>' +
-            '<span class="dash-kpi-label">Clients</span>' +
-            '<span class="dash-kpi-value" id="clientsCount">0</span>' +
-        '</div>' +
-        '<div class="dash-kpi">' +
-            '<div class="dash-kpi-icon"><i class="fas fa-credit-card"></i></div>' +
-            '<span class="dash-kpi-label">Crédits impayés</span>' +
-            '<span class="dash-kpi-value" id="kpiCreditsImpayes">0 MAD</span>' +
-        '</div>' +
-    '</div>';
+    var kpiHTML = `
+        <div class="dash-kpi-grid">
+            <div class="dash-kpi primary">
+                <div class="dash-kpi-header">
+                    <span class="dash-kpi-label">Sales Today</span>
+                    <div class="dash-kpi-icon"><i class="fas fa-chart-line"></i></div>
+                </div>
+                <div class="dash-kpi-value" id="kpiCaJour">0 MAD</div>
+                <div><span class="badge-delta"><i class="fas fa-arrow-up"></i> +12.5%</span></div>
+            </div>
+            <div class="dash-kpi">
+                <div class="dash-kpi-header">
+                    <span class="dash-kpi-label">Orders</span>
+                    <div class="dash-kpi-icon"><i class="fas fa-shopping-bag"></i></div>
+                </div>
+                <div class="dash-kpi-value" id="kpiVentesJour">0</div>
+            </div>
+            <div class="dash-kpi">
+                <div class="dash-kpi-header">
+                    <span class="dash-kpi-label">Avg. Basket</span>
+                    <div class="dash-kpi-icon"><i class="fas fa-wallet"></i></div>
+                </div>
+                <div class="dash-kpi-value" id="avgBasket">0 MAD</div>
+            </div>
+            <div class="dash-kpi">
+                <div class="dash-kpi-header">
+                    <span class="dash-kpi-label">Low Stock</span>
+                    <div class="dash-kpi-icon"><i class="fas fa-exclamation-triangle" style="color:#D97706;"></i></div>
+                </div>
+                <div class="dash-kpi-value" id="lowStockCount">0 SKUs</div>
+            </div>
+        </div>
+    `;
 
-    var alertsHTML = '<div class="smart-alert-grid">' +
-        '<div class="smart-alert-card stock">' +
-            '<div class="smart-alert-header">' +
-                '<div class="smart-alert-icon"><i class="fas fa-box"></i></div>' +
-                '<h4>Alertes Stock</h4>' +
-            '</div>' +
-            '<div id="alertStockContent"><i class="fas fa-spinner fa-spin" style="color:#94a3b8;"></i> Chargement...</div>' +
-        '</div>' +
-        '<div class="smart-alert-card expiration">' +
-            '<div class="smart-alert-header">' +
-                '<div class="smart-alert-icon"><i class="fas fa-calendar-check"></i></div>' +
-                '<h4>Alertes Expiration</h4>' +
-            '</div>' +
-            '<div id="alertExpContent"><i class="fas fa-spinner fa-spin" style="color:#94a3b8;"></i> Chargement...</div>' +
-        '</div>' +
-        '<div class="smart-alert-card forecast">' +
-            '<div class="smart-alert-header">' +
-                '<div class="smart-alert-icon"><i class="fas fa-chart-line"></i></div>' +
-                '<h4>Prévisions de ventes</h4>' +
-            '</div>' +
-            '<div id="alertPrevContent"><i class="fas fa-spinner fa-spin" style="color:#94a3b8;"></i> Chargement...</div>' +
-        '</div>' +
-    '</div>';
+    var alertsHTML = `
+        <div class="smart-alert-grid">
+            <div class="smart-alert-card stock">
+                <div class="smart-alert-header">
+                    <div class="smart-alert-icon"><i class="fas fa-box"></i></div>
+                    <h4>Stock Alerts</h4>
+                </div>
+                <div id="alertStockContent"><i class="fas fa-spinner fa-spin" style="color:#94a3b8;"></i> Chargement...</div>
+            </div>
+            <div class="smart-alert-card expiration">
+                <div class="smart-alert-header">
+                    <div class="smart-alert-icon"><i class="fas fa-calendar-check"></i></div>
+                    <h4>Expiry Alerts</h4>
+                </div>
+                <div id="alertExpContent"><i class="fas fa-spinner fa-spin" style="color:#94a3b8;"></i> Chargement...</div>
+            </div>
+            <div class="smart-alert-card forecast">
+                <div class="smart-alert-header">
+                    <div class="smart-alert-icon"><i class="fas fa-chart-line"></i></div>
+                    <h4>Sales Forecast</h4>
+                </div>
+                <div id="alertPrevContent"><i class="fas fa-spinner fa-spin" style="color:#94a3b8;"></i> Chargement...</div>
+            </div>
+        </div>
+    `;
 
     var navItemsAdmin = [
         { page: 'pos', icon: 'fa-cash-register', label: 'POS', desc: 'Point de vente' },
-        { page: 'calendrier', icon: 'fa-calendar-alt', label: 'Calendrier', desc: 'Événements & météo' },
-        { page: 'statistiques', icon: 'fa-chart-bar', label: 'Statistiques', desc: 'Analyses' },
+        { page: 'calendrier', icon: 'fa-calendar-alt', label: 'Calendar', desc: 'Événements & météo' },
+        { page: 'statistiques', icon: 'fa-chart-bar', label: 'Stats', desc: 'Analyses' },
         { page: 'clients', icon: 'fa-users', label: 'Clients', desc: 'Gérer' },
         { page: 'fournisseurs', icon: 'fa-truck', label: 'Fournisseurs', desc: 'Gérer' },
         { page: 'products', icon: 'fa-box', label: 'Produits', desc: 'Gérer' },
@@ -1325,38 +1333,32 @@ function loadDashboardPage(c) {
     ];
     var navItems = (userRole === 'caissier') ? navItemsCaissier : navItemsAdmin;
 
-    var quickHTML = '<div class="dash-section">' +
-        '<div class="dash-section-header">' +
-            '<div>' +
-                '<h3 class="dash-section-title"><i class="fas fa-th-large"></i> Accès rapide</h3>' +
-                '<p class="dash-section-subtitle">Naviguez vers vos modules en un clic</p>' +
-            '</div>' +
-        '</div>' +
-        '<div class="quick-access-grid">';
+    var quickHTML = `
+        <div class="dash-section" style="background:transparent; border:none; padding:0; margin-bottom:24px; box-shadow:none;">
+            <div class="dash-section-header" style="margin-bottom:12px;">
+                <h3 class="dash-section-title" style="font-size:1.1rem;">Quick Access</h3>
+            </div>
+            <div class="quick-access-grid">
+                ${navItems.map(item => `
+                    <div class="qa-tile" onclick="${item.page === 'calendrier' ? 'openDashboardCalendar()' : `navigateTo('${item.page}')`}">
+                        <div class="qa-tile-icon"><i class="fas ${item.icon}"></i></div>
+                        <div class="qa-tile-label">${item.label}</div>
+                        <div class="qa-tile-desc">${item.desc}</div>
+                    </div>
+                `).join('')}
+            </div>
+        </div>
+    `;
 
-    navItems.forEach(function(item) {
-        var clickAction = (item.page === 'calendrier') ? 'openDashboardCalendar()' : ('navigateTo(\'' + item.page + '\')');
-        quickHTML += '<div class="qa-tile" onclick="' + clickAction + '">' +
-            '<div class="qa-tile-icon"><i class="fas ' + item.icon + '"></i></div>' +
-            '<div class="qa-tile-label">' + item.label + '</div>' +
-            '<div class="qa-tile-desc">' + item.desc + '</div>' +
-        '</div>';
-    });
-
-    quickHTML += '</div></div>';
-
-    var pendingHTML = '<div class="dash-section">' +
-        '<div class="dash-section-header">' +
-            '<div>' +
-                '<h3 class="dash-section-title"><i class="fas fa-bell"></i> Inscriptions en attente</h3>' +
-                '<p class="dash-section-subtitle">Validez ou refusez les nouvelles demandes</p>' +
-            '</div>' +
-            '<button class="dash-btn-refresh" onclick="loadPendingRegistrations()">' +
-                '<i class="fas fa-sync"></i> Actualiser' +
-            '</button>' +
-        '</div>' +
-        '<div id="pendingRegistrations">Chargement...</div>' +
-    '</div>';
+    var pendingHTML = `
+        <div class="dash-section" style="background:transparent; border:none; padding:0; box-shadow:none;">
+            <div class="dash-section-header" style="margin-bottom:12px;">
+                <h3 class="dash-section-title" style="font-size:1.1rem;">Pending Registrations</h3>
+                <button class="btn-delete" onclick="loadPendingRegistrations()"><i class="fas fa-sync"></i> Refresh</button>
+            </div>
+            <div id="pendingRegistrations" class="table-container"></div>
+        </div>
+    `;
 
     c.innerHTML = welcomeHTML + kpiHTML + alertsHTML + quickHTML + pendingHTML;
 
@@ -1494,7 +1496,7 @@ async function loadSmartAlerts() {
                 elStock.innerHTML = '<div class="smart-alert-summary" style="color:#16a34a;"><i class="fas fa-check-circle"></i> Tous les stocks sont optimaux</div>';
             } else {
                 elStock.innerHTML =
-                    '<div class="smart-alert-badges">' +
+                    '<div class="smart-alert-badges" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">' +
                         (stockRouge > 0 ? '<span class="smart-badge red"><i class="fas fa-times-circle"></i> Critique : ' + stockRouge + '</span>' : '') +
                         (stockOrange > 0 ? '<span class="smart-badge orange"><i class="fas fa-exclamation-triangle"></i> Bas : ' + stockOrange + '</span>' : '') +
                         (stockJaune > 0 ? '<span class="smart-badge yellow"><i class="fas fa-clock"></i> À surveiller : ' + stockJaune + '</span>' : '') +
@@ -1509,7 +1511,7 @@ async function loadSmartAlerts() {
                 elExp.innerHTML = '<div class="smart-alert-summary" style="color:#16a34a;"><i class="fas fa-check-circle"></i> Aucun produit n\'expire bientôt</div>';
             } else {
                 elExp.innerHTML =
-                    '<div class="smart-alert-badges">' +
+                    '<div class="smart-alert-badges" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">' +
                         (expRouge > 0 ? '<span class="smart-badge red"><i class="fas fa-times-circle"></i> Critique : ' + expRouge + '</span>' : '') +
                         (expOrange > 0 ? '<span class="smart-badge orange"><i class="fas fa-clock"></i> Bientôt : ' + expOrange + '</span>' : '') +
                         (expJaune > 0 ? '<span class="smart-badge yellow"><i class="fas fa-calendar"></i> À surveiller : ' + expJaune + '</span>' : '') +
@@ -1564,6 +1566,29 @@ function loadDashboardStats() {
         var vEl = document.getElementById('kpiVentesJour');
         if (vEl) vEl.textContent = nbVentesJour;
     }).catch(function(e) { console.warn('Erreur stats jour:', e); });
+
+    // 🆕 Panier moyen + stock bas
+    db.collection('ventes').get().then(function(snapshot) {
+        var today = new Date(); today.setHours(0, 0, 0, 0);
+        var total = 0, count = 0;
+        snapshot.forEach(function(doc) {
+            var d = doc.data();
+            var dateVente = null;
+            if (d.createdAt && d.createdAt.seconds) dateVente = new Date(d.createdAt.seconds * 1000);
+            else if (d.createdAt && d.createdAt.toDate) dateVente = d.createdAt.toDate();
+            if (dateVente && dateVente >= today) { total += parseFloat(d.total) || 0; count++; }
+        });
+        var avg = count > 0 ? (total / count) : 0;
+        var el = document.getElementById('avgBasket');
+        if (el) el.textContent = avg.toFixed(2) + ' MAD';
+    }).catch(function(e) { console.warn('Erreur avg basket:', e); });
+
+    db.collection('products').get().then(function(snapshot) {
+        var low = 0;
+        snapshot.forEach(function(doc) { if ((doc.data().stock || 0) < 10) low++; });
+        var el = document.getElementById('lowStockCount');
+        if (el) el.textContent = low + ' SKUs';
+    }).catch(function(e) { console.warn('Erreur low stock:', e); });
 
     db.collection('credits').get().then(function(snapshot) {
         var totalImpaye = 0;
@@ -1663,7 +1688,6 @@ tb.innerHTML += `
 `;
 }
 }
-
 // ==================== APPROVE / REJECT USER ====================
 async function approveUser(uid) {
 if (!confirm('Accepter cet utilisateur ?')) return;
@@ -1801,313 +1825,4 @@ tb.innerHTML += '<tr><td><strong>@' + escapeHtml(u.username || '') + '</strong><
 });
 }
 
-function blockUser(uid) { if (confirm('Bloquer ?')) { CacheDB.write('users', uid, { authorized: 'no' }, 'update').then(function() { loadUsersList(); loadPendingRegistrations(); CacheDB.sync(); }); } }
-function deleteUserPermanently(uid) { if (confirm('Supprimer ?')) { CacheDB.write('users', uid, null, 'delete').then(function() { loadUsersList(); loadPendingRegistrations(); CacheDB.sync(); }); } }
-
-function toggleChangePasswordForm() { document.getElementById('changePasswordForm').classList.toggle('hidden'); }
-
-async function changeAdminPassword() {
-var cp = document.getElementById('currentPassword').value.trim();
-var np = document.getElementById('newPassword').value.trim();
-var conf = document.getElementById('confirmPassword').value.trim();
-if (!cp || !np || !conf) { alert('Tous les champs obligatoires'); return; }
-if (np.length < 6) { alert('6 caractères minimum'); return; }
-if (np !== conf) { alert('Ne correspondent pas'); return; }
-var user = auth.currentUser;
-if (!user) { alert('Non connecté'); return; }
-try {
-await user.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(user.email, cp));
-await user.updatePassword(np);
-alert('✅ Mot de passe changé');
-document.getElementById('currentPassword').value = '';
-document.getElementById('newPassword').value = '';
-document.getElementById('confirmPassword').value = '';
-toggleChangePasswordForm();
-} catch (e) {
-if (e.code === 'auth/wrong-password') alert('❌ Mot de passe actuel incorrect');
-else alert('Erreur: ' + e.message);
-}
-}
-
-function toggleMarketingProgram() { var d = document.getElementById('marketingProgramContent'); if (d) { d.classList.toggle('hidden'); if (!d.classList.contains('hidden')) loadFideliteSettings(); } }
-
-async function loadFideliteSettings() {
-var a = true, p = 1;
-try { var doc = await db.collection('settings').doc('fidelite').get(); if (doc.exists) { a = doc.data().active === true; p = doc.data().pointsParVente || 1; } } catch (e) {}
-document.getElementById('fideliteActifSelect').value = a ? '1' : '0';
-document.getElementById('fidelitePointsInput').value = p;
-}
-
-async function saveFideliteSettings() {
-var a = document.getElementById('fideliteActifSelect').value === '1';
-var p = parseInt(document.getElementById('fidelitePointsInput').value) || 1;
-try { await db.collection('settings').doc('fidelite').set({ active: a, pointsParVente: p }, { merge: true }); } catch (e) {}
-localStorage.setItem('fidelite_active', a); localStorage.setItem('fidelite_points', p);
-alert('✅ Enregistré');
-}
-
-// ==================== QR CODES ====================
-function qrGenerateUniqueId() { return 'qr_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6); }
-
-async function qrLoadAll() {
-    try {
-        var doc = await db.collection('settings').doc('qrcodes').get();
-        if (doc.exists && Array.isArray(doc.data().items)) window.allQrCodesData = doc.data().items;
-        else window.allQrCodesData = [];
-    } catch(e) {
-        console.warn('⚠️ Erreur chargement QR:', e);
-        window.allQrCodesData = [];
-    }
-    qrRender();
-}
-
-async function qrSaveAll() {
-    try {
-        await db.collection('settings').doc('qrcodes').set({ items: window.allQrCodesData }, { merge: true });
-        if (typeof CacheDB !== 'undefined' && CacheDB.set) CacheDB.set('settings', 'qrcodes', { items: window.allQrCodesData });
-    } catch(e) { console.warn('⚠️ Erreur sauvegarde QR:', e); }
-}
-
-function qrAdd() {
-    var titreInput = document.getElementById('qrTitreInput');
-    var urlInput = document.getElementById('qrUrlInput');
-    if (!urlInput) return;
-    var titre = (titreInput && titreInput.value) ? titreInput.value.trim() : '';
-    var url = urlInput.value.trim();
-    if (!url) { alert('❌ Veuillez saisir un lien / URL.'); urlInput.focus(); return; }
-    if (url.indexOf('http://') !== 0 && url.indexOf('https://') !== 0) url = 'https://' + url;
-    if (typeof QRCode === 'undefined') {
-        alert('❌ Bibliothèque QRCode.js non chargée.');
-        return;
-    }
-    var newQr = { id: qrGenerateUniqueId(), titre: titre || ('QR Code ' + (window.allQrCodesData.length + 1)), url: url, createdAt: new Date().toISOString() };
-    window.allQrCodesData.unshift(newQr);
-    qrSaveAll();
-    qrRender();
-    if (titreInput) titreInput.value = '';
-    if (urlInput) urlInput.value = '';
-    alert('✅ QR Code ajouté avec succès !');
-}
-
-function qrRender() {
-    var container = document.getElementById('qrListContainer');
-    if (!container) return;
-    var countEl = document.getElementById('qrCount');
-    var data = window.allQrCodesData || [];
-    if (window.qrSearchQuery) {
-        var q = window.qrSearchQuery;
-        data = data.filter(function(item) {
-            return (item.titre || '').toLowerCase().indexOf(q) !== -1 || (item.url || '').toLowerCase().indexOf(q) !== -1;
-        });
-    }
-    if (countEl) countEl.textContent = (window.allQrCodesData || []).length;
-    if (data.length === 0) {
-        container.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:#9A9FA5;"><i class="fas fa-qrcode" style="font-size:2.5rem;display:block;margin-bottom:10px;"></i>Aucun QR code. Ajoutez-en un ci-dessus.</div>';
-        return;
-    }
-    var html = '';
-    data.forEach(function(item) {
-        var dateStr = item.createdAt ? new Date(item.createdAt).toLocaleDateString('fr-FR') : '';
-        html += '<div style="background:#FFFFFF;border:1px solid #EAECEF;border-radius:14px;padding:16px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;box-shadow:0 1px 3px rgba(0,0,0,0.04);">' +
-            '<div style="font-weight:700;font-size:0.95rem;color:#1A1D1F;word-break:break-word;">' + escapeHtml(item.titre) + '</div>' +
-            '<div id="qr_' + item.id + '" style="display:flex;align-items:center;justify-content:center;padding:8px;background:#FFFFFF;border-radius:10px;border:1px solid #EAECEF;"></div>' +
-            '<div style="font-size:0.75rem;color:#6F767E;word-break:break-all;max-width:100%;">' + escapeHtml(item.url) + '</div>' +
-            '<div style="font-size:0.7rem;color:#9A9FA5;">' + dateStr + '</div>' +
-            '<div style="display:flex;gap:6px;margin-top:4px;">' +
-                '<button onclick="qrDownload(\'' + item.id + '\')" title="Télécharger PNG" style="background:#2563EB;color:#fff;border:none;border-radius:8px;padding:6px 10px;cursor:pointer;font-size:0.75rem;"><i class="fas fa-download"></i></button>' +
-                '<button onclick="qrCopy(\'' + item.id + '\')" title="Copier le lien" style="background:#8B5CF6;color:#fff;border:none;border-radius:8px;padding:6px 10px;cursor:pointer;font-size:0.75rem;"><i class="fas fa-copy"></i></button>' +
-                '<button onclick="qrDelete(\'' + item.id + '\')" title="Supprimer" style="background:#ef4444;color:#fff;border:none;border-radius:8px;padding:6px 10px;cursor:pointer;font-size:0.75rem;"><i class="fas fa-trash"></i></button>' +
-            '</div>' +
-        '</div>';
-    });
-    container.innerHTML = html;
-    setTimeout(function() {
-        data.forEach(function(item) {
-            var el = document.getElementById('qr_' + item.id);
-            if (!el) return;
-            el.innerHTML = '';
-            try {
-                new QRCode(el, {
-                    text: item.url, width: 180, height: 180,
-                    colorDark: '#1A1D1F', colorLight: '#FFFFFF',
-                    correctLevel: QRCode.CorrectLevel.H
-                });
-            } catch(e) { console.warn('Erreur génération QR:', e); el.innerHTML = '<span style="color:#ef4444;font-size:0.75rem;">Erreur QR</span>'; }
-        });
-    }, 50);
-}
-
-function qrDownload(id) {
-    var item = (window.allQrCodesData || []).find(function(x) { return x.id === id; });
-    if (!item) return;
-    var el = document.getElementById('qr_' + id);
-    if (!el) return;
-    var canvas = el.querySelector('canvas');
-    var img = el.querySelector('img');
-    var dataUrl = null;
-    if (canvas) dataUrl = canvas.toDataURL('image/png');
-    else if (img) dataUrl = img.src;
-    if (!dataUrl) { alert('❌ Impossible de télécharger le QR code.'); return; }
-    var safeTitre = (item.titre || 'qrcode').replace(/[^a-z0-9]/gi, '_').substring(0, 40);
-    var filename = 'QR_' + safeTitre + '_' + item.id + '.png';
-    var link = document.createElement('a');
-    link.href = dataUrl;
-    link.download = filename;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-}
-
-function qrCopy(id) {
-    var item = (window.allQrCodesData || []).find(function(x) { return x.id === id; });
-    if (!item) return;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(item.url).then(function() { alert('✅ Lien copié dans le presse-papier !'); }).catch(function() { prompt('Copiez manuellement :', item.url); });
-    } else { prompt('Copiez manuellement :', item.url); }
-}
-
-async function qrDelete(id) {
-    if (!confirm('Supprimer ce QR code ?')) return;
-    window.allQrCodesData = (window.allQrCodesData || []).filter(function(x) { return x.id !== id; });
-    await qrSaveAll();
-    qrRender();
-    alert('✅ QR code supprimé');
-}
-
-// ==================== NAVIGATION ====================
-function navigateTo(page) {
-console.log('📍 Navigation vers:', page);
-var content = document.getElementById('dynamicContent');
-if (!content) return;
-
-if (page === 'depenses' && window.currentUserData && window.currentUserData.userData.role === 'caissier') {
-    content.innerHTML = '<div style="text-align:center;padding:20px;"><i class="fas fa-spinner fa-spin"></i></div>';
-    if (typeof window.loadDepensesPage === 'function') window.loadDepensesPage(content);
-    else if (typeof loadDepensesPage === 'function') loadDepensesPage(content);
-    else content.innerHTML = '<div class="content-card"><p style="text-align:center;padding:40px;color:#94a3b8;">Dépenses non disponibles</p></div>';
-    closeSidebar();
-    return;
-}
-
-var titles = {
-'dashboard': 'Dashboard', 'pos': 'POS', 'commandes': 'Commandes en ligne',
-'categories': 'Catégories', 'products': 'Produits', 'clients': 'Clients',
-'fournisseurs': 'Fournisseurs', 'ventes': 'Ventes', 'credits': 'Crédits',
-'depenses': 'Dépenses', 'statistiques': 'Statistiques', 'options': 'Options'
-};
-var icons = {
-'dashboard': 'fa-chart-line', 'pos': 'fa-cash-register', 'commandes': 'fa-shopping-basket',
-'categories': 'fa-layer-group', 'products': 'fa-coffee', 'clients': 'fa-users',
-'fournisseurs': 'fa-truck', 'ventes': 'fa-shopping-cart', 'credits': 'fa-credit-card',
-'depenses': 'fa-money-bill-wave', 'statistiques': 'fa-chart-bar', 'options': 'fa-cog'
-};
-var titleEl = document.getElementById('pageTitle');
-if (titleEl) titleEl.textContent = titles[page] || page;
-var iconEl = document.querySelector('.header-title i');
-if (iconEl && icons[page]) iconEl.className = 'fas ' + icons[page];
-
-if (page === 'pos') {
-if (typeof window.loadPosPage === 'function') window.loadPosPage(content);
-else if (typeof loadPosPage === 'function') loadPosPage(content);
-else {
-content.innerHTML = `<div class="content-card"><p style="text-align:center;padding:40px;"><i class="fas fa-cash-register" style="font-size:3rem;display:block;color:#A67C52;margin-bottom:15px;"></i>Chargement du POS...</p></div>`;
-setTimeout(function() { if (typeof window.loadPosPage === 'function') window.loadPosPage(content); }, 500);
-}
-closeSidebar();
-return;
-}
-
-var pageFunctions = {
-'dashboard': window.loadDashboardPage || loadDashboardPage,
-'commandes': window.loadCommandesPage || loadCommandesPage,
-'categories': window.loadCategoriesPage || loadCategoriesPage,
-'products': window.loadProductsPage || loadProductsPage,
-'clients': window.loadClientsPage || loadClientsPage,
-'fournisseurs': window.loadFournisseursPage || loadFournisseursPage,
-'ventes': window.loadVentesPage || loadVentesPage,
-'credits': window.loadCreditsPage || loadCreditsPage,
-'depenses': window.loadDepensesPage || loadDepensesPage,
-'statistiques': window.loadStatistiquesPage || loadStatistiquesPage,
-'options': window.loadOptionsPage || loadOptionsPage
-};
-
-var fn = pageFunctions[page];
-if (fn && typeof fn === 'function') {
-try { fn(content); } catch(e) {
-console.error('Erreur chargement page:', e);
-content.innerHTML = '<div class="content-card"><p style="text-align:center;padding:40px;color:#ef4444;">Erreur de chargement: ' + e.message + '</p></div>';
-}
-} else {
-content.innerHTML = '<div class="content-card"><p style="text-align:center;padding:40px;color:#94a3b8;">Page en développement</p></div>';
-}
-
-closeSidebar();
-}
-
-// ==================== EXPORTS ====================
-window.openModal = openModal;
-window.closeModal = closeModal;
-window.fileToBase64 = fileToBase64;
-window.previewImage = previewImage;
-window.saveDocument = saveDocument;
-window.deleteDocument = deleteDocument;
-window.refreshCurrentPage = refreshCurrentPage;
-window.editDocument = editDocument;
-window.sortTableData = sortTableData;
-window.applySort = applySort;
-window.makeSortableHeader = makeSortableHeader;
-window.getPaginationHTML = getPaginationHTML;
-window.changePage = changePage;
-window.getPageData = getPageData;
-window.getPeriodOptions = getPeriodOptions;
-window.filterByPeriod = filterByPeriod;
-window.filterBySearch = filterBySearch;
-window.loadDashboardPage = loadDashboardPage;
-window.loadDashboardStats = loadDashboardStats;
-window.loadSmartAlerts = loadSmartAlerts;
-window.injectAdminStyles = injectAdminStyles;
-window.loadPendingRegistrations = loadPendingRegistrations;
-window.renderPendingTable = renderPendingTable;
-window.approveUser = approveUser;
-window.rejectUser = rejectUser;
-window.loadOptionsPage = loadOptionsPage;
-window.loadUsersList = loadUsersList;
-window.renderUsersTable = renderUsersTable;
-window.blockUser = blockUser;
-window.deleteUserPermanently = deleteUserPermanently;
-window.toggleChangePasswordForm = toggleChangePasswordForm;
-window.changeAdminPassword = changeAdminPassword;
-window.toggleMarketingProgram = toggleMarketingProgram;
-window.loadFideliteSettings = loadFideliteSettings;
-window.saveFideliteSettings = saveFideliteSettings;
-window.navigateTo = navigateTo;
-
-window.qrLoadAll = qrLoadAll;
-window.qrAdd = qrAdd;
-window.qrRender = qrRender;
-window.qrDownload = qrDownload;
-window.qrCopy = qrCopy;
-window.qrDelete = qrDelete;
-window.qrSaveAll = qrSaveAll;
-
-window.openDashboardCalendar = openDashboardCalendar;
-window.dcCloseCalendar = dcCloseCalendar;
-
-// 🆕 CRUD événements personnels ET par défaut
-window.dcpOpenEventForm = dcpOpenEventForm;
-window.dcpCloseEventForm = dcpCloseEventForm;
-window.dcpSaveEvent = dcpSaveEvent;
-window.dcpDeleteEvent = dcpDeleteEvent;
-
-// 🆕 Système d'alarmes
-window.dcpScheduleAlarms = dcpScheduleAlarms;
-window.dcpRequestNotificationPermission = dcpRequestNotificationPermission;
-
-console.log('☕ Mixmax Minimarket - Admin JS complet (corrigé window.)');
-console.log('🧠 Alertes intelligentes : Stock / Expiration / Prévisions ventes');
-console.log('🎨 Dashboard PRO minimaliste : UNE SEULE couleur #2563EB (aligné POS)');
-console.log('📱 100% responsive');
-console.log('🆕 📅 Calendrier PRO : ville + filtres période + fêtes préétablies + saisons');
-console.log('🆕 ➕ CRUD événements personnels (ajouter / modifier / supprimer)');
-console.log('🆕 ✏️ Événements par défaut modifiables/supprimables (overrides Firestore)');
-console.log('🆕 🔔 Heure + alarme/notification pour chaque événement');
+function blockUser(uid) { if (confirm('Bloquer ?')) { CacheDB.write('users', uid, { authorized: 'no' }, 'update').then(function() { loadUsersList(); }); } }
