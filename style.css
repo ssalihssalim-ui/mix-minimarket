@@ -9,29 +9,34 @@
 :root {
     --white: #FFFFFF;
     --white-soft: #F8F9FA;
-    --gray-50: #F9FAFB;
-    --gray-100: #F3F4F6;
-    --gray-200: #E5E7EB;
-    --gray-300: #D1D5DB;
-    --gray-400: #9CA3AF;
-    --gray-500: #6B7280;
-    --gray-600: #4B5563;
-    --gray-700: #374151;
-    --gray-800: #1F2937;
-    --gray-900: #111827;
+    --gray-50: #F8FAFC;
+    --gray-100: #F1F5F9;
+    --gray-200: #E2E8F0;
+    --gray-300: #CBD5E1;
+    --gray-400: #94A3B8;
+    --gray-500: #64748B;
+    --gray-600: #475569;
+    --gray-700: #334155;
+    --gray-800: #1E293B;
+    --gray-900: #0F172A;
     --black: #0F172A;
 
-    --primary: #2563EB;
-    --primary-hover: #1D4ED8;
-    --accent: #2563EB;
-    --accent-light: #BFDBFE;
+    /* 🎨 Palette BENTO */
+    --primary: #2F80ED;
+    --primary-hover: #1C6DD0;
+    --accent: #2F80ED;
+    --accent-light: #DBEAFE;
+
+    --pastel-lavender: #F3E8FF;
+    --pastel-pink: #FCE7F3;
+    --pastel-peach: #FFEDD5;
 
     --success: #10B981;
     --danger: #EF4444;
     --warning: #F59E0B;
     --info: #3B82F6;
 
-    --bg-page: #F7F8FA;
+    --bg-page: #F8FAFC;
     --bg-card: #FFFFFF;
     --bg-dark: #0F172A;
     --text-primary: #0F172A;
@@ -40,19 +45,19 @@
     --border: #E2E8F0;
     --border-dark: #334155;
 
-    --shadow-xs: 0 1px 2px rgba(0,0,0,0.04);
-    --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
-    --shadow: 0 4px 12px rgba(0,0,0,0.06), 0 2px 4px rgba(0,0,0,0.03);
+    --shadow-xs: 0 2px 4px rgba(0,0,0,0.04);
+    --shadow-sm: 0 4px 8px rgba(0,0,0,0.06);
+    --shadow: 0 8px 16px rgba(0,0,0,0.06);
     --shadow-md: 0 10px 25px rgba(0,0,0,0.08);
     --shadow-lg: 0 20px 40px rgba(0,0,0,0.10);
     --shadow-xl: 0 25px 50px rgba(0,0,0,0.12);
 
-    --radius-xs: 6px;
-    --radius-sm: 8px;
-    --radius: 12px;
-    --radius-lg: 16px;
-    --radius-xl: 20px;
-    --radius-2xl: 24px;
+    --radius-xs: 8px;
+    --radius-sm: 12px;
+    --radius: 16px;
+    --radius-lg: 20px;
+    --radius-xl: 24px;
+    --radius-2xl: 28px;
     --radius-full: 9999px;
 
     --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
@@ -133,7 +138,7 @@ body {
     content: '';
     position: absolute;
     inset: 0;
-    background: radial-gradient(ellipse at 50% 50%, rgba(37,99,235,0.10), transparent 70%);
+    background: radial-gradient(ellipse at 50% 50%, rgba(47,128,237,0.10), transparent 70%);
     z-index: 1;
 }
 
@@ -178,7 +183,7 @@ body {
     align-items: center;
     justify-content: center;
     box-shadow: var(--shadow-md);
-    border: 2px solid rgba(37,99,235,0.3);
+    border: 2px solid rgba(47,128,237,0.3);
     overflow: hidden;
 }
 
@@ -223,7 +228,7 @@ body {
 
 .input-group:focus-within {
     border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(37,99,235,0.10);
+    box-shadow: 0 0 0 3px rgba(47,128,237,0.10);
     background: var(--white);
 }
 
@@ -243,7 +248,7 @@ body {
 .btn-login {
     width: 100%;
     padding: 16px;
-    background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+    background: var(--primary);
     border: none;
     border-radius: var(--radius);
     color: var(--white);
@@ -256,12 +261,13 @@ body {
     gap: 10px;
     margin-top: 18px;
     transition: var(--transition);
-    box-shadow: 0 4px 14px rgba(37,99,235,0.25);
+    box-shadow: 0 4px 14px rgba(47,128,237,0.25);
 }
 
 .btn-login:hover {
+    background: var(--primary-hover);
     transform: translateY(-2px);
-    box-shadow: 0 8px 25px rgba(37,99,235,0.35);
+    box-shadow: 0 8px 25px rgba(47,128,237,0.35);
 }
 
 .btn-login:disabled { opacity: 0.6; cursor: not-allowed; }
@@ -295,6 +301,7 @@ body {
     transition: transform 0.3s ease;
     box-shadow: var(--shadow-md);
     transform: translateX(-100%);
+    border-radius: 0 24px 24px 0;
 }
 
 .sidebar.open { transform: translateX(0); }
@@ -309,8 +316,8 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(37,99,235,0.15);
-    border: 2px solid rgba(37,99,235,0.3);
+    background: rgba(47,128,237,0.15);
+    border: 2px solid rgba(47,128,237,0.3);
 }
 .sidebar-logo-img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
 .sidebar-header h2 { color: var(--white); font-size: 1.15rem; font-weight: 700; }
@@ -336,7 +343,7 @@ body {
 
 .nav-item i { width: 24px; text-align: center; font-size: 1rem; }
 .nav-item:hover { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.8); }
-.nav-item.active { background: rgba(37,99,235,0.18); color: var(--white); font-weight: 600; }
+.nav-item.active { background: rgba(47,128,237,0.18); color: var(--white); font-weight: 600; }
 .nav-item.active::before {
     content: '';
     position: absolute;
@@ -459,10 +466,10 @@ body {
 .header-title i {
     font-size: 0.9rem !important;
     color: var(--white);
-    background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+    background: var(--primary);
     padding: 6px;
     border-radius: var(--radius-sm);
-    box-shadow: 0 2px 8px rgba(37,99,235,0.3);
+    box-shadow: 0 2px 8px rgba(47,128,237,0.3);
 }
 
 .header-title h2 {
@@ -501,11 +508,16 @@ body {
 .content-card {
     background: var(--bg-card);
     border-radius: var(--radius-xl);
-    padding: 20px;
+    padding: 24px;
     box-shadow: var(--shadow-xs);
-    margin-bottom: 18px;
-    border: 1px solid rgba(0,0,0,0.04);
-    transition: background 0.3s ease, border-color 0.3s ease;
+    margin-bottom: 20px;
+    border: 1px solid var(--border);
+    transition: all 0.3s ease;
+}
+
+.content-card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-4px);
 }
 
 .card-header {
@@ -534,14 +546,20 @@ body {
 .stat-card {
     background: var(--bg-card);
     border-radius: var(--radius-lg);
-    padding: 16px;
+    padding: 20px;
     display: flex;
     align-items: center;
     gap: 14px;
     box-shadow: var(--shadow-xs);
-    border: 1px solid rgba(0,0,0,0.04);
-    transition: background 0.3s ease, border-color 0.3s ease;
+    border: 1px solid var(--border);
+    transition: all 0.3s ease;
 }
+
+.stat-card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-4px);
+}
+
 .stat-icon {
     width: 48px;
     height: 48px;
@@ -564,7 +582,7 @@ body {
 }
 .data-table { width: 100%; border-collapse: collapse; min-width: 600px; }
 .data-table th, .data-table td {
-    padding: 10px 14px;
+    padding: 14px 16px;
     text-align: left;
     border-bottom: 1px solid var(--border);
     font-size: 0.8rem;
@@ -584,29 +602,29 @@ body {
 .data-table tbody tr:hover td { background: var(--gray-50); }
 
 /* ==================== BADGES ==================== */
-.status-success { background: #ECFDF5; color: #065F46; padding: 4px 10px; border-radius: var(--radius-full); font-size: 0.7rem; font-weight: 700; display: inline-block; }
-.status-warning { background: #FEF3C7; color: #92400E; padding: 4px 10px; border-radius: var(--radius-full); font-size: 0.7rem; font-weight: 700; display: inline-block; }
-.status-danger { background: #FEE2E2; color: #991B1B; padding: 4px 10px; border-radius: var(--radius-full); font-size: 0.7rem; font-weight: 700; display: inline-block; }
+.status-success { background: #ECFDF5; color: #065F46; padding: 4px 12px; border-radius: var(--radius-full); font-size: 0.7rem; font-weight: 700; display: inline-block; }
+.status-warning { background: #FEF3C7; color: #92400E; padding: 4px 12px; border-radius: var(--radius-full); font-size: 0.7rem; font-weight: 700; display: inline-block; }
+.status-danger { background: #FEE2E2; color: #991B1B; padding: 4px 12px; border-radius: var(--radius-full); font-size: 0.7rem; font-weight: 700; display: inline-block; }
 
 /* ==================== BUTTONS ==================== */
 .btn-add {
-    background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+    background: var(--primary);
     border: none;
-    padding: 10px 18px;
+    padding: 12px 24px;
     border-radius: var(--radius-sm);
     color: var(--white);
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    font-size: 0.82rem;
+    font-size: 0.85rem;
     font-family: inherit;
     font-weight: 600;
     white-space: nowrap;
-    transition: var(--transition);
-    box-shadow: 0 2px 8px rgba(37,99,235,0.25);
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 12px rgba(47,128,237,0.25);
 }
-.btn-add:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(37,99,235,0.35); }
+.btn-add:hover { background: var(--primary-hover); transform: translateY(-2px); box-shadow: 0 6px 16px rgba(47,128,237,0.35); }
 
 .btn-edit { background: var(--gray-100); border: none; color: var(--gray-600); cursor: pointer; padding: 8px 12px; font-size: 0.9rem; border-radius: var(--radius-sm); transition: var(--transition); }
 .btn-edit:hover { background: var(--primary); color: var(--white); }
@@ -685,11 +703,11 @@ body {
 .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
     outline: none;
     border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(37,99,235,0.10);
+    box-shadow: 0 0 0 3px rgba(47,128,237,0.10);
 }
 
 .btn-save {
-    background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+    background: var(--primary);
     border: none;
     padding: 10px 22px;
     border-radius: var(--radius);
@@ -700,9 +718,9 @@ body {
     float: right;
     margin-top: 14px;
     transition: var(--transition);
-    box-shadow: 0 2px 8px rgba(37,99,235,0.25);
+    box-shadow: 0 2px 8px rgba(47,128,237,0.25);
 }
-.btn-save:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(37,99,235,0.35); }
+.btn-save:hover { background: var(--primary-hover); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(47,128,237,0.35); }
 
 .btn-cancel {
     background: var(--gray-100);
@@ -726,8 +744,6 @@ body {
 ✅ POS SYSTEM
 ============================================================ */
 
-/* ✅ MODIFIÉ : height:auto + min-height:100vh + max-height:none + padding-bottom:140px
-   → permet au scroll d'atteindre le bouton Valider en bas du panier */
 #dynamicContent {
     overflow-y: auto !important;
     overflow-x: hidden !important;
@@ -738,7 +754,6 @@ body {
     position: relative !important;
 }
 
-/* ✅ MODIFIÉ : padding latéral 0 pour 100% largeur */
 .pos-container {
     display: flex !important;
     flex-direction: column !important;
@@ -754,7 +769,7 @@ body {
     overflow-x: hidden !important;
 }
 
-/* ✅ STEPS NAV — fond neutre + accents BLEUS */
+/* ✅ STEPS NAV */
 .pos-steps-nav {
     display: flex !important;
     justify-content: center !important;
@@ -826,27 +841,24 @@ body {
     height: auto !important;
 }
 
-/* ✅ MODIFIÉ : height:auto (au lieu de 75vh) + max-height 55vh sur mobile */
 .pos-products-panel {
     width: 100% !important;
     min-width: 0 !important;
     max-width: 100% !important;
     background: var(--bg-card) !important;
-    border-radius: var(--radius-lg) !important;
-    padding: 8px !important;
+    border-radius: var(--radius-xl) !important;
+    padding: 20px !important;
     box-shadow: var(--shadow-xs) !important;
-    border: 1px solid rgba(0,0,0,0.04) !important;
+    border: 1px solid var(--border) !important;
     display: flex !important;
     flex-direction: column !important;
     height: auto !important;
     min-height: 300px !important;
     max-height: 80vh !important;
     flex: none !important;
-    transition: background 0.3s ease, border-color 0.3s ease;
+    transition: all 0.3s ease;
 }
 
-/* ✅ MODIFIÉ PANIER PANEL : overflow:visible (au lieu de hidden) + max-height:none
-   → le footer/bouton Valider n'est plus clippé */
 .pos-cart-panel {
     position: static !important;
     width: 100% !important;
@@ -854,25 +866,25 @@ body {
     max-width: 100% !important;
     height: auto !important;
     background: var(--bg-card) !important;
-    border-radius: var(--radius-lg) !important;
-    padding: 8px !important;
+    border-radius: var(--radius-xl) !important;
+    padding: 20px !important;
     padding-top: 8px !important;
     box-shadow: var(--shadow-xs) !important;
-    border: 1px solid rgba(0,0,0,0.04) !important;
+    border: 1px solid var(--border) !important;
     display: flex !important;
     flex-direction: column !important;
     overflow: visible !important;
-    margin-top: 4px !important;
+    margin-top: 16px !important;
     max-height: none !important;
     min-height: 380px !important;
-    transition: background 0.3s ease, border-color 0.3s ease;
+    transition: all 0.3s ease;
 }
 
 /* ✅ GRILLE PRODUITS */
 .pos-products-grid {
     display: grid !important;
     grid-template-columns: repeat(5, 1fr) !important;
-    gap: 6px !important;
+    gap: 8px !important;
     padding: 4px !important;
     justify-content: center !important;
     align-content: start !important;
@@ -885,8 +897,8 @@ body {
 .pos-product-card {
     min-height: 150px !important;
     max-height: 180px !important;
-    padding: 3px 2px !important;
-    border-radius: var(--radius-sm) !important;
+    padding: 8px 6px !important;
+    border-radius: 20px !important;
     border: 1px solid var(--border) !important;
     display: flex !important;
     flex-direction: column !important;
@@ -895,20 +907,20 @@ body {
     width: 100% !important;
     background: var(--bg-card) !important;
     cursor: pointer !important;
-    transition: var(--transition) !important;
-    gap: 1px !important;
+    transition: all 0.3s ease !important;
+    gap: 2px !important;
     box-shadow: var(--shadow-xs) !important;
 }
 .pos-product-card:hover {
     border-color: var(--primary) !important;
-    transform: translateY(-2px) !important;
+    transform: translateY(-4px) !important;
     box-shadow: var(--shadow-md) !important;
 }
 
 .pos-product-img {
     height: 85px !important;
     width: 85% !important;
-    margin-bottom: 1px !important;
+    margin-bottom: 2px !important;
     border-radius: var(--radius-sm) !important;
     overflow: hidden !important;
     background: linear-gradient(135deg, #F7F8FA, #EFF6FF) !important;
@@ -962,7 +974,7 @@ body {
 .pos-categories-grid {
     display: grid !important;
     grid-template-columns: repeat(5, 1fr) !important;
-    gap: 6px !important;
+    gap: 8px !important;
     padding: 4px !important;
     justify-content: center !important;
     align-content: start !important;
@@ -975,8 +987,8 @@ body {
 .pos-category-card {
     min-height: 210px !important;
     max-height: 250px !important;
-    padding: 8px 4px !important;
-    border-radius: var(--radius-sm) !important;
+    padding: 12px 6px !important;
+    border-radius: 20px !important;
     border: 1px solid var(--border) !important;
     display: flex !important;
     flex-direction: column !important;
@@ -985,18 +997,18 @@ body {
     width: 100% !important;
     background: var(--bg-card) !important;
     cursor: pointer !important;
-    transition: var(--transition) !important;
+    transition: all 0.3s ease !important;
     gap: 4px !important;
     box-shadow: var(--shadow-xs) !important;
 }
 .pos-category-card.active {
     border-color: var(--primary) !important;
     background: #EFF6FF !important;
-    box-shadow: 0 2px 12px rgba(37,99,235,0.2) !important;
+    box-shadow: 0 4px 16px rgba(47,128,237,0.2) !important;
 }
 .pos-category-card:hover {
     border-color: var(--primary) !important;
-    transform: translateY(-2px) !important;
+    transform: translateY(-4px) !important;
     box-shadow: var(--shadow-md) !important;
 }
 
@@ -1086,7 +1098,7 @@ body {
     font-weight: 600 !important;
     cursor: pointer !important;
     gap: 4px !important;
-    box-shadow: 0 2px 8px rgba(37,99,235,0.25) !important;
+    box-shadow: 0 2px 8px rgba(47,128,237,0.25) !important;
 }
 
 #posToggleToolsBtn.active { background: #EF4444 !important; }
@@ -1114,7 +1126,6 @@ body {
     border: 1px solid var(--border) !important;
 }
 
-/* ✅ MODIFIÉ : recherche/micro/tables/en ligne TOUJOURS visibles */
 #posSearchInput { display: flex !important; }
 #posMicBtn { display: flex !important; }
 .pos-categories-bar { display: flex !important; }
@@ -1129,8 +1140,6 @@ body {
     display: flex !important;
 }
 
-/* ✅ MODIFIÉ ARTICLES PANIER : max-height:none (au lieu de 350px)
-   → le panier n'est plus bridé, il prend la hauteur nécessaire (min 280px) */
 .pos-cart-items {
     flex: 1 1 auto !important;
     overflow-y: auto !important;
@@ -1139,7 +1148,6 @@ body {
     max-height: none !important;
 }
 
-/* ✅ PAIEMENT */
 .pos-payment-form {
     flex: 1 !important;
     overflow-y: auto !important;
@@ -1149,7 +1157,6 @@ body {
 
 .pos-validate-btn { margin-bottom: 12px !important; }
 
-/* ✅ HEADER CATÉGORIE */
 .pos-category-header {
     grid-column: 1 / -1 !important;
     display: flex !important;
@@ -1238,12 +1245,11 @@ body {
 ✅ RESPONSIVE
 ============================================================ */
 
-/* ✅ PC (> 1024px) */
 @media(min-width: 1024px) {
     .pos-product-card {
         min-height: 180px !important;
         max-height: 210px !important;
-        padding: 5px 4px !important;
+        padding: 10px 8px !important;
     }
     .pos-product-img { height: 150px !important; width: 70% !important; }
     .pos-product-name { font-size: 14px !important; }
@@ -1261,7 +1267,7 @@ body {
     .pos-category-card .category-count { font-size: 16px !important; }
 
     .pos-category-card.active {
-        box-shadow: 0 2px 16px rgba(37,99,235,0.25) !important;
+        box-shadow: 0 4px 16px rgba(47,128,237,0.25) !important;
     }
 
     .pos-steps-nav {
@@ -1282,13 +1288,12 @@ body {
 
     .pos-products-panel { height: auto !important; min-height: 450px !important; max-height: 80vh !important; }
     .pos-cart-panel { max-height: none !important; min-height: 450px !important; }
-    .pos-products-grid { gap: 8px !important; padding: 6px !important; }
-    .pos-categories-grid { gap: 10px !important; padding: 8px !important; }
+    .pos-products-grid { gap: 10px !important; padding: 6px !important; }
+    .pos-categories-grid { gap: 12px !important; padding: 8px !important; }
 
     .pos-cart-items { min-height: 320px !important; max-height: none !important; }
 }
 
-/* ✅ IPAD (700px - 1024px) */
 @media(min-width: 700px) and (max-width: 1024px) {
     .pos-product-card {
         min-height: 140px !important;
@@ -1318,7 +1323,7 @@ body {
     .pos-category-card .category-name { font-size: 16px !important; margin-top: 4px !important; }
     .pos-category-card .category-count { font-size: 13px !important; }
 
-    .pos-category-card.active { box-shadow: 0 2px 16px rgba(37,99,235,0.25) !important; }
+    .pos-category-card.active { box-shadow: 0 4px 16px rgba(47,128,237,0.25) !important; }
 
     .pos-products-grid { gap: 6px !important; padding: 4px !important; grid-template-columns: repeat(4, 1fr) !important; }
     .pos-categories-grid { gap: 8px !important; padding: 6px !important; grid-template-columns: repeat(3, 1fr) !important; }
@@ -1366,18 +1371,16 @@ body {
     }
 }
 
-/* ✅ TABLETTE LARGE (1024px - 1200px) */
 @media(min-width: 1024px) and (max-width: 1200px) {
     .pos-category-card { min-height: 195px !important; max-height: 230px !important; }
     .pos-category-card .category-image { width: 190px !important; height: 190px !important; }
     .pos-category-card .fas.fa-folder { font-size: 80px !important; }
-    .pos-category-card.active { box-shadow: 0 2px 16px rgba(37,99,235,0.25) !important; }
+    .pos-category-card.active { box-shadow: 0 4px 16px rgba(47,128,237,0.25) !important; }
 
     .pos-products-panel { height: auto !important; min-height: 400px !important; max-height: 80vh !important; }
     .pos-cart-panel { max-height: none !important; min-height: 400px !important; }
 }
 
-/* ✅ MOBILE (< 700px) */
 @media(max-width: 700px) {
     .pos-row { flex-direction: column !important; gap: 4px !important; height: auto !important; }
 
@@ -1408,7 +1411,7 @@ body {
     .pos-product-card {
         min-height: 115px !important;
         max-height: 140px !important;
-        padding: 3px 2px !important;
+        padding: 4px 3px !important;
     }
     .pos-product-img { height: 60px !important; width: 80% !important; }
     .pos-product-name { font-size: 10px !important; }
@@ -1425,7 +1428,7 @@ body {
     .pos-category-card .fas.fa-folder { font-size: 50px !important; }
     .pos-category-card .category-name { font-size: 16px !important; font-weight: 700 !important; }
     .pos-category-card .category-count { font-size: 13px !important; }
-    .pos-category-card.active { box-shadow: 0 2px 12px rgba(37,99,235,0.2) !important; }
+    .pos-category-card.active { box-shadow: 0 4px 12px rgba(47,128,237,0.2) !important; }
 
     .pos-steps-nav {
         padding: 4px 10px !important;
@@ -1439,14 +1442,13 @@ body {
     .step-number { width: 18px !important; height: 18px !important; font-size: 10px !important; }
     .pos-step span:last-child { font-size: 12px !important; }
 
-    .pos-products-grid { gap: 4px !important; padding: 3px !important; grid-template-columns: repeat(4, 1fr) !important; }
+    .pos-products-grid { gap: 5px !important; padding: 3px !important; grid-template-columns: repeat(4, 1fr) !important; }
     .pos-categories-grid { gap: 6px !important; padding: 4px !important; grid-template-columns: repeat(3, 1fr) !important; }
 
     .pos-cart-items { max-height: none !important; min-height: 220px !important; }
     .pos-payment-form { max-height: 300px !important; }
 }
 
-/* ✅ TRÈS PETIT ÉCRAN (< 400px) */
 @media(max-width: 400px) {
     .pos-row { flex-direction: column !important; gap: 4px !important; height: auto !important; }
 
@@ -1475,7 +1477,7 @@ body {
     }
 
     .pos-products-grid { gap: 3px !important; padding: 2px !important; grid-template-columns: repeat(3, 1fr) !important; }
-    .pos-product-card { min-height: 95px !important; max-height: 115px !important; padding: 2px 1px !important; }
+    .pos-product-card { min-height: 95px !important; max-height: 115px !important; padding: 3px 2px !important; }
     .pos-product-img { height: 48px !important; width: 75% !important; }
     .pos-product-name { font-size: 9px !important; }
     .pos-product-price { font-size: 11px !important; }
@@ -1527,11 +1529,11 @@ body {
 [data-theme="dark"] .pos-cart-panel { background: #161B22 !important; border-color: #30363D !important; }
 [data-theme="dark"] .pos-categories-bar { background: #161B22 !important; }
 [data-theme="dark"] .pos-cat-btn { background: #0D1117 !important; border-color: #30363D !important; color: #F0F6FC !important; }
-[data-theme="dark"] .pos-cat-btn.active { background: #2563EB !important; color: #FFFFFF !important; border-color: #2563EB !important; }
+[data-theme="dark"] .pos-cat-btn.active { background: #2F80ED !important; color: #FFFFFF !important; border-color: #2F80ED !important; }
 [data-theme="dark"] .pos-steps-nav { background: #161B22 !important; border-bottom-color: #30363D !important; }
 [data-theme="dark"] .pos-category-card { background: #0D1117 !important; border-color: #30363D !important; }
 [data-theme="dark"] .pos-category-card:hover { background: #161B22 !important; box-shadow: var(--shadow-md) !important; }
-[data-theme="dark"] .pos-category-card.active { background: #161B22 !important; border-color: #2563EB !important; box-shadow: 0 2px 16px rgba(37,99,235,0.25) !important; }
+[data-theme="dark"] .pos-category-card.active { background: #161B22 !important; border-color: #2F80ED !important; box-shadow: 0 4px 16px rgba(47,128,237,0.25) !important; }
 
 /* ============================================================
 ✅ SAFE AREA IPHONE
@@ -1576,7 +1578,7 @@ body {
     height: 50px !important;
     min-width: 50px !important;
     min-height: 50px !important;
-    border-radius: 10px !important;
+    border-radius: 12px !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -1706,7 +1708,6 @@ button .fa-brands {
 ✅ CLIENT - POS IDENTIQUE À L'ADMIN
 ============================================================ */
 
-/* ✅ MODIFIÉ : height:auto + min-height:100vh + max-height:none (même correction que #dynamicContent) */
 #clientDynamicContent {
     overflow-y: auto !important;
     overflow-x: hidden !important;
@@ -1717,7 +1718,6 @@ button .fa-brands {
     position: relative !important;
 }
 
-/* ✅ MODIFIÉ : padding latéral 0 pour 100% largeur */
 #clientDynamicContent .pos-container {
     display: flex !important;
     flex-direction: column !important;
@@ -1803,10 +1803,10 @@ button .fa-brands {
     min-width: 0 !important;
     max-width: 100% !important;
     background: var(--bg-card) !important;
-    border-radius: var(--radius-lg) !important;
-    padding: 8px !important;
+    border-radius: var(--radius-xl) !important;
+    padding: 20px !important;
     box-shadow: var(--shadow-xs) !important;
-    border: 1px solid rgba(0,0,0,0.04) !important;
+    border: 1px solid var(--border) !important;
     display: flex !important;
     flex-direction: column !important;
     height: auto !important;
@@ -1815,7 +1815,6 @@ button .fa-brands {
     flex: none !important;
 }
 
-/* ✅ MODIFIÉ : overflow:visible + max-height:none (même correction que .pos-cart-panel) */
 #clientDynamicContent .pos-cart-panel {
     position: static !important;
     width: 100% !important;
@@ -1823,14 +1822,14 @@ button .fa-brands {
     max-width: 100% !important;
     height: auto !important;
     background: var(--bg-card) !important;
-    border-radius: var(--radius-lg) !important;
-    padding: 8px !important;
+    border-radius: var(--radius-xl) !important;
+    padding: 20px !important;
     box-shadow: var(--shadow-xs) !important;
-    border: 1px solid rgba(0,0,0,0.04) !important;
+    border: 1px solid var(--border) !important;
     display: flex !important;
     flex-direction: column !important;
     overflow: visible !important;
-    margin-top: 4px !important;
+    margin-top: 16px !important;
     max-height: none !important;
     min-height: 380px !important;
 }
@@ -1838,7 +1837,7 @@ button .fa-brands {
 #clientDynamicContent .pos-products-grid {
     display: grid !important;
     grid-template-columns: repeat(5, 1fr) !important;
-    gap: 6px !important;
+    gap: 8px !important;
     padding: 4px !important;
     justify-content: center !important;
     align-content: start !important;
@@ -1850,8 +1849,8 @@ button .fa-brands {
 #clientDynamicContent .pos-product-card {
     min-height: 150px !important;
     max-height: 180px !important;
-    padding: 3px 2px !important;
-    border-radius: var(--radius-sm) !important;
+    padding: 8px 6px !important;
+    border-radius: 20px !important;
     border: 1px solid var(--border) !important;
     display: flex !important;
     flex-direction: column !important;
@@ -1860,15 +1859,15 @@ button .fa-brands {
     width: 100% !important;
     background: var(--bg-card) !important;
     cursor: pointer !important;
-    transition: var(--transition) !important;
-    gap: 1px !important;
+    transition: all 0.3s ease !important;
+    gap: 2px !important;
     box-shadow: var(--shadow-xs) !important;
 }
 
 #clientDynamicContent .pos-product-img {
     height: 85px !important;
     width: 85% !important;
-    margin-bottom: 1px !important;
+    margin-bottom: 2px !important;
     border-radius: var(--radius-sm) !important;
     overflow: hidden !important;
     background: linear-gradient(135deg, #F7F8FA, #EFF6FF) !important;
@@ -1908,7 +1907,7 @@ button .fa-brands {
 #clientDynamicContent .pos-categories-grid {
     display: grid !important;
     grid-template-columns: repeat(5, 1fr) !important;
-    gap: 6px !important;
+    gap: 8px !important;
     padding: 4px !important;
     justify-content: center !important;
     align-content: start !important;
@@ -1920,8 +1919,8 @@ button .fa-brands {
 #clientDynamicContent .pos-category-card {
     min-height: 210px !important;
     max-height: 250px !important;
-    padding: 8px 4px !important;
-    border-radius: var(--radius-sm) !important;
+    padding: 12px 6px !important;
+    border-radius: 20px !important;
     border: 1px solid var(--border) !important;
     display: flex !important;
     flex-direction: column !important;
@@ -1930,7 +1929,7 @@ button .fa-brands {
     width: 100% !important;
     background: var(--bg-card) !important;
     cursor: pointer !important;
-    transition: var(--transition) !important;
+    transition: all 0.3s ease !important;
     gap: 4px !important;
     box-shadow: var(--shadow-xs) !important;
 }
@@ -1983,7 +1982,6 @@ button .fa-brands {
 
 #clientDynamicContent .pos-cat-btn img { max-width: 20px !important; max-height: 20px !important; border-radius: 4px !important; object-fit: contain !important; }
 
-/* ✅ MODIFIÉ : max-height:none + min-height:280px (même correction que .pos-cart-items) */
 #clientDynamicContent .pos-cart-items {
     flex: 1 1 auto !important;
     overflow-y: auto !important;
@@ -1999,9 +1997,8 @@ button .fa-brands {
     padding: 4px 8px !important;
 }
 
-/* ✅ Responsive client */
 @media(min-width: 1024px) {
-    #clientDynamicContent .pos-product-card { min-height: 180px !important; max-height: 210px !important; padding: 5px 4px !important; }
+    #clientDynamicContent .pos-product-card { min-height: 180px !important; max-height: 210px !important; padding: 10px 8px !important; }
     #clientDynamicContent .pos-product-img { height: 150px !important; width: 70% !important; }
     #clientDynamicContent .pos-product-name { font-size: 14px !important; }
     #clientDynamicContent .pos-product-price { font-size: 16px !important; }
@@ -2010,8 +2007,8 @@ button .fa-brands {
     #clientDynamicContent .pos-category-card .category-name { font-size: 20px !important; }
     #clientDynamicContent .pos-products-panel { height: auto !important; min-height: 450px !important; max-height: 80vh !important; }
     #clientDynamicContent .pos-cart-panel { max-height: none !important; min-height: 450px !important; }
-    #clientDynamicContent .pos-products-grid { gap: 8px !important; padding: 6px !important; }
-    #clientDynamicContent .pos-categories-grid { gap: 10px !important; padding: 8px !important; }
+    #clientDynamicContent .pos-products-grid { gap: 10px !important; padding: 6px !important; }
+    #clientDynamicContent .pos-categories-grid { gap: 12px !important; padding: 8px !important; }
     #clientDynamicContent .pos-cart-items { min-height: 320px !important; max-height: none !important; }
     #clientDynamicContent .pos-steps-nav .pos-step { font-size: 20px !important; }
     #clientDynamicContent .pos-steps-nav .step-number { width: 22px !important; height: 22px !important; font-size: 20px !important; }
@@ -2040,7 +2037,7 @@ button .fa-brands {
     #clientDynamicContent .pos-row { flex-direction: column !important; gap: 4px !important; height: auto !important; }
     #clientDynamicContent .pos-products-panel { width: 100% !important; max-width: 100% !important; min-width: 100% !important; flex: 1 !important; height: auto !important; min-height: 300px !important; max-height: 55vh !important; order: 1 !important; }
     #clientDynamicContent .pos-cart-panel { width: 100% !important; max-width: 100% !important; min-width: 100% !important; height: auto !important; min-height: 280px !important; max-height: none !important; order: 2 !important; margin-top: 4px !important; position: static !important; flex: none !important; }
-    #clientDynamicContent .pos-product-card { min-height: 115px !important; max-height: 140px !important; padding: 3px 2px !important; }
+    #clientDynamicContent .pos-product-card { min-height: 115px !important; max-height: 140px !important; padding: 4px 3px !important; }
     #clientDynamicContent .pos-product-img { height: 60px !important; width: 80% !important; }
     #clientDynamicContent .pos-product-name { font-size: 10px !important; }
     #clientDynamicContent .pos-product-price { font-size: 12px !important; }
@@ -2050,7 +2047,7 @@ button .fa-brands {
     #clientDynamicContent .pos-steps-nav { min-height: 28px !important; max-height: 34px !important; padding: 4px 10px !important; padding-top: 0px !important; margin-bottom: 8px !important; }
     #clientDynamicContent .pos-step { font-size: 12px !important; }
     #clientDynamicContent .step-number { width: 18px !important; height: 18px !important; font-size: 10px !important; }
-    #clientDynamicContent .pos-products-grid { grid-template-columns: repeat(4, 1fr) !important; gap: 4px !important; padding: 3px !important; }
+    #clientDynamicContent .pos-products-grid { grid-template-columns: repeat(4, 1fr) !important; gap: 5px !important; padding: 3px !important; }
     #clientDynamicContent .pos-categories-grid { grid-template-columns: repeat(3, 1fr) !important; gap: 6px !important; padding: 4px !important; }
     #clientDynamicContent .pos-cart-items { max-height: none !important; min-height: 220px !important; }
     #clientDynamicContent .pos-payment-form { max-height: 300px !important; }
@@ -2070,7 +2067,6 @@ button .fa-brands {
     #clientDynamicContent .pos-category-card .category-name { font-size: 12px !important; }
 }
 
-/* ✅ Page header CLIENT */
 #clientPage .main-content {
     flex: 1 !important;
     margin-left: 0 !important;
@@ -2096,7 +2092,7 @@ button .fa-brands {
 }
 
 #clientPage .page-header .header-title { margin-left: 50px !important; display: flex !important; align-items: center !important; gap: 8px !important; }
-#clientPage .header-title i { font-size: 0.9rem !important; color: var(--white) !important; background: linear-gradient(135deg, var(--primary), var(--primary-hover)) !important; padding: 6px !important; border-radius: var(--radius-sm) !important; }
+#clientPage .header-title i { font-size: 0.9rem !important; color: var(--white) !important; background: var(--primary) !important; padding: 6px !important; border-radius: var(--radius-sm) !important; }
 #clientPage .header-title h2 { font-size: 1rem !important; color: var(--text-primary) !important; font-weight: 700 !important; margin: 0 !important; }
 
 @media(max-width: 700px) {
@@ -2104,7 +2100,6 @@ button .fa-brands {
     #clientPage .page-header .header-title { margin-left: 48px !important; }
 }
 
-/* ✅ Sidebar CLIENT */
 .client-sidebar {
     width: 300px;
     background: var(--bg-dark);
@@ -2120,6 +2115,7 @@ button .fa-brands {
     transition: transform 0.3s ease;
     box-shadow: var(--shadow-md);
     transform: translateX(-100%);
+    border-radius: 0 24px 24px 0;
 }
 
 .client-sidebar.open { transform: translateX(0); }
@@ -2135,8 +2131,8 @@ button .fa-brands {
     .pos-row { display: flex !important; flex-direction: row !important; gap: 12px !important; width: 100% !important; height: calc(100vh - 140px) !important; align-items: flex-start !important; }
     .pos-products-panel { width: 72% !important; min-width: 0 !important; max-width: 72% !important; flex: 0 0 72% !important; height: calc(100vh - 140px) !important; min-height: 500px !important; max-height: calc(100vh - 140px) !important; margin-top: 0 !important; order: 1 !important; }
     .pos-cart-panel { position: sticky !important; top: 0 !important; width: 28% !important; min-width: 320px !important; max-width: 28% !important; flex: 0 0 28% !important; height: auto !important; max-height: calc(100vh - 100px) !important; min-height: 500px !important; margin-top: 0 !important; align-self: flex-start !important; order: 2 !important; }
-    .pos-products-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)) !important; gap: 8px !important; padding: 6px !important; }
-    .pos-categories-grid { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)) !important; gap: 10px !important; padding: 8px !important; }
+    .pos-products-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)) !important; gap: 10px !important; padding: 6px !important; }
+    .pos-categories-grid { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)) !important; gap: 12px !important; padding: 8px !important; }
     .pos-cart-items { min-height: 340px !important; max-height: none !important; }
     .pos-payment-form { max-height: 60vh !important; }
 }
@@ -2157,7 +2153,7 @@ button .fa-brands {
         max-height: 270px !important;
         padding: 16px 12px !important;
         gap: 8px !important;
-        border-radius: 14px !important;
+        border-radius: 20px !important;
         transition: all 0.25s ease !important;
     }
     .pos-category-card .category-image { width: 90% !important; max-width: 160px !important; height: 160px !important; border-radius: 50% !important; margin: 0 auto 6px auto !important; }
@@ -2166,9 +2162,9 @@ button .fa-brands {
     .pos-category-card .category-count { font-size: 14px !important; }
     .pos-category-card .fas.fa-folder { font-size: 80px !important; color: var(--primary) !important; }
     .pos-category-card:hover { transform: translateY(-3px) !important; box-shadow: var(--shadow-md) !important; }
-    .pos-category-card.active { box-shadow: 0 4px 20px rgba(37,99,235,0.3) !important; }
+    .pos-category-card.active { box-shadow: 0 4px 20px rgba(47,128,237,0.3) !important; }
 
-    .pos-product-card { min-height: 200px !important; max-height: 240px !important; padding: 8px 6px !important; gap: 4px !important; border-radius: 12px !important; }
+    .pos-product-card { min-height: 200px !important; max-height: 240px !important; padding: 8px 6px !important; gap: 4px !important; border-radius: 20px !important; }
     .pos-product-img { height: 110px !important; width: 90% !important; max-width: 120px !important; margin: 0 auto 6px auto !important; border-radius: 10px !important; }
     .pos-product-name { font-size: 14px !important; white-space: normal !important; word-break: break-word !important; line-height: 1.25 !important; -webkit-line-clamp: 2 !important; display: -webkit-box !important; -webkit-box-orient: vertical !important; overflow: hidden !important; min-height: 36px !important; }
     .pos-product-price { font-size: 15px !important; }
@@ -2181,13 +2177,13 @@ button .fa-brands {
 }
 
 @media(min-width: 1024px) and (max-width: 1199px) {
-    .pos-category-card { min-height: 220px !important; max-height: 260px !important; padding: 12px 8px !important; gap: 6px !important; border-radius: 12px !important; }
+    .pos-category-card { min-height: 220px !important; max-height: 260px !important; padding: 12px 8px !important; gap: 6px !important; border-radius: 20px !important; }
     .pos-category-card .category-image { width: 100% !important; max-width: 150px !important; height: 150px !important; margin: 0 auto 6px auto !important; }
     .pos-category-card .category-name { font-size: 16px !important; white-space: normal !important; word-break: break-word !important; line-height: 1.25 !important; }
     .pos-category-card .category-count { font-size: 13px !important; }
     .pos-category-card .fas.fa-folder { font-size: 70px !important; }
 
-    .pos-product-card { min-height: 180px !important; max-height: 215px !important; padding: 6px 5px !important; gap: 3px !important; border-radius: 10px !important; }
+    .pos-product-card { min-height: 180px !important; max-height: 215px !important; padding: 6px 5px !important; gap: 3px !important; border-radius: 20px !important; }
     .pos-product-img { height: 95px !important; width: 88% !important; max-width: 105px !important; margin: 0 auto 4px auto !important; }
     .pos-product-name { font-size: 13px !important; white-space: normal !important; word-break: break-word !important; line-height: 1.25 !important; -webkit-line-clamp: 2 !important; display: -webkit-box !important; -webkit-box-orient: vertical !important; overflow: hidden !important; min-height: 34px !important; }
     .pos-product-price { font-size: 14px !important; }
@@ -2248,15 +2244,15 @@ button[onclick*="scrollIntoView"] {
     width: 52px !important;
     height: 52px !important;
     border-radius: 50% !important;
-    background: linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%) !important;
+    background: var(--primary) !important;
     color: #FFFFFF !important;
     border: 2px solid #FFFFFF !important;
     font-size: 20px !important;
     cursor: pointer !important;
     box-shadow:
-        0 6px 18px rgba(37,99,235,0.55),
+        0 6px 18px rgba(47,128,237,0.55),
         0 3px 8px rgba(0,0,0,0.20),
-        0 0 0 3px rgba(59,130,246,0.25) !important;
+        0 0 0 3px rgba(47,128,237,0.25) !important;
     z-index: 2147483647 !important;
     display: flex !important;
     align-items: center !important;
@@ -2275,9 +2271,9 @@ button[onclick*="scrollIntoView"] {
 button[onclick*="scrollIntoView"]:hover {
     transform: translateZ(0) scale(1.10) !important;
     box-shadow:
-        0 8px 24px rgba(37,99,235,0.65),
+        0 8px 24px rgba(47,128,237,0.65),
         0 4px 10px rgba(0,0,0,0.25),
-        0 0 0 3px rgba(59,130,246,0.35) !important;
+        0 0 0 3px rgba(47,128,237,0.35) !important;
 }
 
 .pos-scroll-top-btn:active,
@@ -2320,7 +2316,7 @@ button[onclick*="scrollIntoView"]:active {
 [data-theme="dark"] button[onclick*="scrollIntoView"] {
     border-color: #1C2333 !important;
     box-shadow:
-        0 6px 18px rgba(59,130,246,0.55),
+        0 6px 18px rgba(47,128,237,0.55),
         0 3px 8px rgba(0,0,0,0.50),
-        0 0 0 3px rgba(59,130,246,0.30) !important;
+        0 0 0 3px rgba(47,128,237,0.30) !important;
 }
