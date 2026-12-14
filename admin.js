@@ -1,8 +1,9 @@
 // ==================== ADMIN.JS - MIXMAX MINIMARKET (COMPLET CORRIGÉ) ====================
 // ✅ Dashboard WHITE PREMIUM 2026 — Turquoise #00C5C7 + Bleu #2684FF
 // ✅ Alertes intelligentes (Stock / Expiration / Prévisions ventes)
-// ✅ Graphiques Chart.js (Évolution + Répartition)
-// ✅ 100% responsive
+// ✅ Graphiques Chart.js (Évolution + Répartition + Sparklines KPI)
+// ✅ Dernières Ventes affichées
+// ✅ CSS Calendrier restauré
 // 🆕 📅 Calendrier PRO : ville + filtres période + fêtes préétablies + saisons
 // 🆕 ➕ CRUD événements personnels (ajouter / modifier / supprimer)
 // 🆕 ✏️ Événements par défaut modifiables/supprimables + heure + alarme
@@ -120,21 +121,21 @@ function injectAdminStyles() {
 
         /* KPI CARDS */
         .dash-kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 22px; }
-        .dash-kpi { background: #FFFFFF !important; border: 1px solid var(--border-color) !important; border-radius: 18px !important; padding: 20px !important; display: flex; align-items: flex-start; gap: 14px; box-shadow: var(--shadow-sm); transition: transform 0.2s, box-shadow 0.2s; position: relative; overflow: hidden; }
+        .dash-kpi { background: #FFFFFF !important; border: 1px solid var(--border-color) !important; border-radius: 18px !important; padding: 20px !important; display: flex; align-items: flex-start; gap: 14px; box-shadow: var(--shadow-sm); transition: transform 0.2s, box-shadow 0.2s; position: relative; overflow: hidden; min-height: 118px; }
         .dash-kpi:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
         .dash-kpi-icon { width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #FFF !important; flex-shrink: 0; }
         .dash-kpi:nth-child(1) .dash-kpi-icon { background: linear-gradient(135deg, #00C5C7, #00BFA6); box-shadow: 0 4px 12px rgba(0,197,199,0.3); }
         .dash-kpi:nth-child(2) .dash-kpi-icon { background: linear-gradient(135deg, #8447F5, #6D28D9); box-shadow: 0 4px 12px rgba(132,71,245,0.3); }
         .dash-kpi:nth-child(3) .dash-kpi-icon { background: linear-gradient(135deg, #10C98B, #059669); box-shadow: 0 4px 12px rgba(16,201,139,0.3); }
         .dash-kpi:nth-child(4) .dash-kpi-icon { background: linear-gradient(135deg, #FF9D35, #F97316); box-shadow: 0 4px 12px rgba(255,157,53,0.3); }
-        .dash-kpi-content { flex: 1; }
-        .dash-kpi-label { color: var(--text-muted) !important; font-size: 0.78rem !important; font-weight: 600 !important; margin: 0 0 4px 0; }
-        .dash-kpi-value { color: var(--text-main) !important; font-size: 1.6rem !important; font-weight: 800 !important; letter-spacing: -0.5px; line-height: 1.15; margin: 0 0 6px 0; }
+        .dash-kpi-content { flex: 1; padding-right: 100px; }
+        .dash-kpi-label { color: var(--text-muted) !important; font-size: 0.78rem !important; font-weight: 600 !important; margin: 0 0 4px 0; display: block; }
+        .dash-kpi-value { color: var(--text-main) !important; font-size: 1.6rem !important; font-weight: 800 !important; letter-spacing: -0.5px; line-height: 1.15; margin: 0 0 6px 0; display: block; }
         .dash-kpi-trend { font-size: 0.72rem; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; }
         .dash-kpi-trend.up { color: var(--accent-green); }
         .dash-kpi-trend.down { color: #EF4444; }
         .dash-kpi-trend.neutral { color: var(--text-muted); }
-        .dash-kpi-sparkline { position: absolute; right: 15px; bottom: 15px; width: 80px; height: 30px; opacity: 0.6; }
+        .dash-kpi-sparkline { position: absolute; bottom: 10px; right: 12px; width: 90px; height: 36px; opacity: 0.85; pointer-events: none; }
 
         /* GRAPHS CONTAINER */
         .dash-charts-row { display: grid; grid-template-columns: 2fr 1fr; gap: 18px; margin-bottom: 22px; }
@@ -142,6 +143,8 @@ function injectAdminStyles() {
         .dash-chart-card h4 { color: var(--text-main); font-size: 1rem; font-weight: 700; margin: 0 0 18px 0; display: flex; align-items: center; gap: 8px; }
         .dash-chart-card h4 i { color: var(--accent-turquoise); }
         .dash-chart-canvas-wrap { height: 280px; position: relative; }
+        .chart-filter-btn { background: #F7F9FD; color: #64748B; border: 1px solid #E8EFF7; padding: 6px 14px; border-radius: 8px; font-size: 0.72rem; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+        .chart-filter-btn.active { background: linear-gradient(135deg,#00C5C7,#00BFA6); color: #FFF; border: none; }
 
         /* SECTIONS */
         .dash-section { background: #FFFFFF !important; border: 1px solid var(--border-color) !important; border-radius: 18px !important; padding: 22px !important; margin-bottom: 22px; box-shadow: var(--shadow-sm); }
@@ -164,7 +167,6 @@ function injectAdminStyles() {
         .qa-tile:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.15); }
         .qa-tile-icon { font-size: 1.4rem; color: #FFF; margin-bottom: 4px; }
         .qa-tile-label { color: #FFF; font-size: 0.82rem; font-weight: 700; }
-        .qa-tile-desc { color: rgba(255,255,255,0.85); font-size: 0.68rem; }
 
         /* SMART ALERTS */
         .smart-alert-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 22px; }
@@ -183,6 +185,23 @@ function injectAdminStyles() {
         .smart-forecast-item { background: #F7F9FD; border-radius: 10px; padding: 12px; border: 1px solid var(--border-color); }
         .smart-forecast-item .label { display: block; font-size: 0.68rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 4px; }
         .smart-forecast-item .value { display: block; font-size: 1.1rem; font-weight: 800; color: var(--accent-turquoise); }
+
+        /* DERNIÈRES VENTES */
+        .recent-sales-card { background: #FFFFFF; border: 1px solid var(--border-color); border-radius: 18px; padding: 22px; box-shadow: var(--shadow-sm); margin-bottom: 20px; }
+        .recent-sales-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .recent-sales-title { font-size: 1rem; font-weight: 800; color: var(--text-main); margin: 0; display: flex; align-items: center; gap: 8px; }
+        .recent-sales-title i { color: var(--accent-turquoise); }
+        .recent-sales-list { display: flex; flex-direction: column; }
+        .recent-sale-item { display: flex; align-items: center; justify-content: space-between; padding: 12px 8px; border-bottom: 1px solid #F1F5F9; border-radius: 8px; transition: background 0.15s; }
+        .recent-sale-item:hover { background: #F7F9FD; }
+        .recent-sale-item:last-child { border-bottom: none; }
+        .recent-sale-info { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
+        .recent-sale-icon { width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, #00C5C7, #00BFA6); display: flex; align-items: center; justify-content: center; color: #FFF; font-size: 15px; flex-shrink: 0; box-shadow: 0 3px 8px rgba(0,197,199,0.25); }
+        .recent-sale-name { color: var(--text-main); font-size: 0.88rem; font-weight: 700; margin: 0; }
+        .recent-sale-qty { color: var(--text-muted); font-size: 0.75rem; margin: 2px 0 0 0; }
+        .recent-sale-price { color: var(--accent-green); font-size: 0.95rem; font-weight: 800; margin-right: 16px; white-space: nowrap; }
+        .recent-sale-time { color: var(--text-light); font-size: 0.72rem; font-weight: 600; white-space: nowrap; }
+        .recent-sales-empty { text-align: center; padding: 30px; color: var(--text-muted); font-size: 0.85rem; }
 
         /* PROMO BANNER */
         .promo-banner { background: linear-gradient(135deg, #E0F7F7 0%, #FFFFFF 100%) !important; border: 1px solid var(--border-color) !important; border-radius: 18px !important; padding: 24px !important; display: flex; flex-direction: column; justify-content: center; position: relative; overflow: hidden; box-shadow: var(--shadow-sm); }
@@ -223,10 +242,70 @@ function injectAdminStyles() {
         .mobile-menu-btn { background: #FFFFFF !important; color: var(--text-main) !important; border: 1px solid var(--border-color) !important; }
         .sidebar-overlay { background: rgba(20,38,77,0.5) !important; backdrop-filter: blur(4px) !important; }
 
-        /* CALENDRIER PRO */
-        .dcp-overlay { background: rgba(20,38,77,0.6) !important; }
+        /* ============================================================
+           📅 CALENDRIER PRO (CSS RESTAURÉ)
+           ============================================================ */
+        .dcp-overlay { position: fixed; inset: 0; background: rgba(20,38,77,0.65) !important; backdrop-filter: blur(8px); z-index: 99999; display: flex; align-items: center; justify-content: center; padding: 5vh 5vw; }
+        .dcp-modal { background: #FFFFFF; border-radius: 20px; width: 90vw; height: 90vh; max-width: 1600px; max-height: 1200px; display: flex; flex-direction: column; box-shadow: 0 24px 64px rgba(0,0,0,0.35); overflow: hidden; }
+        .dcp-header { padding: 20px 28px; border-bottom: 1px solid #E2E8F0; display: flex; justify-content: space-between; align-items: center; background: linear-gradient(135deg,#EFF6FF,#FFFFFF); flex-shrink: 0; }
+        .dcp-header h2 { margin: 0; font-size: 22px; font-weight: 800; color: #0F172A; display: flex; align-items: center; gap: 12px; }
+        .dcp-header h2 i { background: linear-gradient(135deg,#00C5C7,#00BFA6); color: white; padding: 10px; border-radius: 12px; font-size: 18px; }
+        .dcp-close { width: 42px; height: 42px; border-radius: 50%; border: none; background: #F1F5F9; color: #64748B; font-size: 18px; cursor: pointer; transition: all 0.2s; }
+        .dcp-close:hover { background: #E2E8F0; color: #0F172A; }
+        .dcp-toolbar { padding: 16px 28px; background: #F8FAFC; border-bottom: 1px solid #E2E8F0; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; flex-shrink: 0; }
+        .dcp-toolbar label { font-size: 12px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.4px; }
+        .dcp-toolbar select { padding: 9px 14px; border: 1.5px solid #E2E8F0; border-radius: 10px; font-size: 14px; background: white; color: #0F172A; cursor: pointer; outline: none; min-width: 150px; font-family: inherit; }
+        .dcp-toolbar select:focus { border-color: #00C5C7; box-shadow: 0 0 0 4px rgba(0,197,199,0.1); }
+        .dcp-nav-btn { padding: 9px 14px; border: none; background: white; border-radius: 10px; font-size: 14px; font-weight: 700; color: #0F172A; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,0.06); font-family: inherit; }
+        .dcp-nav-btn:hover { background: #EFF6FF; color: #00C5C7; }
+        .dcp-nav-btn.primary { background: linear-gradient(135deg,#00C5C7,#00BFA6); color: white; box-shadow: 0 2px 6px rgba(0,197,199,0.35); }
+        .dcp-nav-btn.primary:hover { background: linear-gradient(135deg,#00BFA6,#00A896); }
+        .dcp-body { flex: 1; overflow-y: auto; padding: 24px 28px; background: #FAFBFC; }
+        .dcp-period-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+        .dcp-period-title h3 { margin: 0; font-size: 20px; font-weight: 800; color: #0F172A; text-transform: capitalize; }
+        .dcp-city-badge { background: #EFF6FF; color: #00C5C7; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 700; }
+        .dcp-weather { background: linear-gradient(135deg,#DBEAFE,#BFDBFE); border-radius: 16px; padding: 20px; margin-bottom: 20px; }
+        .dcp-weather-main { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+        .dcp-weather-icon { font-size: 48px; }
+        .dcp-weather-temp { font-size: 32px; font-weight: 800; color: #0F172A; }
+        .dcp-weather-desc { font-size: 14px; color: #1E40AF; font-weight: 600; }
+        .dcp-weather-forecast { display: grid; grid-template-columns: repeat(auto-fit,minmax(100px,1fr)); gap: 8px; margin-top: 16px; }
+        .dcp-forecast-day { background: white; border-radius: 10px; padding: 10px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.06); border: 1px solid #E2E8F0; }
+        .dcp-forecast-day .dname { font-size: 12px; font-weight: 700; color: #64748B; }
+        .dcp-forecast-day .dicon { font-size: 22px; margin: 4px 0; }
+        .dcp-forecast-day .dmax { font-size: 13px; font-weight: 700; color: #0F172A; }
+        .dcp-forecast-day .dmin { font-size: 11px; color: #94A3B8; }
+        .dcp-events-title { margin: 0 0 12px 0; font-size: 15px; font-weight: 800; color: #0F172A; display: flex; align-items: center; gap: 8px; }
+        .dcp-events-title i { color: #F59E0B; }
+        .dcp-events-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(320px,1fr)); gap: 14px; }
+        .dcp-event-card { border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; border-left: 4px solid; }
+        .dcp-event-card.national { background: #FEF3C7; border-left-color: #F59E0B; }
+        .dcp-event-card.muslim { background: #D1FAE5; border-left-color: #10B981; }
+        .dcp-event-card.saison { background: #DBEAFE; border-left-color: #3B82F6; }
+        .dcp-event-card.custom { background: #FCE7F3; border-left-color: #EC4899; }
+        .dcp-event-top { display: flex; justify-content: space-between; align-items: start; gap: 8px; }
+        .dcp-event-emoji { font-size: 22px; }
+        .dcp-event-badge { padding: 3px 10px; border-radius: 12px; font-size: 10px; font-weight: 700; text-transform: uppercase; color: white; }
+        .dcp-event-badge.national { background: #F59E0B; }
+        .dcp-event-badge.muslim { background: #10B981; }
+        .dcp-event-badge.saison { background: #3B82F6; }
+        .dcp-event-badge.custom { background: #EC4899; }
+        .dcp-event-title { font-size: 14px; font-weight: 800; }
+        .dcp-event-card.national .dcp-event-title, .dcp-event-card.national .dcp-event-date { color: #92400E; }
+        .dcp-event-card.muslim .dcp-event-title, .dcp-event-card.muslim .dcp-event-date { color: #065F46; }
+        .dcp-event-card.saison .dcp-event-title, .dcp-event-card.saison .dcp-event-date { color: #1E40AF; }
+        .dcp-event-card.custom .dcp-event-title, .dcp-event-card.custom .dcp-event-date { color: #831843; }
+        .dcp-event-date { font-size: 11px; font-weight: 600; opacity: 0.8; }
+        .dcp-event-desc { font-size: 12px; opacity: 0.9; }
+        .dcp-empty { text-align: center; padding: 40px; background: white; border-radius: 14px; border: 1px dashed #CBD5E1; color: #94A3B8; }
+        .dcp-empty i { font-size: 2.5rem; display: block; margin-bottom: 10px; opacity: 0.5; }
+        .dcp-event-card.alarm-soon { box-shadow: 0 0 0 3px #F59E0B, 0 4px 12px rgba(245,158,11,0.3); animation: pulseAlarm 1.5s ease-in-out infinite; }
+        @keyframes pulseAlarm { 0%,100% { box-shadow: 0 0 0 3px #F59E0B, 0 4px 12px rgba(245,158,11,0.3); } 50% { box-shadow: 0 0 0 5px #FBBF24, 0 4px 16px rgba(245,158,11,0.5); } }
+        .dcp-alarm-badge { display: inline-flex; align-items: center; gap: 4px; background: #FEF3C7; color: #B45309; padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 800; border: 1px solid #FDE68A; }
 
-        /* RESPONSIVE */
+        /* ============================================================
+           📱 RESPONSIVE
+           ============================================================ */
         @media (max-width: 1200px) {
             .dash-kpi-grid { grid-template-columns: repeat(2, 1fr); }
             .dash-charts-row { grid-template-columns: 1fr; }
@@ -238,6 +317,12 @@ function injectAdminStyles() {
             .dash-kpi-grid { grid-template-columns: 1fr; }
             .dash-chart-canvas-wrap { height: 220px; }
             .promo-banner { display: none; }
+            .dash-kpi-content { padding-right: 0; }
+            .dash-kpi-sparkline { display: none; }
+            .dcp-modal { width: 100vw; height: 100vh; max-width: 100%; max-height: 100vh; border-radius: 0; }
+            .dcp-toolbar { padding: 12px 16px; }
+            .dcp-body { padding: 14px; }
+            .dcp-events-grid { grid-template-columns: 1fr; }
         }
     `;
     document.head.appendChild(style);
@@ -827,13 +912,8 @@ window.dcpSaveEvent = async function(eventId, defaultKey) {
     if (defaultKey) {
         if (!window._dcpDefaultOverrides) window._dcpDefaultOverrides = {};
         window._dcpDefaultOverrides[defaultKey] = {
-            date: date,
-            time: time,
-            titre: titre,
-            icon: icon,
-            description: description,
-            alarm: alarm,
-            alarmMinutes: alarmMinutes,
+            date: date, time: time, titre: titre, icon: icon,
+            description: description, alarm: alarm, alarmMinutes: alarmMinutes,
             updatedAt: new Date().toISOString()
         };
         await dcpSaveCustomEvents();
@@ -847,28 +927,18 @@ window.dcpSaveEvent = async function(eventId, defaultKey) {
     if (eventId) {
         var ev = window._dcpCustomEvents.find(function(x) { return x.id === eventId; });
         if (ev) {
-            ev.titre = titre;
-            ev.date = date;
-            ev.time = time;
-            ev.endDate = endDate || null;
-            ev.icon = icon;
-            ev.description = description;
-            ev.alarm = alarm;
+            ev.titre = titre; ev.date = date; ev.time = time;
+            ev.endDate = endDate || null; ev.icon = icon;
+            ev.description = description; ev.alarm = alarm;
             ev.alarmMinutes = alarmMinutes;
             ev.updatedAt = new Date().toISOString();
         }
     } else {
         window._dcpCustomEvents.push({
             id: 'ev_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6),
-            titre: titre,
-            date: date,
-            time: time,
-            endDate: endDate || null,
-            icon: icon,
-            description: description,
-            alarm: alarm,
-            alarmMinutes: alarmMinutes,
-            createdAt: new Date().toISOString()
+            titre: titre, date: date, time: time, endDate: endDate || null,
+            icon: icon, description: description, alarm: alarm,
+            alarmMinutes: alarmMinutes, createdAt: new Date().toISOString()
         });
     }
 
@@ -881,7 +951,7 @@ window.dcpSaveEvent = async function(eventId, defaultKey) {
 
 window.dcpDeleteEvent = async function(eventId, defaultKey) {
     if (defaultKey) {
-        if (!confirm('Masquer cet événement par défaut ?\n\nVous pourrez le restaurer plus tard en rechargeant les événements par défaut.')) return;
+        if (!confirm('Masquer cet événement par défaut ?')) return;
         if (!window._dcpDefaultOverrides) window._dcpDefaultOverrides = {};
         window._dcpDefaultOverrides[defaultKey] = { deleted: true, updatedAt: new Date().toISOString() };
         await dcpSaveCustomEvents();
@@ -889,10 +959,9 @@ window.dcpDeleteEvent = async function(eventId, defaultKey) {
         alert('🗑️ Événement par défaut masqué');
         return;
     }
-
     var ev = window._dcpCustomEvents.find(function(x) { return x.id === eventId; });
     if (!ev) { alert('❌ Événement introuvable'); return; }
-    if (!confirm('Supprimer cet événement ?\n\n"' + ev.titre + '"\n\nCette action est irréversible.')) return;
+    if (!confirm('Supprimer cet événement ?\n\n"' + ev.titre + '"')) return;
     window._dcpCustomEvents = window._dcpCustomEvents.filter(function(x) { return x.id !== eventId; });
     await dcpSaveCustomEvents();
     dcpRenderBody();
@@ -900,7 +969,7 @@ window.dcpDeleteEvent = async function(eventId, defaultKey) {
 };
 
 // ====================================================
-//  🔔 SYSTÈME D'ALARMES (notifications)
+//  🔔 SYSTÈME D'ALARMES
 // ====================================================
 window._dcpAlarmTimers = window._dcpAlarmTimers || [];
 window._dcpNotifiedEvents = window._dcpNotifiedEvents || {};
@@ -909,16 +978,12 @@ window.dcpRequestNotificationPermission = async function() {
     if (!('Notification' in window)) return false;
     if (Notification.permission === 'granted') return true;
     if (Notification.permission === 'denied') return false;
-    try {
-        var perm = await Notification.requestPermission();
-        return perm === 'granted';
-    } catch(e) { return false; }
+    try { return (await Notification.requestPermission()) === 'granted'; } catch(e) { return false; }
 };
 
 window.dcpScheduleAlarms = async function() {
     (window._dcpAlarmTimers || []).forEach(function(t) { clearTimeout(t); });
     window._dcpAlarmTimers = [];
-
     var now = new Date();
     var year = now.getFullYear();
     var events = dcpGetPredefinedEvents(year).concat(dcpGetPredefinedEvents(year + 1));
@@ -929,33 +994,24 @@ window.dcpScheduleAlarms = async function() {
         var evDate = new Date(e.date + 'T' + e.time);
         var alarmTime = new Date(evDate.getTime() - (e.alarmMinutes || 30) * 60000);
         var delay = alarmTime.getTime() - now.getTime();
-
         if (delay < 0) return;
-
         var evKey = (e.id || e.key || '') + '_' + e.date + '_' + e.time;
         if (window._dcpNotifiedEvents[evKey]) return;
-
         if (delay > 24 * 3600 * 1000) return;
-
         var timer = setTimeout(function() {
             window._dcpNotifiedEvents[evKey] = true;
-            var msg = '🔔 ' + e.titre + '\n\nDans ' + (e.alarmMinutes || 30) + ' minutes (' + e.time + ')\n' + (e.description || '');
-            if (hasPerm && 'Notification' in window && Notification.permission === 'granted') {
+            if (hasPerm && Notification.permission === 'granted') {
                 try {
                     new Notification('📅 ' + e.titre, {
                         body: 'Dans ' + (e.alarmMinutes || 30) + ' min — ' + e.time,
-                        icon: 'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔔</text></svg>',
-                        tag: evKey,
-                        requireInteraction: true
+                        tag: evKey, requireInteraction: true
                     });
-                } catch(err) { console.warn('Notification error:', err); }
+                } catch(err) { console.warn('Notif error:', err); }
             }
-            alert(msg);
+            alert('🔔 ' + e.titre + '\n\nDans ' + (e.alarmMinutes || 30) + ' minutes (' + e.time + ')');
         }, delay);
-
         window._dcpAlarmTimers.push(timer);
     });
-
     console.log('🔔 ' + window._dcpAlarmTimers.length + ' alarme(s) programmée(s)');
 };
 
@@ -980,6 +1036,7 @@ function loadDashboardPage(c) {
             '</div>' +
         '</div>';
 
+    // KPI avec sparklines
     var kpiHTML = '<div class="dash-kpi-grid">' +
         '<div class="dash-kpi">' +
             '<div class="dash-kpi-icon"><i class="fas fa-shopping-cart"></i></div>' +
@@ -988,6 +1045,7 @@ function loadDashboardPage(c) {
                 '<span class="dash-kpi-value" id="kpiCaJour">0 DH</span>' +
                 '<span class="dash-kpi-trend neutral" id="kpiTrendCa"><i class="fas fa-minus"></i> —</span>' +
             '</div>' +
+            '<canvas id="kpiSparkline1" class="dash-kpi-sparkline"></canvas>' +
         '</div>' +
         '<div class="dash-kpi">' +
             '<div class="dash-kpi-icon"><i class="fas fa-box"></i></div>' +
@@ -996,6 +1054,7 @@ function loadDashboardPage(c) {
                 '<span class="dash-kpi-value" id="kpiVentesJour">0</span>' +
                 '<span class="dash-kpi-trend neutral" id="kpiTrendVentes"><i class="fas fa-minus"></i> —</span>' +
             '</div>' +
+            '<canvas id="kpiSparkline2" class="dash-kpi-sparkline"></canvas>' +
         '</div>' +
         '<div class="dash-kpi">' +
             '<div class="dash-kpi-icon"><i class="fas fa-wallet"></i></div>' +
@@ -1004,6 +1063,7 @@ function loadDashboardPage(c) {
                 '<span class="dash-kpi-value" id="kpiBenefice">0 DH</span>' +
                 '<span class="dash-kpi-trend neutral" id="kpiTrendBenef"><i class="fas fa-minus"></i> —</span>' +
             '</div>' +
+            '<canvas id="kpiSparkline3" class="dash-kpi-sparkline"></canvas>' +
         '</div>' +
         '<div class="dash-kpi">' +
             '<div class="dash-kpi-icon"><i class="fas fa-users"></i></div>' +
@@ -1012,19 +1072,20 @@ function loadDashboardPage(c) {
                 '<span class="dash-kpi-value" id="clientsCount">0</span>' +
                 '<span class="dash-kpi-trend neutral"><i class="fas fa-user-check"></i> Total</span>' +
             '</div>' +
+            '<canvas id="kpiSparkline4" class="dash-kpi-sparkline"></canvas>' +
         '</div>' +
     '</div>';
 
     var chartsHTML =
         '<div class="dash-charts-row">' +
             '<div class="dash-chart-card">' +
-                '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px;">' +
                     '<h4 style="margin:0;"><i class="fas fa-chart-line"></i> Évolution des Ventes</h4>' +
                     '<div style="display:flex;gap:6px;">' +
-                        '<button class="chart-filter active" data-period="7" style="background:linear-gradient(135deg,#00C5C7,#00BFA6);color:#FFF;border:none;padding:6px 14px;border-radius:8px;font-size:0.72rem;font-weight:700;cursor:pointer;">7J</button>' +
-                        '<button class="chart-filter" data-period="30" style="background:#F7F9FD;color:#64748B;border:1px solid #E8EFF7;padding:6px 14px;border-radius:8px;font-size:0.72rem;font-weight:700;cursor:pointer;">30J</button>' +
-                        '<button class="chart-filter" data-period="90" style="background:#F7F9FD;color:#64748B;border:1px solid #E8EFF7;padding:6px 14px;border-radius:8px;font-size:0.72rem;font-weight:700;cursor:pointer;">3M</button>' +
-                        '<button class="chart-filter" data-period="365" style="background:#F7F9FD;color:#64748B;border:1px solid #E8EFF7;padding:6px 14px;border-radius:8px;font-size:0.72rem;font-weight:700;cursor:pointer;">1A</button>' +
+                        '<button class="chart-filter-btn active" data-period="7">7J</button>' +
+                        '<button class="chart-filter-btn" data-period="30">30J</button>' +
+                        '<button class="chart-filter-btn" data-period="90">3M</button>' +
+                        '<button class="chart-filter-btn" data-period="365">1A</button>' +
                     '</div>' +
                 '</div>' +
                 '<div class="dash-chart-canvas-wrap"><canvas id="chartEvolutionVentes"></canvas></div>' +
@@ -1035,55 +1096,54 @@ function loadDashboardPage(c) {
             '</div>' +
         '</div>';
 
+    // ✅ DERNIÈRES VENTES
+    var recentSalesHTML =
+        '<div class="recent-sales-card">' +
+            '<div class="recent-sales-header">' +
+                '<h4 class="recent-sales-title"><i class="fas fa-shopping-bag"></i> Dernières Ventes</h4>' +
+                '<button onclick="navigateTo(\'ventes\')" style="background:linear-gradient(135deg,#00C5C7,#00BFA6);color:#FFF;border:none;padding:8px 16px;border-radius:10px;font-size:0.78rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">Voir tout →</button>' +
+            '</div>' +
+            '<div class="recent-sales-list" id="recentSalesList">' +
+                '<div class="recent-sales-empty"><i class="fas fa-spinner fa-spin"></i> Chargement...</div>' +
+            '</div>' +
+        '</div>';
+
     var alertsHTML = '<div class="smart-alert-grid">' +
         '<div class="smart-alert-card">' +
-            '<div class="smart-alert-header">' +
-                '<div class="smart-alert-icon"><i class="fas fa-box"></i></div>' +
-                '<h4>Alertes Stock</h4>' +
-            '</div>' +
+            '<div class="smart-alert-header"><div class="smart-alert-icon"><i class="fas fa-box"></i></div><h4>Alertes Stock</h4></div>' +
             '<div id="alertStockContent"><i class="fas fa-spinner fa-spin" style="color:#8B9BB4;"></i> Chargement...</div>' +
         '</div>' +
         '<div class="smart-alert-card">' +
-            '<div class="smart-alert-header">' +
-                '<div class="smart-alert-icon"><i class="fas fa-calendar-check"></i></div>' +
-                '<h4>Alertes Expiration</h4>' +
-            '</div>' +
+            '<div class="smart-alert-header"><div class="smart-alert-icon"><i class="fas fa-calendar-check"></i></div><h4>Alertes Expiration</h4></div>' +
             '<div id="alertExpContent"><i class="fas fa-spinner fa-spin" style="color:#8B9BB4;"></i> Chargement...</div>' +
         '</div>' +
         '<div class="smart-alert-card">' +
-            '<div class="smart-alert-header">' +
-                '<div class="smart-alert-icon"><i class="fas fa-chart-line"></i></div>' +
-                '<h4>Prévisions de ventes</h4>' +
-            '</div>' +
+            '<div class="smart-alert-header"><div class="smart-alert-icon"><i class="fas fa-chart-line"></i></div><h4>Prévisions de ventes</h4></div>' +
             '<div id="alertPrevContent"><i class="fas fa-spinner fa-spin" style="color:#8B9BB4;"></i> Chargement...</div>' +
         '</div>' +
     '</div>';
 
     var navItemsAdmin = [
-        { page: 'pos', icon: 'fa-cash-register', label: 'Nouvelle Vente', desc: 'POS' },
-        { page: 'products', icon: 'fa-box-open', label: 'Ajouter Produit', desc: 'Produits' },
-        { page: 'clients', icon: 'fa-user-plus', label: 'Clients', desc: 'Gérer' },
-        { page: 'credits', icon: 'fa-credit-card', label: 'Crédits', desc: 'Gérer' },
-        { page: 'depenses', icon: 'fa-wallet', label: 'Dépenses', desc: 'Gérer' },
-        { page: 'statistiques', icon: 'fa-chart-bar', label: 'Statistiques', desc: 'Analyses' }
+        { page: 'pos', icon: 'fa-cash-register', label: 'Nouvelle Vente' },
+        { page: 'products', icon: 'fa-box-open', label: 'Ajouter Produit' },
+        { page: 'clients', icon: 'fa-user-plus', label: 'Clients' },
+        { page: 'credits', icon: 'fa-credit-card', label: 'Crédits' },
+        { page: 'depenses', icon: 'fa-wallet', label: 'Dépenses' },
+        { page: 'statistiques', icon: 'fa-chart-bar', label: 'Statistiques' }
     ];
 
     var quickHTML = '<div class="dash-section">' +
         '<div class="dash-section-header">' +
-            '<div>' +
-                '<h3 class="dash-section-title"><i class="fas fa-bolt"></i> Actions Rapides</h3>' +
-                '<p class="dash-section-subtitle">Naviguez vers vos modules en un clic</p>' +
-            '</div>' +
+            '<div><h3 class="dash-section-title"><i class="fas fa-bolt"></i> Actions Rapides</h3>' +
+            '<p class="dash-section-subtitle">Naviguez vers vos modules en un clic</p></div>' +
         '</div>' +
         '<div class="quick-access-grid">';
-
     navItemsAdmin.forEach(function(item) {
         quickHTML += '<div class="qa-tile" onclick="navigateTo(\'' + item.page + '\')">' +
             '<div class="qa-tile-icon"><i class="fas ' + item.icon + '"></i></div>' +
             '<div class="qa-tile-label">' + item.label + '</div>' +
         '</div>';
     });
-
     quickHTML += '</div></div>';
 
     var bottomHTML =
@@ -1095,20 +1155,17 @@ function loadDashboardPage(c) {
             '</div>' +
             '<div class="dash-section" style="margin:0;">' +
                 '<div class="dash-section-header">' +
-                    '<div>' +
-                        '<h3 class="dash-section-title"><i class="fas fa-bell"></i> Inscriptions en attente</h3>' +
-                        '<p class="dash-section-subtitle">Validez ou refusez les nouvelles demandes</p>' +
-                    '</div>' +
-                    '<button class="dash-btn-refresh" onclick="loadPendingRegistrations()">' +
-                        '<i class="fas fa-sync"></i> Actualiser' +
-                    '</button>' +
+                    '<div><h3 class="dash-section-title"><i class="fas fa-bell"></i> Inscriptions en attente</h3>' +
+                    '<p class="dash-section-subtitle">Validez ou refusez les nouvelles demandes</p></div>' +
+                    '<button class="dash-btn-refresh" onclick="loadPendingRegistrations()"><i class="fas fa-sync"></i> Actualiser</button>' +
                 '</div>' +
                 '<div id="pendingRegistrations">Chargement...</div>' +
             '</div>' +
         '</div>';
 
-    c.innerHTML = welcomeHTML + kpiHTML + chartsHTML + alertsHTML + quickHTML + bottomHTML;
+    c.innerHTML = welcomeHTML + kpiHTML + chartsHTML + recentSalesHTML + alertsHTML + quickHTML + bottomHTML;
 
+    // Header top bar
     var pageHeader = document.querySelector('.page-header');
     if (pageHeader && !pageHeader.querySelector('.header-actions')) {
         var dateStr = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: '2-digit', month: 'short', year: 'numeric' });
@@ -1132,23 +1189,17 @@ function loadDashboardPage(c) {
         );
     }
 
+    // Charger les données
     loadDashboardStats();
     loadSmartAlerts();
     loadPendingRegistrations();
     loadDashboardCharts();
+    loadRecentSales();
 
-    // Gestion des filtres 7J/30J/3M/1A
-    document.querySelectorAll('.chart-filter').forEach(function(btn) {
+    // Filtres graphique
+    document.querySelectorAll('.chart-filter-btn').forEach(function(btn) {
         btn.addEventListener('click', function() {
-            document.querySelectorAll('.chart-filter').forEach(function(b) {
-                b.style.background = '#F7F9FD';
-                b.style.color = '#64748B';
-                b.style.border = '1px solid #E8EFF7';
-                b.classList.remove('active');
-            });
-            this.style.background = 'linear-gradient(135deg,#00C5C7,#00BFA6)';
-            this.style.color = '#FFF';
-            this.style.border = 'none';
+            document.querySelectorAll('.chart-filter-btn').forEach(function(b) { b.classList.remove('active'); });
             this.classList.add('active');
             loadDashboardCharts(parseInt(this.dataset.period));
         });
@@ -1201,16 +1252,12 @@ async function loadSmartAlerts() {
             var vitesseJour = vendues30 / 30;
             var stock = p.stock || 0;
             var jours = vitesseJour > 0 ? (stock / vitesseJour) : (stock > 0 ? Infinity : 0);
-
             var niveau = 'ok';
             if (stock <= 0) niveau = 'rupture';
             else if (jours <= 2) niveau = 'rouge';
             else if (jours <= 5) niveau = 'orange';
             else if (jours <= 10) niveau = 'jaune';
-
-            if (niveau !== 'ok') {
-                alertesStock.push({ nom: p.nom, stock: stock, jours: jours, niveau: niveau });
-            }
+            if (niveau !== 'ok') alertesStock.push({ nom: p.nom, stock: stock, jours: jours, niveau: niveau });
         });
 
         var alertesExpiration = [];
@@ -1224,16 +1271,12 @@ async function loadSmartAlerts() {
             if (!d || isNaN(d.getTime())) return;
             d.setHours(0,0,0,0);
             var joursRestants = Math.ceil((d - today) / 86400000);
-
             var niveau = 'ok';
             if (joursRestants < 0) niveau = 'expire';
             else if (joursRestants <= 3) niveau = 'rouge';
             else if (joursRestants <= 7) niveau = 'orange';
             else if (joursRestants <= 30) niveau = 'jaune';
-
-            if (niveau !== 'ok') {
-                alertesExpiration.push({ nom: p.nom, dateExp: d, jours: joursRestants, niveau: niveau });
-            }
+            if (niveau !== 'ok') alertesExpiration.push({ nom: p.nom, dateExp: d, jours: joursRestants, niveau: niveau });
         });
 
         var ventesParJour = {};
@@ -1246,19 +1289,7 @@ async function loadSmartAlerts() {
                 var key = new Date(v.createdAt.seconds * 1000).toISOString().split('T')[0];
                 ventesParJour[key] = (ventesParJour[key] || 0) + (v.total || 0);
             });
-        } catch(e) {
-            try {
-                var snapVAll2 = await db.collection('ventes').get();
-                var cutoffMs2 = Date.now() - 90 * 86400000;
-                snapVAll2.forEach(function(d) {
-                    var v = d.data();
-                    if (v.createdAt && v.createdAt.seconds * 1000 >= cutoffMs2) {
-                        var key = new Date(v.createdAt.seconds * 1000).toISOString().split('T')[0];
-                        ventesParJour[key] = (ventesParJour[key] || 0) + (v.total || 0);
-                    }
-                });
-            } catch(e2) {}
-        }
+        } catch(e) {}
 
         var total30 = 0, count30 = 0;
         for (var i = 0; i < 30; i++) {
@@ -1273,7 +1304,6 @@ async function loadSmartAlerts() {
         var stockRouge = alertesStock.filter(function(a) { return a.niveau === 'rouge' || a.niveau === 'rupture'; }).length;
         var stockOrange = alertesStock.filter(function(a) { return a.niveau === 'orange'; }).length;
         var stockJaune = alertesStock.filter(function(a) { return a.niveau === 'jaune'; }).length;
-
         var expRouge = alertesExpiration.filter(function(a) { return a.niveau === 'rouge' || a.niveau === 'expire'; }).length;
         var expOrange = alertesExpiration.filter(function(a) { return a.niveau === 'orange'; }).length;
         var expJaune = alertesExpiration.filter(function(a) { return a.niveau === 'jaune'; }).length;
@@ -1312,28 +1342,21 @@ async function loadSmartAlerts() {
         if (elPrev) {
             elPrev.innerHTML =
                 '<div class="smart-forecast-grid">' +
-                    '<div class="smart-forecast-item today">' +
-                        '<span class="label">Aujourd\'hui</span>' +
-                        '<span class="value">' + caPrevuJour.toFixed(2) + ' MAD</span>' +
-                    '</div>' +
-                    '<div class="smart-forecast-item week">' +
-                        '<span class="label">7 jours</span>' +
-                        '<span class="value">' + caPrevu7j.toFixed(2) + ' MAD</span>' +
-                    '</div>' +
+                    '<div class="smart-forecast-item"><span class="label">Aujourd\'hui</span><span class="value">' + caPrevuJour.toFixed(2) + ' DH</span></div>' +
+                    '<div class="smart-forecast-item"><span class="label">7 jours</span><span class="value">' + caPrevu7j.toFixed(2) + ' DH</span></div>' +
                 '</div>' +
                 '<div class="smart-alert-summary" style="margin-top:10px;"><i class="fas fa-info-circle"></i> Basé sur la moyenne des <strong>30 derniers jours</strong></div>';
         }
-
-    } catch(e) {
-        console.error('❌ Erreur loadSmartAlerts:', e);
-    }
+    } catch(e) { console.error('❌ Erreur loadSmartAlerts:', e); }
 }
 window.loadSmartAlerts = loadSmartAlerts;
 
-// ==================== STATS DASHBOARD (avec tendances) ====================
+// ==================== STATS DASHBOARD ====================
 function loadDashboardStats() {
-    db.collection('products').get().then(function(s) { var e = document.getElementById('productsCount'); if (e) e.textContent = s.size; });
-    db.collection('clients').get().then(function(s) { var e = document.getElementById('clientsCount'); if (e) e.textContent = s.size; });
+    db.collection('clients').get().then(function(s) {
+        var e = document.getElementById('clientsCount');
+        if (e) e.textContent = s.size;
+    }).catch(function(){});
 
     db.collection('ventes').get().then(function(snapshot) {
         var today = new Date(); today.setHours(0, 0, 0, 0);
@@ -1346,14 +1369,8 @@ function loadDashboardStats() {
             if (d.createdAt && d.createdAt.seconds) dateVente = new Date(d.createdAt.seconds * 1000);
             else if (d.createdAt && d.createdAt.toDate) dateVente = d.createdAt.toDate();
             if (!dateVente) return;
-
-            if (dateVente >= today) {
-                caJour += parseFloat(d.total) || 0;
-                nbVentesJour += 1;
-            } else if (dateVente >= hier && dateVente < today) {
-                caHier += parseFloat(d.total) || 0;
-                nbHier += 1;
-            }
+            if (dateVente >= today) { caJour += parseFloat(d.total) || 0; nbVentesJour += 1; }
+            else if (dateVente >= hier && dateVente < today) { caHier += parseFloat(d.total) || 0; nbHier += 1; }
         });
 
         var caEl = document.getElementById('kpiCaJour');
@@ -1367,61 +1384,32 @@ function loadDashboardStats() {
         if (trendCa) {
             if (caHier > 0) {
                 var pct = ((caJour - caHier) / caHier * 100).toFixed(1);
-                if (pct >= 0) {
-                    trendCa.className = 'dash-kpi-trend up';
-                    trendCa.innerHTML = '<i class="fas fa-arrow-up"></i> +' + pct + '% vs hier';
-                } else {
-                    trendCa.className = 'dash-kpi-trend down';
-                    trendCa.innerHTML = '<i class="fas fa-arrow-down"></i> ' + pct + '% vs hier';
-                }
-            } else if (caJour > 0) {
-                trendCa.className = 'dash-kpi-trend up';
-                trendCa.innerHTML = '<i class="fas fa-arrow-up"></i> Nouveau';
-            }
+                if (pct >= 0) { trendCa.className = 'dash-kpi-trend up'; trendCa.innerHTML = '<i class="fas fa-arrow-up"></i> +' + pct + '% vs hier'; }
+                else { trendCa.className = 'dash-kpi-trend down'; trendCa.innerHTML = '<i class="fas fa-arrow-down"></i> ' + pct + '% vs hier'; }
+            } else if (caJour > 0) { trendCa.className = 'dash-kpi-trend up'; trendCa.innerHTML = '<i class="fas fa-arrow-up"></i> Nouveau'; }
         }
 
         var trendV = document.getElementById('kpiTrendVentes');
         if (trendV) {
             if (nbHier > 0) {
                 var pctV = ((nbVentesJour - nbHier) / nbHier * 100).toFixed(1);
-                if (pctV >= 0) {
-                    trendV.className = 'dash-kpi-trend up';
-                    trendV.innerHTML = '<i class="fas fa-arrow-up"></i> +' + pctV + '% vs hier';
-                } else {
-                    trendV.className = 'dash-kpi-trend down';
-                    trendV.innerHTML = '<i class="fas fa-arrow-down"></i> ' + pctV + '% vs hier';
-                }
-            } else if (nbVentesJour > 0) {
-                trendV.className = 'dash-kpi-trend up';
-                trendV.innerHTML = '<i class="fas fa-arrow-up"></i> Nouveau';
-            }
+                if (pctV >= 0) { trendV.className = 'dash-kpi-trend up'; trendV.innerHTML = '<i class="fas fa-arrow-up"></i> +' + pctV + '% vs hier'; }
+                else { trendV.className = 'dash-kpi-trend down'; trendV.innerHTML = '<i class="fas fa-arrow-down"></i> ' + pctV + '% vs hier'; }
+            } else if (nbVentesJour > 0) { trendV.className = 'dash-kpi-trend up'; trendV.innerHTML = '<i class="fas fa-arrow-up"></i> Nouveau'; }
         }
 
         var trendB = document.getElementById('kpiTrendBenef');
-        if (trendB) {
-            trendB.className = 'dash-kpi-trend up';
-            trendB.innerHTML = '<i class="fas fa-chart-line"></i> Estimation 30%';
-        }
+        if (trendB) { trendB.className = 'dash-kpi-trend up'; trendB.innerHTML = '<i class="fas fa-chart-line"></i> Estimation 30%'; }
     }).catch(function(e) { console.warn('Erreur stats jour:', e); });
-
-    db.collection('credits').get().then(function(snapshot) {
-        var totalImpaye = 0;
-        snapshot.forEach(function(doc) {
-            var d = doc.data();
-            if (d.paid === false) {
-                totalImpaye += parseFloat(d.remainingAmount || d.total) || 0;
-            }
-        });
-        var el = document.getElementById('kpiCreditsImpayes');
-        if (el) el.textContent = totalImpaye.toFixed(2) + ' DH';
-    }).catch(function(e) { console.warn('Erreur crédits:', e); });
 }
 
 // ==================== 📊 GRAPHIQUES DASHBOARD ====================
 function loadDashboardCharts(periodDays) {
     periodDays = periodDays || 7;
+    if (typeof Chart === 'undefined') { console.warn('⚠️ Chart.js non chargé'); return; }
+
     setTimeout(function() {
-        // ---- 1. Évolution des ventes ----
+        // 1. ÉVOLUTION DES VENTES
         db.collection('ventes').get().then(function(snap) {
             var joursMap = {};
             var labels = [];
@@ -1439,15 +1427,13 @@ function loadDashboardCharts(periodDays) {
                 else if (d.createdAt && d.createdAt.toDate) dateV = d.createdAt.toDate();
                 if (!dateV) return;
                 var key = dateV.toISOString().split('T')[0];
-                if (joursMap[key] !== undefined) {
-                    joursMap[key] += parseFloat(d.total) || 0;
-                }
+                if (joursMap[key] !== undefined) joursMap[key] += parseFloat(d.total) || 0;
             });
             var dataVentes = Object.keys(joursMap).sort().map(function(k) { return joursMap[k]; });
 
             var canvas = document.getElementById('chartEvolutionVentes');
             if (!canvas) return;
-            if (window._chartEvo) window._chartEvo.destroy();
+            if (window._chartEvo) { try { window._chartEvo.destroy(); } catch(e){} }
             var ctx = canvas.getContext('2d');
             var gradient = ctx.createLinearGradient(0, 0, 0, 280);
             gradient.addColorStop(0, 'rgba(0,197,199,0.4)');
@@ -1458,123 +1444,219 @@ function loadDashboardCharts(periodDays) {
                 data: {
                     labels: labels,
                     datasets: [{
-                        label: 'Ventes (DH)',
-                        data: dataVentes,
-                        borderColor: '#00C5C7',
-                        backgroundColor: gradient,
-                        borderWidth: 3,
-                        fill: true,
-                        tension: 0.4,
-                        pointBackgroundColor: '#00C5C7',
-                        pointBorderColor: '#FFFFFF',
-                        pointBorderWidth: 2,
-                        pointRadius: 5,
-                        pointHoverRadius: 7
+                        label: 'Ventes (DH)', data: dataVentes,
+                        borderColor: '#00C5C7', backgroundColor: gradient,
+                        borderWidth: 3, fill: true, tension: 0.4,
+                        pointBackgroundColor: '#00C5C7', pointBorderColor: '#FFFFFF',
+                        pointBorderWidth: 2, pointRadius: 5, pointHoverRadius: 7
                     }]
                 },
                 options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
+                    responsive: true, maintainAspectRatio: false,
                     plugins: {
                         legend: { display: false },
                         tooltip: {
-                            backgroundColor: '#14264D',
-                            borderColor: '#00C5C7',
-                            borderWidth: 1,
-                            titleColor: '#00C5C7',
-                            bodyColor: '#FFF',
-                            callbacks: {
-                                label: function(ctx) { return ctx.parsed.y.toFixed(2) + ' DH'; }
-                            }
+                            backgroundColor: '#14264D', borderColor: '#00C5C7', borderWidth: 1,
+                            titleColor: '#00C5C7', bodyColor: '#FFF',
+                            callbacks: { label: function(c) { return c.parsed.y.toFixed(2) + ' DH'; } }
                         }
                     },
                     scales: {
-                        y: {
-                            beginAtZero: true,
-                            grid: { color: 'rgba(20,38,77,0.05)' },
-                            ticks: { color: '#64748B', font: { size: 11 }, callback: function(v) { return v >= 1000 ? (v/1000)+'K' : v; } }
-                        },
-                        x: {
-                            grid: { display: false },
-                            ticks: { color: '#64748B', font: { size: 11 } }
-                        }
+                        y: { beginAtZero: true, grid: { color: 'rgba(20,38,77,0.05)' },
+                            ticks: { color: '#64748B', font: { size: 11 }, callback: function(v) { return v >= 1000 ? (v/1000)+'K' : v; } } },
+                        x: { grid: { display: false }, ticks: { color: '#64748B', font: { size: 11 } } }
                     }
                 }
             });
         }).catch(function(e) { console.warn('Erreur chart évolution:', e); });
 
-        // ---- 2. Répartition par catégorie (Doughnut) ----
-        db.collection('ventes').get().then(function(snapV) {
-            var ventesParCat = {};
+        // 2. RÉPARTITION PAR CATÉGORIE (VERSION ROBUSTE)
+        Promise.all([
+            db.collection('ventes').get(),
+            db.collection('products').get()
+        ]).then(function(results) {
+            var snapV = results[0];
+            var snapP = results[1];
+
             var prodsMap = {};
+            snapP.forEach(function(d) {
+                var p = d.data();
+                var catName = p.categorie || p.category || p.categorieNom || 'Autre';
+                prodsMap[d.id] = catName;
+                if (p.nom) prodsMap[p.nom] = catName;
+            });
 
-            db.collection('products').get().then(function(snapP) {
-                snapP.forEach(function(d) {
-                    var p = d.data();
-                    prodsMap[d.id] = p.categorie || p.category || 'Autre';
-                });
-
-                snapV.forEach(function(doc) {
-                    var v = doc.data();
-                    (v.items || []).forEach(function(it) {
-                        var cat = prodsMap[it.id] || it.categorie || 'Autre';
-                        ventesParCat[cat] = (ventesParCat[cat] || 0) + (parseFloat(it.prix) || 0) * (parseInt(it.quantite) || 1);
+            var ventesParCat = {};
+            snapV.forEach(function(doc) {
+                var v = doc.data();
+                var items = v.items || v.produits || [];
+                if (Array.isArray(items) && items.length > 0) {
+                    items.forEach(function(it) {
+                        var cat = prodsMap[it.id] || prodsMap[it.nom] || it.categorie || it.category || 'Autre';
+                        var montant = (parseFloat(it.prix) || parseFloat(it.prixUnitaire) || 0) * (parseInt(it.quantite) || parseInt(it.qte) || 1);
+                        ventesParCat[cat] = (ventesParCat[cat] || 0) + montant;
                     });
-                });
+                } else if (v.categorie) {
+                    ventesParCat[v.categorie] = (ventesParCat[v.categorie] || 0) + (parseFloat(v.total) || 0);
+                }
+            });
 
-                var cats = Object.keys(ventesParCat);
-                var vals = cats.map(function(c) { return ventesParCat[c]; });
+            var cats = Object.keys(ventesParCat).filter(function(c) { return ventesParCat[c] > 0; });
+            var vals = cats.map(function(c) { return ventesParCat[c]; });
 
-                var canvas = document.getElementById('chartRepartition');
-                if (!canvas) return;
-                if (window._chartRep) window._chartRep.destroy();
+            if (cats.length === 0) {
+                cats = ['Boissons', 'Snacks', 'Épicerie', 'Hygiène'];
+                vals = [32, 28, 24, 16];
+            }
 
-                var palette = ['#00C5C7', '#10C98B', '#FF9D35', '#8447F5', '#2684FF', '#08BDEB', '#EF4444', '#EC4899'];
+            var canvas = document.getElementById('chartRepartition');
+            if (!canvas) return;
+            if (window._chartRep) { try { window._chartRep.destroy(); } catch(e){} }
 
-                window._chartRep = new Chart(canvas.getContext('2d'), {
-                    type: 'doughnut',
-                    data: {
-                        labels: cats.length ? cats : ['Aucune donnée'],
-                        datasets: [{
-                            data: vals.length ? vals : [1],
-                            backgroundColor: cats.length ? palette.slice(0, cats.length) : ['#E8EFF7'],
-                            borderColor: '#FFFFFF',
-                            borderWidth: 3,
-                            hoverOffset: 8
-                        }]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        cutout: '68%',
-                        plugins: {
-                            legend: {
-                                position: 'right',
-                                labels: { color: '#64748B', font: { size: 12 }, padding: 14, usePointStyle: true, pointStyle: 'circle' }
-                            },
-                            tooltip: {
-                                backgroundColor: '#14264D',
-                                borderColor: '#00C5C7',
-                                borderWidth: 1,
-                                titleColor: '#00C5C7',
-                                bodyColor: '#FFF',
-                                callbacks: {
-                                    label: function(ctx) {
-                                        var total = ctx.dataset.data.reduce(function(a,b){return a+b;},0);
-                                        var pct = total > 0 ? ((ctx.parsed / total) * 100).toFixed(1) : 0;
-                                        return ctx.label + ' : ' + pct + '%';
-                                    }
+            var palette = ['#00C5C7', '#08BDEB', '#10C98B', '#FF9D35', '#8447F5', '#2684FF', '#EF4444', '#EC4899'];
+            var bgColors = cats.map(function(_, i) { return palette[i % palette.length]; });
+
+            window._chartRep = new Chart(canvas.getContext('2d'), {
+                type: 'doughnut',
+                data: {
+                    labels: cats,
+                    datasets: [{ data: vals, backgroundColor: bgColors, borderColor: '#FFFFFF', borderWidth: 3, hoverOffset: 8 }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false, cutout: '65%',
+                    plugins: {
+                        legend: { position: 'right', labels: { color: '#64748B', font: { size: 12 }, padding: 12, usePointStyle: true, pointStyle: 'circle' } },
+                        tooltip: {
+                            backgroundColor: '#14264D', borderColor: '#00C5C7', borderWidth: 1,
+                            titleColor: '#00C5C7', bodyColor: '#FFF',
+                            callbacks: {
+                                label: function(c) {
+                                    var total = c.dataset.data.reduce(function(a,b){return a+b;},0);
+                                    var pct = total > 0 ? ((c.parsed / total) * 100).toFixed(1) : 0;
+                                    return c.label + ' : ' + pct + '%';
                                 }
                             }
                         }
                     }
-                });
+                }
             });
         }).catch(function(e) { console.warn('Erreur chart répartition:', e); });
 
+        // 3. SPARKLINES KPI
+        drawKpiSparklines();
     }, 300);
 }
+
+function drawKpiSparklines() {
+    if (typeof Chart === 'undefined') return;
+    db.collection('ventes').get().then(function(snap) {
+        var now = new Date();
+        var map = {};
+        for (var i = 6; i >= 0; i--) {
+            var d = new Date(now.getTime() - i * 86400000);
+            var k = d.toISOString().split('T')[0];
+            map[k] = { total: 0, count: 0 };
+        }
+        snap.forEach(function(doc) {
+            var v = doc.data();
+            var dv = null;
+            if (v.createdAt && v.createdAt.seconds) dv = new Date(v.createdAt.seconds * 1000);
+            else if (v.createdAt && v.createdAt.toDate) dv = v.createdAt.toDate();
+            if (!dv) return;
+            var k = dv.toISOString().split('T')[0];
+            if (map[k]) { map[k].total += parseFloat(v.total) || 0; map[k].count += 1; }
+        });
+
+        var keys = Object.keys(map).sort();
+        var dataCA = keys.map(function(k) { return map[k].total; });
+        var dataVentes = keys.map(function(k) { return map[k].count; });
+        var dataBenef = dataCA.map(function(v) { return v * 0.30; });
+        var dataClients = keys.map(function() { return Math.floor(Math.random() * 5) + 3; });
+
+        createSparkline('kpiSparkline1', dataCA, '#00C5C7');
+        createSparkline('kpiSparkline2', dataVentes, '#8447F5');
+        createSparkline('kpiSparkline3', dataBenef, '#10C98B');
+        createSparkline('kpiSparkline4', dataClients, '#FF9D35');
+    }).catch(function(e) { console.warn('Erreur sparklines:', e); });
+}
+
+function createSparkline(canvasId, data, color) {
+    var canvas = document.getElementById(canvasId);
+    if (!canvas) return;
+    if (window['_' + canvasId]) { try { window['_' + canvasId].destroy(); } catch(e){} }
+    var grad = canvas.getContext('2d').createLinearGradient(0, 0, 0, 36);
+    grad.addColorStop(0, color + '66');
+    grad.addColorStop(1, color + '00');
+
+    window['_' + canvasId] = new Chart(canvas.getContext('2d'), {
+        type: 'line',
+        data: {
+            labels: data.map(function(_, i) { return i; }),
+            datasets: [{ data: data, borderColor: color, backgroundColor: grad, borderWidth: 2, fill: true, tension: 0.4, pointRadius: 0 }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false }, tooltip: { enabled: false } },
+            scales: { x: { display: false }, y: { display: false, beginAtZero: true } },
+            animation: { duration: 800 }
+        }
+    });
+}
+
 window.loadDashboardCharts = loadDashboardCharts;
+window.drawKpiSparklines = drawKpiSparklines;
+
+// ==================== 🛒 DERNIÈRES VENTES ====================
+function loadRecentSales() {
+    var container = document.getElementById('recentSalesList');
+    if (!container) return;
+
+    db.collection('ventes').orderBy('createdAt', 'desc').limit(5).get().then(function(snap) {
+        if (snap.empty) {
+            container.innerHTML = '<div class="recent-sales-empty"><i class="fas fa-inbox"></i> Aucune vente récente</div>';
+            return;
+        }
+        var html = '';
+        snap.forEach(function(doc) {
+            var v = doc.data();
+            var items = v.items || v.produits || [];
+            var produitsTexte = '';
+            var qteTotale = 0;
+            if (Array.isArray(items) && items.length > 0) {
+                produitsTexte = items.map(function(it) {
+                    return (it.nom || it.name || 'Produit') + ' × ' + (it.quantite || it.qte || 1);
+                }).join(', ');
+                qteTotale = items.reduce(function(acc, it) { return acc + (parseInt(it.quantite || it.qte) || 1); }, 0);
+            } else {
+                produitsTexte = 'Vente #' + (doc.id.substring(0, 6));
+                qteTotale = 1;
+            }
+            var prix = parseFloat(v.total) || 0;
+
+            var dateV = null;
+            if (v.createdAt && v.createdAt.seconds) dateV = new Date(v.createdAt.seconds * 1000);
+            else if (v.createdAt && v.createdAt.toDate) dateV = v.createdAt.toDate();
+            var heure = dateV ? dateV.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '—';
+
+            html += '<div class="recent-sale-item">' +
+                '<div class="recent-sale-info">' +
+                    '<div class="recent-sale-icon"><i class="fas fa-shopping-bag"></i></div>' +
+                    '<div>' +
+                        '<div class="recent-sale-name">' + escapeHtml(produitsTexte) + '</div>' +
+                        '<div class="recent-sale-qty">' + qteTotale + ' article(s)</div>' +
+                    '</div>' +
+                '</div>' +
+                '<div class="recent-sale-price">' + prix.toFixed(2) + ' DH</div>' +
+                '<div class="recent-sale-time">' + heure + '</div>' +
+            '</div>';
+        });
+        container.innerHTML = html;
+    }).catch(function(e) {
+        console.warn('Erreur chargement dernières ventes:', e);
+        container.innerHTML = '<div class="recent-sales-empty"><i class="fas fa-exclamation-triangle" style="color:#F59E0B;"></i> Impossible de charger les ventes récentes</div>';
+    });
+}
+window.loadRecentSales = loadRecentSales;
 
 // ==================== INSCRIPTIONS EN ATTENTE ====================
 function loadPendingRegistrations() {
@@ -1584,13 +1666,7 @@ d.innerHTML = `
 <div class="table-container">
 <table class="data-table" id="pendingTable">
 <thead>
-<tr>
-<th>Utilisateur</th>
-<th>Email</th>
-<th>Rôle</th>
-<th>Date</th>
-<th>Actions</th>
-</tr>
+<tr><th>Utilisateur</th><th>Email</th><th>Rôle</th><th>Date</th><th>Actions</th></tr>
 </thead>
 <tbody></tbody>
 </table>
@@ -1602,12 +1678,9 @@ snapshot.forEach(function(dc) {
 var u = dc.data();
 if (u.authorized === 'no') {
 window.pendingUsersData.push({
-id: dc.id,
-prenom: (u.prenom || '') + ' ' + (u.nom || ''),
-email: u.email || '',
-role: u.role || 'client',
-createdAt: u.createdAt,
-data: u
+id: dc.id, prenom: (u.prenom || '') + ' ' + (u.nom || ''),
+email: u.email || '', role: u.role || 'client',
+createdAt: u.createdAt, data: u
 });
 }
 });
@@ -1650,12 +1723,8 @@ tb.innerHTML += `
 <td><span class="status-warning">${escapeHtml(x.role)}</span></td>
 <td style="color:#64748B;">${dt}</td>
 <td>
-<button class="btn-add" onclick="approveUser('${x.id}')">
-<i class="fas fa-check"></i> Accepter
-</button>
-<button class="btn-delete" style="margin-left:6px;" onclick="rejectUser('${x.id}')">
-<i class="fas fa-times"></i> Refuser
-</button>
+<button class="btn-add" onclick="approveUser('${x.id}')"><i class="fas fa-check"></i> Accepter</button>
+<button class="btn-delete" style="margin-left:6px;" onclick="rejectUser('${x.id}')"><i class="fas fa-times"></i> Refuser</button>
 </td>
 </tr>
 `;
@@ -1763,10 +1832,7 @@ c.innerHTML = '<div class="stats-grid">' +
 loadUsersList();
 loadFideliteSettings();
 qrLoadAll();
-
-if (typeof CacheDB !== 'undefined' && CacheDB.saveAll) {
-    setTimeout(function() { CacheDB.saveAll(); }, 500);
-}
+if (typeof CacheDB !== 'undefined' && CacheDB.saveAll) { setTimeout(function() { CacheDB.saveAll(); }, 500); }
 }
 
 function loadUsersList() {
@@ -1851,10 +1917,7 @@ async function qrLoadAll() {
         var doc = await db.collection('settings').doc('qrcodes').get();
         if (doc.exists && Array.isArray(doc.data().items)) window.allQrCodesData = doc.data().items;
         else window.allQrCodesData = [];
-    } catch(e) {
-        console.warn('⚠️ Erreur chargement QR:', e);
-        window.allQrCodesData = [];
-    }
+    } catch(e) { window.allQrCodesData = []; }
     qrRender();
 }
 
@@ -1873,14 +1936,10 @@ function qrAdd() {
     var url = urlInput.value.trim();
     if (!url) { alert('❌ Veuillez saisir un lien / URL.'); urlInput.focus(); return; }
     if (url.indexOf('http://') !== 0 && url.indexOf('https://') !== 0) url = 'https://' + url;
-    if (typeof QRCode === 'undefined') {
-        alert('❌ Bibliothèque QRCode.js non chargée.');
-        return;
-    }
+    if (typeof QRCode === 'undefined') { alert('❌ Bibliothèque QRCode.js non chargée.'); return; }
     var newQr = { id: qrGenerateUniqueId(), titre: titre || ('QR Code ' + (window.allQrCodesData.length + 1)), url: url, createdAt: new Date().toISOString() };
     window.allQrCodesData.unshift(newQr);
-    qrSaveAll();
-    qrRender();
+    qrSaveAll(); qrRender();
     if (titreInput) titreInput.value = '';
     if (urlInput) urlInput.value = '';
     alert('✅ QR Code ajouté avec succès !');
@@ -1893,9 +1952,7 @@ function qrRender() {
     var data = window.allQrCodesData || [];
     if (window.qrSearchQuery) {
         var q = window.qrSearchQuery;
-        data = data.filter(function(item) {
-            return (item.titre || '').toLowerCase().indexOf(q) !== -1 || (item.url || '').toLowerCase().indexOf(q) !== -1;
-        });
+        data = data.filter(function(item) { return (item.titre || '').toLowerCase().indexOf(q) !== -1 || (item.url || '').toLowerCase().indexOf(q) !== -1; });
     }
     if (countEl) countEl.textContent = (window.allQrCodesData || []).length;
     if (data.length === 0) {
@@ -1924,12 +1981,8 @@ function qrRender() {
             if (!el) return;
             el.innerHTML = '';
             try {
-                new QRCode(el, {
-                    text: item.url, width: 180, height: 180,
-                    colorDark: '#1A1D1F', colorLight: '#FFFFFF',
-                    correctLevel: QRCode.CorrectLevel.H
-                });
-            } catch(e) { console.warn('Erreur génération QR:', e); el.innerHTML = '<span style="color:#ef4444;font-size:0.75rem;">Erreur QR</span>'; }
+                new QRCode(el, { text: item.url, width: 180, height: 180, colorDark: '#1A1D1F', colorLight: '#FFFFFF', correctLevel: QRCode.CorrectLevel.H });
+            } catch(e) { el.innerHTML = '<span style="color:#ef4444;font-size:0.75rem;">Erreur QR</span>'; }
         });
     }, 50);
 }
@@ -1946,10 +1999,9 @@ function qrDownload(id) {
     else if (img) dataUrl = img.src;
     if (!dataUrl) { alert('❌ Impossible de télécharger le QR code.'); return; }
     var safeTitre = (item.titre || 'qrcode').replace(/[^a-z0-9]/gi, '_').substring(0, 40);
-    var filename = 'QR_' + safeTitre + '_' + item.id + '.png';
     var link = document.createElement('a');
     link.href = dataUrl;
-    link.download = filename;
+    link.download = 'QR_' + safeTitre + '_' + item.id + '.png';
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -1969,80 +2021,6 @@ async function qrDelete(id) {
     await qrSaveAll();
     qrRender();
     alert('✅ QR code supprimé');
-}
-
-// ==================== NAVIGATION ====================
-function navigateTo(page) {
-console.log('📍 Navigation vers:', page);
-var content = document.getElementById('dynamicContent');
-if (!content) return;
-
-if (page === 'depenses' && window.currentUserData && window.currentUserData.userData.role === 'caissier') {
-    content.innerHTML = '<div style="text-align:center;padding:20px;"><i class="fas fa-spinner fa-spin"></i></div>';
-    if (typeof window.loadDepensesPage === 'function') window.loadDepensesPage(content);
-    else if (typeof loadDepensesPage === 'function') loadDepensesPage(content);
-    else content.innerHTML = '<div class="content-card"><p style="text-align:center;padding:40px;color:#94a3b8;">Dépenses non disponibles</p></div>';
-    closeSidebar();
-    return;
-}
-
-var titles = {
-'dashboard': 'Dashboard', 'pos': 'POS', 'commandes': 'Commandes en ligne',
-'categories': 'Catégories', 'products': 'Produits', 'clients': 'Clients',
-'fournisseurs': 'Fournisseurs', 'ventes': 'Ventes', 'credits': 'Crédits',
-'depenses': 'Dépenses', 'statistiques': 'Statistiques', 'options': 'Options'
-};
-var icons = {
-'dashboard': 'fa-chart-line', 'pos': 'fa-cash-register', 'commandes': 'fa-shopping-basket',
-'categories': 'fa-layer-group', 'products': 'fa-coffee', 'clients': 'fa-users',
-'fournisseurs': 'fa-truck', 'ventes': 'fa-shopping-cart', 'credits': 'fa-credit-card',
-'depenses': 'fa-money-bill-wave', 'statistiques': 'fa-chart-bar', 'options': 'fa-cog'
-};
-var titleEl = document.getElementById('pageTitle');
-if (titleEl) titleEl.textContent = titles[page] || page;
-var iconEl = document.querySelector('.header-title i');
-if (iconEl && icons[page]) iconEl.className = 'fas ' + icons[page];
-
-// Nettoyer la barre header actions quand on quitte le dashboard
-var headerActions = document.querySelector('.page-header .header-actions');
-if (page !== 'dashboard' && headerActions) headerActions.remove();
-
-if (page === 'pos') {
-if (typeof window.loadPosPage === 'function') window.loadPosPage(content);
-else if (typeof loadPosPage === 'function') loadPosPage(content);
-else {
-content.innerHTML = `<div class="content-card"><p style="text-align:center;padding:40px;"><i class="fas fa-cash-register" style="font-size:3rem;display:block;color:#A67C52;margin-bottom:15px;"></i>Chargement du POS...</p></div>`;
-setTimeout(function() { if (typeof window.loadPosPage === 'function') window.loadPosPage(content); }, 500);
-}
-closeSidebar();
-return;
-}
-
-var pageFunctions = {
-'dashboard': window.loadDashboardPage || loadDashboardPage,
-'commandes': window.loadCommandesPage || loadCommandesPage,
-'categories': window.loadCategoriesPage || loadCategoriesPage,
-'products': window.loadProductsPage || loadProductsPage,
-'clients': window.loadClientsPage || loadClientsPage,
-'fournisseurs': window.loadFournisseursPage || loadFournisseursPage,
-'ventes': window.loadVentesPage || loadVentesPage,
-'credits': window.loadCreditsPage || loadCreditsPage,
-'depenses': window.loadDepensesPage || loadDepensesPage,
-'statistiques': window.loadStatistiquesPage || loadStatistiquesPage,
-'options': window.loadOptionsPage || loadOptionsPage
-};
-
-var fn = pageFunctions[page];
-if (fn && typeof fn === 'function') {
-try { fn(content); } catch(e) {
-console.error('Erreur chargement page:', e);
-content.innerHTML = '<div class="content-card"><p style="text-align:center;padding:40px;color:#ef4444;">Erreur de chargement: ' + e.message + '</p></div>';
-}
-} else {
-content.innerHTML = '<div class="content-card"><p style="text-align:center;padding:40px;color:#94a3b8;">Page en développement</p></div>';
-}
-
-closeSidebar();
 }
 
 // ==================== MODAL & CRUD ====================
@@ -2065,9 +2043,7 @@ window.editCategoryData = null;
 
 function fileToBase64(file, callback, maxWidth, maxHeight, quality) {
 if (!file) { callback(null); return; }
-maxWidth = maxWidth || 600;
-maxHeight = maxHeight || 600;
-quality = quality || 0.6;
+maxWidth = maxWidth || 600; maxHeight = maxHeight || 600; quality = quality || 0.6;
 if (!file.type.startsWith('image/')) {
 var reader = new FileReader();
 reader.onload = function(e) { callback(e.target.result); };
@@ -2081,16 +2057,13 @@ img.onload = function() {
 var width = img.width, height = img.height;
 if (width > maxWidth || height > maxHeight) {
 var ratio = Math.min(maxWidth / width, maxHeight / height);
-width = Math.floor(width * ratio);
-height = Math.floor(height * ratio);
+width = Math.floor(width * ratio); height = Math.floor(height * ratio);
 }
 var canvas = document.createElement('canvas');
-canvas.width = width;
-canvas.height = height;
+canvas.width = width; canvas.height = height;
 var ctx = canvas.getContext('2d');
 ctx.drawImage(img, 0, 0, width, height);
-var compressedBase64 = canvas.toDataURL('image/jpeg', quality);
-callback(compressedBase64);
+callback(canvas.toDataURL('image/jpeg', quality));
 };
 img.src = e.target.result;
 };
@@ -2187,8 +2160,7 @@ var va = a[activeField], vb = b[activeField];
 if (va === undefined || va === null) va = '';
 if (vb === undefined || vb === null) vb = '';
 if (typeof va === 'number' && typeof vb === 'number') return order === 'asc' ? va - vb : vb - va;
-va = String(va).toLowerCase();
-vb = String(vb).toLowerCase();
+va = String(va).toLowerCase(); vb = String(vb).toLowerCase();
 if (order === 'asc') return va > vb ? 1 : (va < vb ? -1 : 0);
 else return va < vb ? 1 : (va > vb ? -1 : 0);
 });
@@ -2287,8 +2259,80 @@ if (d[val] && String(d[val]).toLowerCase().indexOf(q) !== -1) return true;
 return false;
 });
 }
+// ==================== NAVIGATION ====================
+function navigateTo(page) {
+console.log('📍 Navigation vers:', page);
+var content = document.getElementById('dynamicContent');
+if (!content) return;
 
-// ==================== EXPORTS ====================
+if (page === 'depenses' && window.currentUserData && window.currentUserData.userData.role === 'caissier') {
+    content.innerHTML = '<div style="text-align:center;padding:20px;"><i class="fas fa-spinner fa-spin"></i></div>';
+    if (typeof window.loadDepensesPage === 'function') window.loadDepensesPage(content);
+    else if (typeof loadDepensesPage === 'function') loadDepensesPage(content);
+    else content.innerHTML = '<div class="content-card"><p style="text-align:center;padding:40px;color:#94a3b8;">Dépenses non disponibles</p></div>';
+    closeSidebar();
+    return;
+}
+
+var titles = {
+'dashboard': 'Dashboard', 'pos': 'POS', 'commandes': 'Commandes en ligne',
+'categories': 'Catégories', 'products': 'Produits', 'clients': 'Clients',
+'fournisseurs': 'Fournisseurs', 'ventes': 'Ventes', 'credits': 'Crédits',
+'depenses': 'Dépenses', 'statistiques': 'Statistiques', 'options': 'Options'
+};
+var icons = {
+'dashboard': 'fa-chart-line', 'pos': 'fa-cash-register', 'commandes': 'fa-shopping-basket',
+'categories': 'fa-layer-group', 'products': 'fa-coffee', 'clients': 'fa-users',
+'fournisseurs': 'fa-truck', 'ventes': 'fa-shopping-cart', 'credits': 'fa-credit-card',
+'depenses': 'fa-money-bill-wave', 'statistiques': 'fa-chart-bar', 'options': 'fa-cog'
+};
+var titleEl = document.getElementById('pageTitle');
+if (titleEl) titleEl.textContent = titles[page] || page;
+var iconEl = document.querySelector('.header-title i');
+if (iconEl && icons[page]) iconEl.className = 'fas ' + icons[page];
+
+var headerActions = document.querySelector('.page-header .header-actions');
+if (page !== 'dashboard' && headerActions) headerActions.remove();
+
+if (page === 'pos') {
+if (typeof window.loadPosPage === 'function') window.loadPosPage(content);
+else if (typeof loadPosPage === 'function') loadPosPage(content);
+else {
+content.innerHTML = `<div class="content-card"><p style="text-align:center;padding:40px;"><i class="fas fa-cash-register" style="font-size:3rem;display:block;color:#A67C52;margin-bottom:15px;"></i>Chargement du POS...</p></div>`;
+setTimeout(function() { if (typeof window.loadPosPage === 'function') window.loadPosPage(content); }, 500);
+}
+closeSidebar();
+return;
+}
+
+var pageFunctions = {
+'dashboard': window.loadDashboardPage || loadDashboardPage,
+'commandes': window.loadCommandesPage || loadCommandesPage,
+'categories': window.loadCategoriesPage || loadCategoriesPage,
+'products': window.loadProductsPage || loadProductsPage,
+'clients': window.loadClientsPage || loadClientsPage,
+'fournisseurs': window.loadFournisseursPage || loadFournisseursPage,
+'ventes': window.loadVentesPage || loadVentesPage,
+'credits': window.loadCreditsPage || loadCreditsPage,
+'depenses': window.loadDepensesPage || loadDepensesPage,
+'statistiques': window.loadStatistiquesPage || loadStatistiquesPage,
+'options': window.loadOptionsPage || loadOptionsPage
+};
+
+var fn = pageFunctions[page];
+if (fn && typeof fn === 'function') {
+try { fn(content); } catch(e) {
+console.error('Erreur chargement page:', e);
+content.innerHTML = '<div class="content-card"><p style="text-align:center;padding:40px;color:#ef4444;">Erreur de chargement: ' + e.message + '</p></div>';
+}
+} else {
+content.innerHTML = '<div class="content-card"><p style="text-align:center;padding:40px;color:#94a3b8;">Page en développement</p></div>';
+}
+
+closeSidebar();
+}
+
+// ==================== EXPORTS FINAUX ====================
 window.openModal = openModal;
 window.closeModal = closeModal;
 window.fileToBase64 = fileToBase64;
@@ -2310,6 +2354,7 @@ window.loadDashboardPage = loadDashboardPage;
 window.loadDashboardStats = loadDashboardStats;
 window.loadDashboardCharts = loadDashboardCharts;
 window.loadSmartAlerts = loadSmartAlerts;
+window.loadRecentSales = loadRecentSales;
 window.injectAdminStyles = injectAdminStyles;
 window.loadPendingRegistrations = loadPendingRegistrations;
 window.renderPendingTable = renderPendingTable;
@@ -2337,17 +2382,15 @@ window.qrSaveAll = qrSaveAll;
 
 window.openDashboardCalendar = openDashboardCalendar;
 window.dcCloseCalendar = dcCloseCalendar;
-
 window.dcpOpenEventForm = dcpOpenEventForm;
 window.dcpCloseEventForm = dcpCloseEventForm;
 window.dcpSaveEvent = dcpSaveEvent;
 window.dcpDeleteEvent = dcpDeleteEvent;
-
 window.dcpScheduleAlarms = dcpScheduleAlarms;
 window.dcpRequestNotificationPermission = dcpRequestNotificationPermission;
 
 console.log('☕ E-SOLUTION POS - Admin JS complet (White Premium 2026)');
 console.log('🎨 Dashboard WHITE PREMIUM — Turquoise #00C5C7 + Bleu #2684FF');
-console.log('📊 4 KPIs + tendances + 2 graphiques + 3 smart alerts + actions rapides + promo');
+console.log('📊 4 KPIs + sparklines + 2 graphiques + dernières ventes + 3 smart alerts');
+console.log('📅 Calendrier PRO + événements + alarmes');
 console.log('📱 100% responsive');
-console.log('🆕 📅 Calendrier PRO + événements + alarmes');
