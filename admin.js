@@ -1,7 +1,7 @@
 // ==================== ADMIN.JS - MIXMAX MINIMARKET (COMPLET CORRIGÉ) ====================
 // Toutes les variables globales utilisent window. pour compatibilité
 // ✅ 🆕 Alertes intelligentes sur le dashboard (Stock / Expiration / Prévisions ventes)
-// 🎨 Dashboard minimaliste — UNE SEULE COULEUR D'ACCENT (#2563EB), aligné sur le POS
+// 🎨 Dashboard DARK MODE PREMIUM — accent Cyan (#00E0C6)
 // 📱 100% responsive
 // 🆕 📅 Calendrier PRO : ville + filtres période + fêtes préétablies + saisons
 // 🆕 ➕ CRUD événements personnels (ajouter / modifier / supprimer)
@@ -74,158 +74,159 @@ if (val instanceof Date) return val;
 return null;
 }
 
-// ==================== 🎨 STYLE DASHBOARD PRO MINIMALISTE ====================
+// ==================== 🎨 STYLE DASHBOARD DARK MODE PREMIUM ====================
 function injectAdminStyles() {
     var styleId = 'admin-dashboard-pro';
     if (document.getElementById(styleId)) return;
     var style = document.createElement('style');
     style.id = styleId;
     style.textContent = `
-        #dashboardPage { background: #F7F8FA !important; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important; color: #1A1D1F; }
-        .dash-welcome { background: #FFFFFF; border-radius: 14px; padding: 22px 24px; margin-bottom: 18px; border: 1px solid #EAECEF; box-shadow: 0 1px 3px rgba(0,0,0,0.04); display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
-        .dash-welcome h1 { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.4px; color: #1A1D1F; margin: 0 0 4px 0; line-height: 1.2; }
-        .dash-welcome p { margin: 0; font-size: 0.88rem; color: #6F767E; font-weight: 500; }
-        .dash-welcome-badge { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; background: #EFF6FF; color: #2563EB; border-radius: 999px; font-size: 0.78rem; font-weight: 700; white-space: nowrap; border: 1px solid #BFDBFE; }
-        .dash-welcome-badge i { font-size: 0.75rem; }
-        .dash-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 18px; }
-        .dash-kpi { background: #FFFFFF; border: 1px solid #EAECEF; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); transition: all 0.2s ease; }
-        .dash-kpi:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
-        .dash-kpi-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.05rem; flex-shrink: 0; background: #EFF6FF; color: #2563EB; }
-        .dash-kpi-label { font-size: 0.72rem; font-weight: 700; color: #6F767E; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin: 0; }
-        .dash-kpi-value { font-size: 1.4rem; font-weight: 800; color: #1A1D1F; letter-spacing: -0.5px; line-height: 1.1; display: block; margin-top: 2px; }
-        .smart-alert-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-bottom: 18px; }
-        .smart-alert-card { background: #FFFFFF; border-radius: 14px; padding: 18px; border: 1px solid #EAECEF; box-shadow: 0 1px 3px rgba(0,0,0,0.04); transition: all 0.2s ease; }
-        .smart-alert-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.06); transform: translateY(-2px); }
-        .smart-alert-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
-        .smart-alert-header h4 { margin: 0; font-size: 0.95rem; font-weight: 700; color: #1A1D1F; letter-spacing: -0.2px; }
-        .smart-alert-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: #EFF6FF; color: #2563EB; }
-        .smart-alert-icon i { font-size: 1rem; }
-        .smart-alert-badges { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
-        .smart-badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; white-space: nowrap; border: 1px solid #EAECEF; background: #F8FAFC; color: #64748B; }
-        .smart-badge.red { background: #FEF2F2; color: #B91C1C; border-color: #FECACA; }
-        .smart-badge.orange { background: #FFFBEB; color: #92400E; border-color: #FDE68A; }
-        .smart-badge.yellow { background: #FEFCE8; color: #713F12; border-color: #FDE68A; }
-        .smart-alert-summary { font-size: 0.82rem; color: #6F767E; line-height: 1.5; font-weight: 500; }
-        .smart-alert-summary strong { color: #1A1D1F; font-weight: 700; }
-        .smart-forecast-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
-        .smart-forecast-item { background: #F7F8FA; border-radius: 10px; padding: 10px 12px; border: 1px solid #EAECEF; }
-        .smart-forecast-item .label { display: block; font-size: 0.68rem; color: #6F767E; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 3px; }
-        .smart-forecast-item .value { display: block; font-size: 1.15rem; font-weight: 800; letter-spacing: -0.4px; color: #1A1D1F; }
-        .dash-section { background: #FFFFFF; border-radius: 14px; border: 1px solid #EAECEF; padding: 20px; margin-bottom: 18px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
-        .dash-section-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
-        .dash-section-title { display: flex; align-items: center; gap: 10px; font-size: 1rem; font-weight: 800; color: #1A1D1F; letter-spacing: -0.3px; margin: 0; }
-        .dash-section-title i { width: 32px; height: 32px; border-radius: 8px; background: #EFF6FF; color: #2563EB; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; }
-        .dash-section-subtitle { font-size: 0.8rem; color: #6F767E; font-weight: 500; margin-top: 2px; }
-        .dash-btn-refresh { background: #F8FAFC; color: #6F767E; border: 1px solid #EAECEF; border-radius: 8px; padding: 7px 14px; font-size: 0.78rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s ease; font-family: inherit; }
-        .dash-btn-refresh:hover { background: #2563EB; color: #fff; border-color: #2563EB; transform: translateY(-1px); }
-        .quick-access-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
-        .qa-tile { cursor: pointer; background: #FFFFFF; border: 1px solid #EAECEF; border-radius: 12px; padding: 16px 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; transition: all 0.2s ease; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
-        .qa-tile:hover { transform: translateY(-3px); border-color: #BFDBFE; box-shadow: 0 4px 12px rgba(37,99,235,0.08); }
-        .qa-tile-icon { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; background: #EFF6FF; color: #2563EB; transition: all 0.2s ease; }
-        .qa-tile:hover .qa-tile-icon { background: #2563EB; color: #FFFFFF; }
-        .qa-tile-label { font-weight: 700; font-size: 0.82rem; color: #1A1D1F; line-height: 1.2; }
-        .qa-tile-desc { font-size: 0.68rem; color: #6F767E; font-weight: 500; line-height: 1.3; }
-        #dashboardPage .table-container { background: #FFFFFF; border-radius: 10px; overflow-x: auto; border: 1px solid #EAECEF; }
-        #dashboardPage .data-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-        #dashboardPage .data-table thead th { background: #F8FAFC !important; color: #64748B !important; font-size: 0.7rem !important; text-transform: uppercase !important; letter-spacing: 0.5px !important; font-weight: 700 !important; padding: 12px 14px !important; border-bottom: 1.5px solid #EAECEF !important; text-align: left; }
-        #dashboardPage .data-table tbody td { padding: 12px 14px !important; font-size: 0.85rem !important; color: #1A1D1F !important; border-bottom: 1px solid #F1F5F9 !important; vertical-align: middle !important; }
-        #dashboardPage .data-table tbody tr:last-child td { border-bottom: none !important; }
-        #dashboardPage .data-table tbody tr:hover td { background: #FAFBFC !important; }
-        #dashboardPage .btn-add { padding: 6px 14px !important; border-radius: 8px !important; font-size: 0.75rem !important; font-weight: 700 !important; background: #2563EB !important; color: #FFFFFF !important; border: none !important; cursor: pointer !important; box-shadow: 0 1px 3px rgba(37,99,235,0.2) !important; transition: all 0.2s ease !important; display: inline-flex !important; align-items: center !important; gap: 5px !important; font-family: inherit !important; }
-        #dashboardPage .btn-add:hover { background: #1D4ED8 !important; transform: translateY(-1px) !important; box-shadow: 0 4px 10px rgba(37,99,235,0.3) !important; }
-        #dashboardPage .btn-delete { padding: 6px 14px !important; border-radius: 8px !important; font-size: 0.75rem !important; font-weight: 700 !important; background: #F8FAFC !important; color: #6F767E !important; border: 1px solid #EAECEF !important; cursor: pointer !important; transition: all 0.2s ease !important; display: inline-flex !important; align-items: center !important; gap: 5px !important; font-family: inherit !important; }
-        #dashboardPage .btn-delete:hover { background: #1A1D1F !important; color: #FFFFFF !important; border-color: #1A1D1F !important; transform: translateY(-1px) !important; }
-        #dashboardPage .status-warning { background: #F8FAFC !important; color: #6F767E !important; padding: 3px 10px !important; border-radius: 6px !important; font-size: 0.72rem !important; font-weight: 700 !important; border: 1px solid #EAECEF !important; display: inline-block !important; text-transform: capitalize !important; }
-        @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-        .dash-welcome, .dash-kpi, .smart-alert-card, .dash-section { animation: fadeUp 0.35s ease both; }
-        @media (max-width: 1024px) { .dash-welcome { padding: 20px; } .dash-welcome h1 { font-size: 1.2rem; } .dash-kpi-grid { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); } .quick-access-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); } }
-        @media (max-width: 768px) {
-            #dashboardPage { padding: 0 2px; }
-            .dash-welcome { padding: 16px; border-radius: 12px; flex-direction: column; align-items: flex-start; gap: 10px; }
-            .dash-welcome h1 { font-size: 1.1rem; }
-            .dash-kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
-            .dash-kpi { padding: 14px; gap: 8px; }
-            .dash-kpi-value { font-size: 1.1rem; }
-            .smart-alert-grid { grid-template-columns: 1fr; gap: 10px; }
-            .dash-section { padding: 14px; }
-            .quick-access-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
-            .qa-tile { padding: 12px 6px; gap: 6px; border-radius: 10px; }
-            .qa-tile-desc { display: none; }
+        /* ============================================================
+           🎨 DASHBOARD DARK MODE PREMIUM — Réf. Visuelle
+           ============================================================ */
+        :root {
+            --bg-main: #0A0F1A;
+            --bg-card: rgba(18, 26, 43, 0.75);
+            --bg-card-hover: rgba(26, 36, 56, 0.9);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --text-main: #FFFFFF;
+            --text-muted: #8B9BB4;
+            --accent-cyan: #00E0C6;
+            --accent-purple: #8B5CF6;
+            --accent-green: #10B981;
+            --accent-orange: #F59E0B;
+            --accent-blue: #3B82F6;
         }
-        @media (max-width: 480px) { .dash-kpi-grid { gap: 8px; } .quick-access-grid { grid-template-columns: repeat(2, 1fr); gap: 6px; } .smart-forecast-grid { grid-template-columns: 1fr; } }
-        @media (min-width: 1600px) { .dash-kpi-grid { grid-template-columns: repeat(5, 1fr); } .quick-access-grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); } }
+        #dashboardPage { background: var(--bg-main) !important; color: var(--text-main) !important; font-family: 'Inter', sans-serif !important; }
+        #dashboardPage .main-content { background: var(--bg-main) !important; padding: 24px 32px !important; min-height: 100vh; }
 
-        /* ============================================================ */
-        /* 🆕 📅 CALENDRIER PRO — 90% de la page                        */
-        /* ============================================================ */
-        .dcp-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.7); backdrop-filter: blur(8px); z-index: 99999; display: flex; align-items: center; justify-content: center; padding: 5vh 5vw; }
-        .dcp-modal { background: #FFFFFF; border-radius: 20px; width: 90vw; height: 90vh; max-width: 1600px; max-height: 1200px; display: flex; flex-direction: column; box-shadow: 0 24px 64px rgba(0,0,0,0.35); overflow: hidden; }
-        .dcp-header { padding: 20px 28px; border-bottom: 1px solid #E2E8F0; display: flex; justify-content: space-between; align-items: center; background: linear-gradient(135deg,#EFF6FF,#FFFFFF); flex-shrink: 0; }
-        .dcp-header h2 { margin: 0; font-size: 22px; font-weight: 800; color: #0F172A; display: flex; align-items: center; gap: 12px; }
-        .dcp-header h2 i { background: linear-gradient(135deg,#3B82F6,#1D4ED8); color: white; padding: 10px; border-radius: 12px; font-size: 18px; }
-        .dcp-close { width: 42px; height: 42px; border-radius: 50%; border: none; background: #F1F5F9; color: #64748B; font-size: 18px; cursor: pointer; transition: all 0.2s; }
-        .dcp-close:hover { background: #E2E8F0; color: #0F172A; }
-        .dcp-toolbar { padding: 16px 28px; background: #F8FAFC; border-bottom: 1px solid #E2E8F0; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; flex-shrink: 0; }
-        .dcp-toolbar label { font-size: 12px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.4px; }
-        .dcp-toolbar select { padding: 9px 14px; border: 1.5px solid #E2E8F0; border-radius: 10px; font-size: 14px; background: white; color: #0F172A; cursor: pointer; outline: none; min-width: 150px; font-family: inherit; }
-        .dcp-toolbar select:focus { border-color: #2563EB; box-shadow: 0 0 0 4px rgba(59,130,246,0.1); }
-        .dcp-nav-btn { padding: 9px 14px; border: none; background: white; border-radius: 10px; font-size: 14px; font-weight: 700; color: #0F172A; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,0.06); font-family: inherit; }
-        .dcp-nav-btn:hover { background: #EFF6FF; color: #2563EB; }
-        .dcp-nav-btn.primary { background: linear-gradient(135deg,#3B82F6,#2563EB); color: white; box-shadow: 0 2px 6px rgba(59,130,246,0.35); }
-        .dcp-nav-btn.primary:hover { background: linear-gradient(135deg,#2563EB,#1D4ED8); }
-        .dcp-body { flex: 1; overflow-y: auto; padding: 24px 28px; background: #FAFBFC; }
-        .dcp-period-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
-        .dcp-period-title h3 { margin: 0; font-size: 20px; font-weight: 800; color: #0F172A; text-transform: capitalize; }
-        .dcp-city-badge { background: #EFF6FF; color: #2563EB; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 700; }
-        .dcp-weather { background: linear-gradient(135deg,#DBEAFE,#BFDBFE); border-radius: 16px; padding: 20px; margin-bottom: 20px; }
-        .dcp-weather-main { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
-        .dcp-weather-icon { font-size: 48px; }
-        .dcp-weather-temp { font-size: 32px; font-weight: 800; color: #0F172A; }
-        .dcp-weather-desc { font-size: 14px; color: #1E40AF; font-weight: 600; }
-        .dcp-weather-forecast { display: grid; grid-template-columns: repeat(auto-fit,minmax(100px,1fr)); gap: 8px; margin-top: 16px; }
-        .dcp-forecast-day { background: white; border-radius: 10px; padding: 10px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.06); border: 1px solid #E2E8F0; }
-        .dcp-forecast-day .dname { font-size: 12px; font-weight: 700; color: #64748B; }
-        .dcp-forecast-day .dicon { font-size: 22px; margin: 4px 0; }
-        .dcp-forecast-day .dmax { font-size: 13px; font-weight: 700; color: #0F172A; }
-        .dcp-forecast-day .dmin { font-size: 11px; color: #94A3B8; }
-        .dcp-events-title { margin: 0 0 12px 0; font-size: 15px; font-weight: 800; color: #0F172A; display: flex; align-items: center; gap: 8px; }
-        .dcp-events-title i { color: #F59E0B; }
-        .dcp-events-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(320px,1fr)); gap: 14px; }
-        .dcp-event-card { border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; border-left: 4px solid; }
-        .dcp-event-card.national { background: #FEF3C7; border-left-color: #F59E0B; }
-        .dcp-event-card.muslim { background: #D1FAE5; border-left-color: #10B981; }
-        .dcp-event-card.saison { background: #DBEAFE; border-left-color: #3B82F6; }
-        .dcp-event-card.custom { background: #FCE7F3; border-left-color: #EC4899; }
-        .dcp-event-top { display: flex; justify-content: space-between; align-items: start; gap: 8px; }
-        .dcp-event-emoji { font-size: 22px; }
-        .dcp-event-badge { padding: 3px 10px; border-radius: 12px; font-size: 10px; font-weight: 700; text-transform: uppercase; color: white; }
-        .dcp-event-badge.national { background: #F59E0B; }
-        .dcp-event-badge.muslim { background: #10B981; }
-        .dcp-event-badge.saison { background: #3B82F6; }
-        .dcp-event-badge.custom { background: #EC4899; }
-        .dcp-event-title { font-size: 14px; font-weight: 800; }
-        .dcp-event-card.national .dcp-event-title, .dcp-event-card.national .dcp-event-date { color: #92400E; }
-        .dcp-event-card.muslim .dcp-event-title, .dcp-event-card.muslim .dcp-event-date { color: #065F46; }
-        .dcp-event-card.saison .dcp-event-title, .dcp-event-card.saison .dcp-event-date { color: #1E40AF; }
-        .dcp-event-card.custom .dcp-event-title, .dcp-event-card.custom .dcp-event-date { color: #831843; }
-        .dcp-event-date { font-size: 11px; font-weight: 600; opacity: 0.8; }
-        .dcp-event-desc { font-size: 12px; opacity: 0.9; }
-        .dcp-empty { text-align: center; padding: 40px; background: white; border-radius: 14px; border: 1px dashed #CBD5E1; color: #94A3B8; }
-        .dcp-empty i { font-size: 2.5rem; display: block; margin-bottom: 10px; opacity: 0.5; }
-        /* 🆕 Alarme imminente */
-        .dcp-event-card.alarm-soon { box-shadow: 0 0 0 3px #F59E0B, 0 4px 12px rgba(245,158,11,0.3); animation: pulseAlarm 1.5s ease-in-out infinite; }
-        @keyframes pulseAlarm { 0%,100% { box-shadow: 0 0 0 3px #F59E0B, 0 4px 12px rgba(245,158,11,0.3); } 50% { box-shadow: 0 0 0 5px #FBBF24, 0 4px 16px rgba(245,158,11,0.5); } }
-        .dcp-alarm-badge { display: inline-flex; align-items: center; gap: 4px; background: #FEF3C7; color: #B45309; padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 800; border: 1px solid #FDE68A; }
+        /* HEADER */
+        .page-header { background: transparent !important; border: none !important; box-shadow: none !important; padding: 0 0 20px 0 !important; }
+        .page-header .header-title h2 { color: #FFF !important; font-size: 22px !important; font-weight: 800 !important; }
+        .page-header .header-title i { background: rgba(255,255,255,0.05) !important; color: var(--accent-cyan) !important; padding: 10px !important; border-radius: 10px !important; }
+
+        /* WELCOME */
+        .dash-welcome { background: var(--bg-card) !important; backdrop-filter: blur(12px); border: 1px solid var(--border-color) !important; border-radius: 16px !important; padding: 20px 24px !important; margin-bottom: 20px !important; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; }
+        .dash-welcome h1 { color: #FFF !important; font-size: 1.3rem !important; font-weight: 800 !important; margin: 0 0 4px 0 !important; }
+        .dash-welcome p { color: var(--text-muted) !important; margin: 0; font-size: 0.85rem; }
+        .dash-welcome-badge { background: rgba(0,224,198,0.12) !important; color: var(--accent-cyan) !important; border: 1px solid rgba(0,224,198,0.3) !important; padding: 8px 16px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+
+        /* KPI CARDS */
+        .dash-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 20px; }
+        .dash-kpi { background: var(--bg-card) !important; backdrop-filter: blur(12px); border: 1px solid var(--border-color) !important; border-radius: 16px !important; padding: 18px 20px !important; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 4px 20px rgba(0,0,0,0.2) !important; transition: transform 0.2s, box-shadow 0.2s; position: relative; overflow: hidden; }
+        .dash-kpi:hover { transform: translateY(-3px); box-shadow: 0 8px 28px rgba(0,0,0,0.35) !important; border-color: rgba(255,255,255,0.15) !important; }
+        .dash-kpi-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; color: #FFF !important; margin-bottom: 6px; }
+        .dash-kpi:nth-child(1) .dash-kpi-icon { background: linear-gradient(135deg, #00E0C6, #00A896); box-shadow: 0 4px 14px rgba(0,224,198,0.35); }
+        .dash-kpi:nth-child(2) .dash-kpi-icon { background: linear-gradient(135deg, #8B5CF6, #6D28D9); box-shadow: 0 4px 14px rgba(139,92,246,0.35); }
+        .dash-kpi:nth-child(3) .dash-kpi-icon { background: linear-gradient(135deg, #10B981, #059669); box-shadow: 0 4px 14px rgba(16,185,129,0.35); }
+        .dash-kpi:nth-child(4) .dash-kpi-icon { background: linear-gradient(135deg, #F59E0B, #D97706); box-shadow: 0 4px 14px rgba(245,158,11,0.35); }
+        .dash-kpi:nth-child(5) .dash-kpi-icon { background: linear-gradient(135deg, #3B82F6, #1D4ED8); box-shadow: 0 4px 14px rgba(59,130,246,0.35); }
+        .dash-kpi-label { color: var(--text-muted) !important; font-size: 0.72rem !important; font-weight: 600 !important; text-transform: uppercase; letter-spacing: 0.6px; margin: 0; }
+        .dash-kpi-value { color: #FFF !important; font-size: 1.55rem !important; font-weight: 800 !important; letter-spacing: -0.5px; line-height: 1.15; margin: 0; }
+        .dash-kpi-trend { font-size: 0.7rem; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; margin-top: 2px; }
+        .dash-kpi-trend.up { color: var(--accent-green); }
+        .dash-kpi-trend.down { color: #EF4444; }
+        .dash-kpi-trend.neutral { color: var(--text-muted); }
+
+        /* SMART ALERTS */
+        .smart-alert-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 20px; }
+        .smart-alert-card { background: var(--bg-card) !important; backdrop-filter: blur(12px); border: 1px solid var(--border-color) !important; border-radius: 16px !important; padding: 18px !important; box-shadow: 0 4px 20px rgba(0,0,0,0.2) !important; }
+        .smart-alert-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+        .smart-alert-header h4 { margin: 0; font-size: 0.92rem; font-weight: 700; color: #FFF !important; }
+        .smart-alert-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: rgba(0,224,198,0.12); color: var(--accent-cyan); }
+        .smart-alert-badges { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+        .smart-badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 6px; font-size: 0.7rem; font-weight: 700; white-space: nowrap; background: rgba(255,255,255,0.05); color: var(--text-muted); border: 1px solid var(--border-color); }
+        .smart-badge.red { background: rgba(239,68,68,0.15); color: #FCA5A5; border-color: rgba(239,68,68,0.3); }
+        .smart-badge.orange { background: rgba(245,158,11,0.15); color: #FCD34D; border-color: rgba(245,158,11,0.3); }
+        .smart-badge.yellow { background: rgba(250,204,21,0.12); color: #FDE68A; border-color: rgba(250,204,21,0.25); }
+        .smart-alert-summary { font-size: 0.8rem; color: var(--text-muted); line-height: 1.5; }
+        .smart-alert-summary strong { color: #FFF; }
+        .smart-forecast-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .smart-forecast-item { background: rgba(255,255,255,0.04); border-radius: 10px; padding: 10px 12px; border: 1px solid var(--border-color); }
+        .smart-forecast-item .label { display: block; font-size: 0.68rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 3px; }
+        .smart-forecast-item .value { display: block; font-size: 1.05rem; font-weight: 800; color: var(--accent-cyan); }
+
+        /* SECTIONS */
+        .dash-section { background: var(--bg-card) !important; backdrop-filter: blur(12px); border: 1px solid var(--border-color) !important; border-radius: 16px !important; padding: 20px !important; margin-bottom: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.2) !important; }
+        .dash-section-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+        .dash-section-title { color: #FFF !important; font-size: 1rem !important; font-weight: 800 !important; margin: 0; display: flex; align-items: center; gap: 8px; }
+        .dash-section-title i { color: var(--accent-cyan) !important; }
+        .dash-section-subtitle { color: var(--text-muted); font-size: 0.78rem; margin: 4px 0 0 0; }
+        .dash-btn-refresh { background: rgba(255,255,255,0.05) !important; color: var(--text-muted) !important; border: 1px solid var(--border-color) !important; border-radius: 8px; padding: 8px 14px; font-size: 0.78rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s; }
+        .dash-btn-refresh:hover { background: var(--accent-cyan) !important; color: #000 !important; border-color: var(--accent-cyan) !important; }
+
+        /* QUICK ACCESS */
+        .quick-access-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+        .qa-tile { cursor: pointer; background: rgba(255,255,255,0.03) !important; border: 1px solid var(--border-color) !important; border-radius: 12px !important; padding: 14px 10px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; transition: all 0.2s; }
+        .qa-tile:hover { transform: translateY(-3px); border-color: rgba(0,224,198,0.4) !important; background: rgba(0,224,198,0.08) !important; }
+        .qa-tile-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1rem; background: rgba(0,224,198,0.15); color: var(--accent-cyan); transition: all 0.2s; }
+        .qa-tile:hover .qa-tile-icon { background: var(--accent-cyan); color: #000; }
+        .qa-tile-label { color: #FFF; font-size: 0.78rem; font-weight: 700; }
+        .qa-tile-desc { color: var(--text-muted); font-size: 0.65rem; }
+
+        /* GRAPHS CONTAINER */
+        .dash-charts-row { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 20px; }
+        .dash-chart-card { background: var(--bg-card) !important; backdrop-filter: blur(12px); border: 1px solid var(--border-color) !important; border-radius: 16px !important; padding: 20px !important; box-shadow: 0 4px 20px rgba(0,0,0,0.2) !important; }
+        .dash-chart-card h4 { color: #FFF; font-size: 1rem; font-weight: 700; margin: 0 0 16px 0; display: flex; align-items: center; gap: 8px; }
+        .dash-chart-card h4 i { color: var(--accent-cyan); }
+        .dash-chart-canvas-wrap { height: 260px; position: relative; }
+
+        /* PROMO BANNER */
+        .promo-banner { background: linear-gradient(135deg, rgba(0,224,198,0.15), rgba(10,15,26,0.9)) !important; border: 1px solid rgba(0,224,198,0.25) !important; border-radius: 16px !important; padding: 24px !important; display: flex; flex-direction: column; justify-content: center; position: relative; overflow: hidden; }
+        .promo-banner::before { content: ''; position: absolute; top: -40%; right: -20%; width: 300px; height: 300px; background: radial-gradient(circle, rgba(0,224,198,0.25) 0%, transparent 70%); pointer-events: none; }
+        .promo-banner h3 { color: #FFF !important; font-size: 1.1rem !important; font-weight: 800; margin: 0 0 8px 0; position: relative; z-index: 1; }
+        .promo-banner p { color: var(--text-muted) !important; font-size: 0.82rem; margin: 0 0 16px 0; position: relative; z-index: 1; }
+        .promo-banner .btn-promo { background: var(--accent-cyan); color: #000; font-weight: 800; border: none; padding: 9px 18px; border-radius: 8px; cursor: pointer; font-size: 0.78rem; width: fit-content; position: relative; z-index: 1; transition: all 0.2s; }
+        .promo-banner .btn-promo:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,224,198,0.4); }
+
+        /* TABLES DARK */
+        #dashboardPage .table-container { background: rgba(255,255,255,0.02) !important; border: 1px solid var(--border-color) !important; border-radius: 12px; overflow-x: auto; }
+        #dashboardPage .data-table thead th { background: rgba(255,255,255,0.03) !important; color: var(--text-muted) !important; font-size: 0.7rem !important; text-transform: uppercase; letter-spacing: 0.5px; padding: 12px 14px !important; border-bottom: 1px solid var(--border-color) !important; }
+        #dashboardPage .data-table tbody td { color: #E2E8F0 !important; padding: 12px 14px !important; border-bottom: 1px solid rgba(255,255,255,0.05) !important; font-size: 0.85rem; }
+        #dashboardPage .data-table tbody tr:hover td { background: rgba(255,255,255,0.03) !important; }
+        #dashboardPage .btn-add { background: var(--accent-cyan) !important; color: #000 !important; box-shadow: 0 4px 12px rgba(0,224,198,0.3) !important; border: none !important; font-weight: 800 !important; padding: 6px 14px !important; border-radius: 8px !important; font-size: 0.75rem !important; cursor: pointer !important; }
+        #dashboardPage .btn-add:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(0,224,198,0.4) !important; }
+        #dashboardPage .btn-delete { background: rgba(255,255,255,0.05) !important; color: var(--text-muted) !important; border: 1px solid var(--border-color) !important; padding: 6px 14px !important; border-radius: 8px !important; font-size: 0.75rem !important; font-weight: 700 !important; cursor: pointer !important; }
+        #dashboardPage .btn-delete:hover { background: #EF4444 !important; color: #FFF !important; border-color: #EF4444 !important; }
+        .status-warning { background: rgba(245,158,11,0.15) !important; color: #FCD34D !important; padding: 3px 10px !important; border-radius: 6px !important; font-size: 0.7rem !important; font-weight: 700 !important; display: inline-block !important; text-transform: capitalize; }
+        .status-success { background: rgba(16,185,129,0.15) !important; color: #6EE7B7 !important; padding: 3px 10px !important; border-radius: 6px !important; font-size: 0.7rem !important; font-weight: 700 !important; display: inline-block !important; }
+
+        /* SIDEBAR */
+        .sidebar { background: linear-gradient(180deg, #0A0F1A 0%, #060910 100%) !important; border-right: 1px solid var(--border-color) !important; box-shadow: 4px 0 24px rgba(0,0,0,0.5) !important; }
+        .sidebar .sidebar-header { background: transparent !important; border-bottom: 1px solid var(--border-color) !important; }
+        .sidebar .sidebar-logo { background: transparent !important; border: none !important; }
+        .sidebar .sidebar-logo-img { filter: drop-shadow(0 0 8px rgba(0,224,198,0.5)); }
+        .sidebar .sidebar-header h2 { color: #FFF !important; }
+        .sidebar .sidebar-header h2 span { color: var(--accent-cyan) !important; }
+        .sidebar .sidebar-subtitle { color: var(--text-muted) !important; }
+        .sidebar .nav-item { color: var(--text-muted) !important; border-left: 3px solid transparent; }
+        .sidebar .nav-item:hover { background: rgba(255,255,255,0.04) !important; color: #FFF !important; }
+        .sidebar .nav-item.active { background: linear-gradient(90deg, rgba(0,224,198,0.15) 0%, transparent 100%) !important; color: var(--accent-cyan) !important; border-left: 3px solid var(--accent-cyan) !important; border-radius: 0 12px 12px 0 !important; }
+        .sidebar .nav-item.active i { color: var(--accent-cyan) !important; }
+        .sidebar .nav-item i { color: var(--text-muted) !important; }
+        .sidebar .nav-item.logout-item { color: #F87171 !important; border-top: 1px solid var(--border-color) !important; }
+        .sidebar .sidebar-footer { background: rgba(255,255,255,0.02) !important; border-top: 1px solid var(--border-color) !important; }
+        .sidebar .sidebar-footer .user-info { color: #FFF !important; }
+        .sidebar .sidebar-footer .user-info i { color: var(--accent-cyan) !important; }
+        .mobile-menu-btn { background: rgba(255,255,255,0.05) !important; color: #FFF !important; border: 1px solid var(--border-color) !important; }
+        .sidebar-overlay { background: rgba(0,0,0,0.7) !important; backdrop-filter: blur(4px) !important; }
+
+        /* CALENDRIER PRO */
+        .dcp-overlay { background: rgba(0,0,0,0.8) !important; }
+
+        /* RESPONSIVE */
+        @media (max-width: 1024px) {
+            .dash-charts-row { grid-template-columns: 1fr; }
+        }
         @media (max-width: 768px) {
-            .dcp-modal { width: 100vw; height: 100vh; max-width: 100%; max-height: 100vh; border-radius: 0; }
-            .dcp-toolbar { padding: 12px 16px; }
-            .dcp-body { padding: 14px; }
-            .dcp-events-grid { grid-template-columns: 1fr; }
+            .dash-kpi-grid { grid-template-columns: repeat(2, 1fr); }
+            .quick-access-grid { grid-template-columns: repeat(3, 1fr); }
+            .promo-banner { display: none; }
+            .qa-tile-desc { display: none; }
         }
     `;
     document.head.appendChild(style);
 }
-
 // ==================== 🆕 📅 CALENDRIER PRO ====================
 var CALENDAR_CITIES = [
     { name: 'Casablanca', lat: 33.5731, lon: -7.5898 },
@@ -256,7 +257,6 @@ window._calendarState = window._calendarState || {
     periodType: 'month'
 };
 
-// 🆕 Stockage événements personnels + overrides des événements par défaut
 window._dcpCustomEvents = window._dcpCustomEvents || [];
 window._dcpDefaultOverrides = window._dcpDefaultOverrides || {};
 
@@ -297,12 +297,10 @@ async function dcpSaveCustomEvents() {
     } catch(e) {}
 }
 
-// ✅ Fêtes + saisons préétablies (avec support overrides + heure)
 function dcpGetPredefinedEvents(year) {
     var events = [];
     var ov = window._dcpDefaultOverrides || {};
 
-    // 🇲🇦 Fêtes nationales marocaines
     events.push({ key: 'nat_01_01', date: year + '-01-01', type: 'national', titre: 'Nouvel An', icon: '🎉', description: 'Jour de l\'An' });
     events.push({ key: 'nat_01_11', date: year + '-01-11', type: 'national', titre: 'Manifeste de l\'Indépendance', icon: '🇲🇦', description: 'Fête nationale' });
     events.push({ key: 'nat_01_14', date: year + '-01-14', type: 'national', titre: 'Nouvel An Amazigh', icon: '🏔️', description: 'Fête nationale amazighe' });
@@ -314,13 +312,11 @@ function dcpGetPredefinedEvents(year) {
     events.push({ key: 'nat_11_06', date: year + '-11-06', type: 'national', titre: 'Marche Verte', icon: '💚', description: 'Fête nationale' });
     events.push({ key: 'nat_11_18', date: year + '-11-18', type: 'national', titre: 'Fête de l\'Indépendance', icon: '🇲🇦', description: 'Fête nationale' });
 
-    // 🌸 Saisons (hémisphère Nord)
     events.push({ key: 'saison_03_20', date: year + '-03-20', type: 'saison', titre: 'Début du Printemps', icon: '🌸', description: 'Équinoxe de printemps' });
     events.push({ key: 'saison_06_21', date: year + '-06-21', type: 'saison', titre: 'Début de l\'Été', icon: '☀️', description: 'Solstice d\'été' });
     events.push({ key: 'saison_09_22', date: year + '-09-22', type: 'saison', titre: 'Début de l\'Automne', icon: '🍂', description: 'Équinoxe d\'automne' });
     events.push({ key: 'saison_12_21', date: year + '-12-21', type: 'saison', titre: 'Début de l\'Hiver', icon: '❄️', description: 'Solstice d\'hiver' });
 
-    // 🕌 Fêtes musulmanes (dates estimées)
     var muslimDates = {
         2024: [
             { key: 'mus_ramadan_2024', date: '2024-03-11', titre: 'Début Ramadan', icon: '🌙', desc: '1er jour du mois de Ramadan' },
@@ -359,7 +355,6 @@ function dcpGetPredefinedEvents(year) {
         events.push({ key: e.key, date: e.date, type: 'muslim', titre: e.titre, icon: e.icon, description: e.desc });
     });
 
-    // 🆕 Appliquer les surcharges (modifs/suppressions des événements par défaut)
     events = events.map(function(ev) {
         var o = ov[ev.key];
         if (!o) return ev;
@@ -378,7 +373,6 @@ function dcpGetPredefinedEvents(year) {
         };
     }).filter(function(e) { return e !== null; });
 
-    // ✅ Ajouter les événements personnels
     (window._dcpCustomEvents || []).forEach(function(ce) {
         events.push({
             date: ce.date,
@@ -397,7 +391,6 @@ function dcpGetPredefinedEvents(year) {
     return events;
 }
 
-// ✅ Filtre période
 function dcpFilterByPeriod(events, centerDate, periodType) {
     var start = new Date(centerDate);
     var end = new Date(centerDate);
@@ -417,7 +410,6 @@ function dcpFilterByPeriod(events, centerDate, periodType) {
     }).sort(function(a, b) { return new Date(a.date) - new Date(b.date); });
 }
 
-// ✅ Météo Open-Meteo
 async function dcpFetchWeather(cityIndex) {
     var city = CALENDAR_CITIES[cityIndex];
     if (!city) return null;
@@ -482,7 +474,6 @@ function dcpGetPeriodLabel(date, periodType) {
     return d.toLocaleDateString('fr-FR');
 }
 
-// ✅ Modale principale (90% de la page)
 async function openDashboardCalendar() {
     var old = document.getElementById('modalCalendarPro');
     if (old) old.remove();
@@ -491,14 +482,10 @@ async function openDashboardCalendar() {
     var html = '';
     html += '<div id="modalCalendarPro" class="dcp-overlay">';
     html += '  <div class="dcp-modal">';
-
-    // HEADER
     html += '    <div class="dcp-header">';
     html += '      <h2><i class="fas fa-calendar-alt"></i> Calendrier & Événements</h2>';
     html += '      <button onclick="dcCloseCalendar()" class="dcp-close"><i class="fas fa-times"></i></button>';
     html += '    </div>';
-
-    // TOOLBAR
     html += '    <div class="dcp-toolbar">';
     html += '      <div style="display:flex;align-items:center;gap:8px;">';
     html += '        <label>📍 Ville</label>';
@@ -527,17 +514,13 @@ async function openDashboardCalendar() {
     html += '        <button onclick="dcpOpenEventForm()" class="dcp-nav-btn primary" style="background:linear-gradient(135deg,#10B981,#059669);"><i class="fas fa-plus"></i> Ajouter</button>';
     html += '      </div>';
     html += '    </div>';
-
-    // BODY
     html += '    <div class="dcp-body" id="dcpBodyContent"></div>';
-
     html += '  </div>';
     html += '</div>';
     document.body.insertAdjacentHTML('beforeend', html);
 
     await dcpLoadCustomEvents();
     await dcpRenderBody();
-    // 🆕 Planifier les alarmes
     if (typeof dcpScheduleAlarms === 'function') dcpScheduleAlarms();
 }
 
@@ -558,14 +541,12 @@ async function dcpRenderBody() {
 
     var html = '';
 
-    // Titre période
     var periodLabel = dcpGetPeriodLabel(state.currentDate, state.periodType);
     html += '<div class="dcp-period-title">';
     html += '  <h3>' + periodLabel + '</h3>';
     html += '  <span class="dcp-city-badge">📍 ' + city.name + '</span>';
     html += '</div>';
 
-    // Widget météo
     if (weather && weather.current) {
         var cur = weather.current;
         var wInfo = dcpGetWeatherLabel(cur.weather_code);
@@ -598,7 +579,6 @@ async function dcpRenderBody() {
         html += '</div>';
     }
 
-    // Liste événements
     html += '<h4 class="dcp-events-title"><i class="fas fa-star"></i> Événements de la période (' + filteredEvents.length + ')</h4>';
 
     if (filteredEvents.length === 0) {
@@ -612,7 +592,6 @@ async function dcpRenderBody() {
             if (e.time) dateLabel += ' à ' + e.time;
             var isPast = evDate < new Date(new Date().setHours(0,0,0,0));
 
-            // 🆕 Détection alarme imminente
             var alarmSoon = false;
             if (e.alarm && e.time) {
                 var now = new Date();
@@ -630,7 +609,6 @@ async function dcpRenderBody() {
             if (e.description) html += '  <div class="dcp-event-desc">' + escapeHtml(e.description) + '</div>';
             if (e.alarm) html += '  <div class="dcp-alarm-badge">🔔 Rappel ' + (e.alarmMinutes || 30) + ' min avant</div>';
 
-            // ✅ Boutons Modifier/Supprimer pour TOUS les événements
             if (e.type === 'custom' && e.id) {
                 html += '  <div style="display:flex;gap:6px;margin-top:8px;">';
                 html += '    <button onclick="dcpOpenEventForm(\'' + e.id + '\')" style="background:#3B82F6;color:white;border:none;border-radius:6px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:4px;"><i class="fas fa-edit"></i> Modifier</button>';
@@ -650,7 +628,6 @@ async function dcpRenderBody() {
     body.innerHTML = html;
 }
 
-// ✅ Helpers navigation
 function dcpNavigate(delta) {
     var state = window._calendarState;
     var d = new Date(state.currentDate);
@@ -691,9 +668,6 @@ function dcCloseCalendar() {
 window.dcCloseCalendar = dcCloseCalendar;
 window.openDashboardCalendar = openDashboardCalendar;
 
-// ====================================================
-//  ✏️ CRUD ÉVÉNEMENTS (personnels ET par défaut)
-// ====================================================
 window.dcpOpenEventForm = function(eventId, defaultKey) {
     var old = document.getElementById('dcpFormOverlay');
     if (old) old.remove();
@@ -729,13 +703,11 @@ window.dcpOpenEventForm = function(eventId, defaultKey) {
         html += '    <div style="background:#FEF3C7;border:1px solid #FDE68A;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:12px;color:#92400E;font-weight:600;">⚠️ Événement par défaut — vos modifications seront sauvegardées</div>';
     }
 
-    // Titre
     html += '    <div style="margin-bottom:14px;">';
     html += '      <label style="font-size:11px;font-weight:800;color:#64748B;text-transform:uppercase;display:block;margin-bottom:6px;">Titre *</label>';
     html += '      <input type="text" id="dcpEvTitle" placeholder="Ex: Réunion fournisseur" maxlength="80" value="' + (ev ? escapeHtml(ev.titre) : '') + '" style="width:100%;padding:11px 14px;border:1.5px solid #E2E8F0;border-radius:10px;font-size:14px;font-family:inherit;outline:none;box-sizing:border-box;">';
     html += '    </div>';
 
-    // Date début + Heure
     html += '    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">';
     html += '      <div>';
     html += '        <label style="font-size:11px;font-weight:800;color:#64748B;text-transform:uppercase;display:block;margin-bottom:6px;">Date début *</label>';
@@ -747,7 +719,6 @@ window.dcpOpenEventForm = function(eventId, defaultKey) {
     html += '      </div>';
     html += '    </div>';
 
-    // Date fin (seulement pour custom)
     if (!isEditDefault) {
         html += '    <div style="margin-bottom:14px;">';
         html += '      <label style="font-size:11px;font-weight:800;color:#64748B;text-transform:uppercase;display:block;margin-bottom:6px;">Date fin (optionnel)</label>';
@@ -757,7 +728,6 @@ window.dcpOpenEventForm = function(eventId, defaultKey) {
         html += '<input type="hidden" id="dcpEvEndDate" value="">';
     }
 
-    // Icône
     html += '    <div style="margin-bottom:14px;">';
     html += '      <label style="font-size:11px;font-weight:800;color:#64748B;text-transform:uppercase;display:block;margin-bottom:6px;">Icône</label>';
     html += '      <select id="dcpEvIcon" style="width:100%;padding:11px 14px;border:1.5px solid #E2E8F0;border-radius:10px;font-size:14px;font-family:inherit;outline:none;box-sizing:border-box;cursor:pointer;">';
@@ -776,13 +746,11 @@ window.dcpOpenEventForm = function(eventId, defaultKey) {
     html += '      </select>';
     html += '    </div>';
 
-    // Description
     html += '    <div style="margin-bottom:14px;">';
     html += '      <label style="font-size:11px;font-weight:800;color:#64748B;text-transform:uppercase;display:block;margin-bottom:6px;">Description (optionnel)</label>';
     html += '      <textarea id="dcpEvDesc" placeholder="Détails..." maxlength="300" style="width:100%;padding:11px 14px;border:1.5px solid #E2E8F0;border-radius:10px;font-size:14px;font-family:inherit;outline:none;resize:vertical;min-height:60px;box-sizing:border-box;">' + (ev ? escapeHtml(ev.description || '') : '') + '</textarea>';
     html += '    </div>';
 
-    // 🔔 Alarme
     html += '    <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:14px;margin-bottom:18px;">';
     html += '      <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;font-weight:700;color:#0F172A;">';
     html += '        <input type="checkbox" id="dcpEvAlarm" ' + ((ev && ev.alarm) ? 'checked' : '') + ' style="width:18px;height:18px;cursor:pointer;">';
@@ -804,7 +772,6 @@ window.dcpOpenEventForm = function(eventId, defaultKey) {
     html += '      </div>';
     html += '    </div>';
 
-    // Actions
     html += '    <div style="display:flex;gap:10px;justify-content:flex-end;">';
     html += '      <button onclick="dcpCloseEventForm()" style="background:#F1F5F9;color:#64748B;border:none;border-radius:10px;padding:11px 20px;font-weight:700;cursor:pointer;font-size:13px;">Annuler</button>';
     var saveArg = isEditCustom ? ("'" + eventId + "'") : (isEditDefault ? ("null, '" + defaultKey + "'") : 'null');
@@ -841,7 +808,6 @@ window.dcpSaveEvent = async function(eventId, defaultKey) {
     if (!date) { alert('❌ La date de début est obligatoire'); return; }
     if (endDate && endDate < date) { alert('❌ La date de fin doit être après la date de début'); return; }
 
-    // 🆕 Modification d'un événement par défaut
     if (defaultKey) {
         if (!window._dcpDefaultOverrides) window._dcpDefaultOverrides = {};
         window._dcpDefaultOverrides[defaultKey] = {
@@ -862,7 +828,6 @@ window.dcpSaveEvent = async function(eventId, defaultKey) {
         return;
     }
 
-    // Modification / création d'un événement personnel
     if (eventId) {
         var ev = window._dcpCustomEvents.find(function(x) { return x.id === eventId; });
         if (ev) {
@@ -899,7 +864,6 @@ window.dcpSaveEvent = async function(eventId, defaultKey) {
 };
 
 window.dcpDeleteEvent = async function(eventId, defaultKey) {
-    // 🆕 Suppression d'un événement par défaut → on le masque
     if (defaultKey) {
         if (!confirm('Masquer cet événement par défaut ?\n\nVous pourrez le restaurer plus tard en rechargeant les événements par défaut.')) return;
         if (!window._dcpDefaultOverrides) window._dcpDefaultOverrides = {};
@@ -910,7 +874,6 @@ window.dcpDeleteEvent = async function(eventId, defaultKey) {
         return;
     }
 
-    // Suppression d'un événement personnel
     var ev = window._dcpCustomEvents.find(function(x) { return x.id === eventId; });
     if (!ev) { alert('❌ Événement introuvable'); return; }
     if (!confirm('Supprimer cet événement ?\n\n"' + ev.titre + '"\n\nCette action est irréversible.')) return;
@@ -937,7 +900,6 @@ window.dcpRequestNotificationPermission = async function() {
 };
 
 window.dcpScheduleAlarms = async function() {
-    // Nettoyer les anciens timers
     (window._dcpAlarmTimers || []).forEach(function(t) { clearTimeout(t); });
     window._dcpAlarmTimers = [];
 
@@ -952,20 +914,16 @@ window.dcpScheduleAlarms = async function() {
         var alarmTime = new Date(evDate.getTime() - (e.alarmMinutes || 30) * 60000);
         var delay = alarmTime.getTime() - now.getTime();
 
-        // Déjà passé → skip
         if (delay < 0) return;
 
-        // Éviter les doublons (événement déjà notifié)
         var evKey = (e.id || e.key || '') + '_' + e.date + '_' + e.time;
         if (window._dcpNotifiedEvents[evKey]) return;
 
-        // Programmer (max 24h à l'avance pour éviter les dérives)
         if (delay > 24 * 3600 * 1000) return;
 
         var timer = setTimeout(function() {
             window._dcpNotifiedEvents[evKey] = true;
             var msg = '🔔 ' + e.titre + '\n\nDans ' + (e.alarmMinutes || 30) + ' minutes (' + e.time + ')\n' + (e.description || '');
-            // Notification navigateur
             if (hasPerm && 'Notification' in window && Notification.permission === 'granted') {
                 try {
                     new Notification('📅 ' + e.titre, {
@@ -976,7 +934,6 @@ window.dcpScheduleAlarms = async function() {
                     });
                 } catch(err) { console.warn('Notification error:', err); }
             }
-            // Fallback : alerte visuelle
             alert(msg);
         }, delay);
 
@@ -985,250 +942,8 @@ window.dcpScheduleAlarms = async function() {
 
     console.log('🔔 ' + window._dcpAlarmTimers.length + ' alarme(s) programmée(s)');
 };
-// ==================== MODAL & CRUD ====================
-function openModal(t, b) {
-var titleEl = document.getElementById('modalTitle');
-var bodyEl = document.getElementById('modalBody');
-var overlayEl = document.getElementById('modalOverlay');
-if (titleEl) titleEl.textContent = t;
-if (bodyEl) bodyEl.innerHTML = b;
-if (overlayEl) overlayEl.classList.remove('hidden');
-}
 
-function closeModal() {
-var overlay = document.getElementById('modalOverlay');
-if (overlay) overlay.classList.add('hidden');
-window.editingId = null;
-window.currentCollection = '';
-window.editCategoryData = null;
-}
-
-function fileToBase64(file, callback, maxWidth, maxHeight, quality) {
-if (!file) { callback(null); return; }
-maxWidth = maxWidth || 600;
-maxHeight = maxHeight || 600;
-quality = quality || 0.6;
-if (!file.type.startsWith('image/')) {
-var reader = new FileReader();
-reader.onload = function(e) { callback(e.target.result); };
-reader.readAsDataURL(file);
-return;
-}
-var reader = new FileReader();
-reader.onload = function(e) {
-var img = new Image();
-img.onload = function() {
-var width = img.width, height = img.height;
-if (width > maxWidth || height > maxHeight) {
-var ratio = Math.min(maxWidth / width, maxHeight / height);
-width = Math.floor(width * ratio);
-height = Math.floor(height * ratio);
-}
-var canvas = document.createElement('canvas');
-canvas.width = width;
-canvas.height = height;
-var ctx = canvas.getContext('2d');
-ctx.drawImage(img, 0, 0, width, height);
-var compressedBase64 = canvas.toDataURL('image/jpeg', quality);
-callback(compressedBase64);
-};
-img.src = e.target.result;
-};
-reader.readAsDataURL(file);
-}
-
-function previewImage(inp, pid) {
-var p = document.getElementById(pid);
-if (!p) return;
-if (inp.files && inp.files[0]) {
-var r = new FileReader();
-r.onload = function(e) { p.innerHTML = '<img src="' + e.target.result + '" style="max-width:100px;margin-top:5px;border-radius:8px;">'; };
-r.readAsDataURL(inp.files[0]);
-}
-}
-
-async function saveDocument(cn, data, cb) {
-try {
-let resultId;
-if (window.editingId) {
-data.updatedAt = firebase.firestore.FieldValue.serverTimestamp();
-resultId = await CacheDB.write(cn, window.editingId, data, 'update');
-} else {
-data.createdAt = firebase.firestore.FieldValue.serverTimestamp();
-resultId = await CacheDB.write(cn, null, data, 'add');
-}
-if (cb) cb(resultId);
-CacheDB.sync();
-} catch (err) { alert('Erreur: ' + err.message); }
-}
-
-async function deleteDocument(cn, id) {
-if (confirm('Confirmer la suppression ?')) {
-await CacheDB.write(cn, id, null, 'delete');
-if (cn === 'categories') {
-window.allCategoriesData = window.allCategoriesData.filter(function(x) { return x.id !== id; });
-renderCategoriesTable();
-} else if (cn === 'products') {
-window.allProductsData = window.allProductsData.filter(function(x) { return x.id !== id; });
-renderProductsTable();
-} else if (cn === 'clients') {
-window.allClientsData = window.allClientsData.filter(function(x) { return x.id !== id; });
-renderClientsTable();
-} else {
-if (typeof refreshCurrentPage === 'function') refreshCurrentPage();
-}
-alert('Supprimé');
-CacheDB.sync();
-}
-}
-
-function refreshCurrentPage() {
-var t = document.getElementById('pageTitle')?.textContent || '';
-var m = { 'Catégories': 'categories', 'Produits': 'products', 'Clients': 'clients', 'Fournisseurs': 'fournisseurs', 'Dépenses': 'depenses', 'Ventes': 'ventes', 'Crédits': 'credits', 'Commandes en ligne': 'commandes' };
-if (typeof navigateTo === 'function') navigateTo(m[t] || 'dashboard');
-}
-
-function editDocument(cn, id) {
-db.collection(cn).doc(id).get().then(function(doc) {
-if (doc.exists) { window.editingId = id; window.currentCollection = cn; openEditForm(cn, doc.data()); }
-}).catch(e => console.error(e));
-}
-
-function openEditForm(cn, data) {
-if (cn === 'categories') openCategoryForm(data);
-else if (cn === 'products') openProductForm(data);
-else if (cn === 'clients') openClientForm(data);
-else if (cn === 'fournisseurs') openFournisseurForm(data);
-else if (cn === 'depenses') openDepenseForm(data);
-}
-
-// ==================== SYSTÈME DE TRI ====================
-function sortTableData(tableName, field, loadFn) {
-if (!window.sortOrders[tableName]) window.sortOrders[tableName] = {};
-if (!window.sortOrders[tableName][field]) window.sortOrders[tableName][field] = 'asc';
-else window.sortOrders[tableName][field] = window.sortOrders[tableName][field] === 'asc' ? 'desc' : 'asc';
-Object.keys(window.sortOrders[tableName]).forEach(function(k) { if (k !== field) window.sortOrders[tableName][k] = null; });
-if (typeof loadFn === 'string') window[loadFn]();
-else if (typeof loadFn === 'function') loadFn();
-}
-
-function getSortIcon(tableName, field) {
-if (!window.sortOrders[tableName] || !window.sortOrders[tableName][field]) return '<i class="fas fa-sort" style="font-size:0.5rem;margin-left:2px;opacity:0.3;cursor:pointer;"></i>';
-return window.sortOrders[tableName][field] === 'asc' ? '<i class="fas fa-sort-up" style="font-size:0.55rem;margin-left:2px;color:#A67C52;"></i>' : '<i class="fas fa-sort-down" style="font-size:0.55rem;margin-left:2px;color:#A67C52;"></i>';
-}
-
-function applySort(tableName, data, defaultField) {
-if (!window.sortOrders[tableName]) window.sortOrders[tableName] = {};
-var activeField = Object.keys(window.sortOrders[tableName]).find(function(k) { return window.sortOrders[tableName][k]; });
-if (!activeField) activeField = defaultField;
-var order = window.sortOrders[tableName][activeField] || 'asc';
-return data.sort(function(a, b) {
-var va = a[activeField], vb = b[activeField];
-if (va === undefined || va === null) va = '';
-if (vb === undefined || vb === null) vb = '';
-if (typeof va === 'number' && typeof vb === 'number') return order === 'asc' ? va - vb : vb - va;
-va = String(va).toLowerCase();
-vb = String(vb).toLowerCase();
-if (order === 'asc') return va > vb ? 1 : (va < vb ? -1 : 0);
-else return va < vb ? 1 : (va > vb ? -1 : 0);
-});
-}
-
-function makeSortableHeader(tableName, field, label, loadFnName) {
-return '<th onclick="sortTableData(\'' + tableName + '\',\'' + field + '\', \'' + loadFnName + '\')" style="cursor:pointer;white-space:nowrap;">' + label + ' ' + getSortIcon(tableName, field) + '</th>';
-}
-
-// ==================== PAGINATION ====================
-function getPaginationHTML(tableName, totalItems) {
-var totalPages = Math.ceil(totalItems / window.itemsPerPage);
-if (totalPages <= 1) return '';
-var page = window.currentPages[tableName] || 1;
-var html = '<div style="display:flex; justify-content:center; align-items:center; gap:10px; margin-top:15px; flex-wrap:wrap;">';
-html += '<button onclick="changePage(\'' + tableName + '\', ' + (page - 1) + ')" ' + (page <= 1 ? 'disabled' : '') + ' style="padding:8px 16px; border:1px solid #e2e8f0; border-radius:8px; background:white; cursor:pointer;">« Précédent</button>';
-html += '<span style="font-weight:600;">Page ' + page + ' / ' + totalPages + '</span>';
-html += '<button onclick="changePage(\'' + tableName + '\', ' + (page + 1) + ')" ' + (page >= totalPages ? 'disabled' : '') + ' style="padding:8px 16px; border:1px solid #e2e8f0; border-radius:8px; background:white; cursor:pointer;">Suivant »</button>';
-html += '</div>';
-return html;
-}
-
-function changePage(tableName, newPage) {
-var renderFunctions = {
-categories: function() { if (typeof window.renderCategoriesTable === 'function') window.renderCategoriesTable(); },
-products: function() { if (typeof window.renderProductsTable === 'function') window.renderProductsTable(); },
-clients: function() { if (typeof window.renderClientsTable === 'function') window.renderClientsTable(); },
-fournisseurs: function() { if (typeof window.renderFournisseursTable === 'function') window.renderFournisseursTable(); },
-depenses: function() { if (typeof window.renderDepensesTable === 'function') window.renderDepensesTable(); },
-commandes: function() { if (typeof window.renderCommandesTable === 'function') window.renderCommandesTable(); },
-ventes: function() { if (typeof window.renderVentesTable === 'function') window.renderVentesTable(); },
-credits: function() { if (typeof window.renderCreditsTable === 'function') window.renderCreditsTable(); },
-users: function() { if (typeof window.renderUsersTable === 'function') window.renderUsersTable(); }
-};
-var dataArrays = {
-categories: window.allCategoriesData, products: window.allProductsData, clients: window.allClientsData,
-fournisseurs: window.allFournisseursData, depenses: window.allDepensesData,
-commandes: window.filteredCommandes || window.allCommandesData,
-ventes: window.filteredVentes || window.allVentesData,
-credits: window.filteredCredits || window.allCreditsData,
-users: window.filteredUsers || window.allUsersData
-};
-var totalItems = (dataArrays[tableName] || []).length;
-var totalPages = Math.ceil(totalItems / window.itemsPerPage);
-if (newPage < 1 || newPage > totalPages) return;
-window.currentPages[tableName] = newPage;
-if (renderFunctions[tableName]) renderFunctions[tableName]();
-}
-
-function getPageData(tableName, dataArray) {
-var page = window.currentPages[tableName] || 1;
-var start = (page - 1) * window.itemsPerPage;
-return dataArray.slice(start, start + window.itemsPerPage);
-}
-
-// ==================== FILTRES ====================
-function getPeriodOptions(selected) {
-var periods = [
-{ value: 'all', text: 'Toutes les dates' }, { value: 'today', text: 'Aujourd\'hui' },
-{ value: '7', text: '7 jours' }, { value: '30', text: '30 jours' },
-{ value: '90', text: '3 mois' }, { value: '365', text: '1 an' }
-];
-return periods.map(p => '<option value="' + p.value + '" ' + (selected == p.value ? 'selected' : '') + '>' + p.text + '</option>').join('');
-}
-
-function filterByPeriod(data, period) {
-if (!period || period === 'all') return data;
-var now = Date.now();
-if (period === 'today') {
-var today = new Date(); today.setHours(0,0,0,0);
-return data.filter(function(d) { return d.createdAt && d.createdAt.seconds * 1000 >= today.getTime(); });
-}
-var days = parseInt(period);
-if (isNaN(days)) return data;
-var cutoff = now - days * 86400000;
-return data.filter(function(d) { return d.createdAt && d.createdAt.seconds && d.createdAt.seconds * 1000 >= cutoff; });
-}
-
-function filterBySearch(data, query, fields) {
-if (!query) return data;
-var q = query.toLowerCase().trim();
-return data.filter(function(d) {
-for (var i = 0; i < fields.length; i++) {
-var val = fields[i];
-if (val.startsWith('items.')) {
-var itemField = val.split('.')[1];
-if (d.items && Array.isArray(d.items)) {
-for (var j = 0; j < d.items.length; j++) {
-if (d.items[j][itemField] && String(d.items[j][itemField]).toLowerCase().indexOf(q) !== -1) return true;
-}
-}
-} else {
-if (d[val] && String(d[val]).toLowerCase().indexOf(q) !== -1) return true;
-}
-}
-return false;
-});
-}
-
-// ==================== DASHBOARD PRO MINIMALISTE ====================
+// ==================== DASHBOARD DARK MODE PREMIUM ====================
 function loadDashboardPage(c) {
     injectAdminStyles();
     var userRole = (window.currentUserData && window.currentUserData.userData && window.currentUserData.userData.role) ? window.currentUserData.userData.role : 'admin';
@@ -1251,92 +966,93 @@ function loadDashboardPage(c) {
 
     var kpiHTML = '<div class="dash-kpi-grid">' +
         '<div class="dash-kpi">' +
-            '<div class="dash-kpi-icon"><i class="fas fa-money-bill-wave"></i></div>' +
-            '<span class="dash-kpi-label">CA du jour</span>' +
-            '<span class="dash-kpi-value" id="kpiCaJour">0 MAD</span>' +
-        '</div>' +
-        '<div class="dash-kpi">' +
             '<div class="dash-kpi-icon"><i class="fas fa-shopping-cart"></i></div>' +
-            '<span class="dash-kpi-label">Ventes du jour</span>' +
-            '<span class="dash-kpi-value" id="kpiVentesJour">0</span>' +
+            '<span class="dash-kpi-label">Ventes Aujourd\'hui</span>' +
+            '<span class="dash-kpi-value" id="kpiCaJour">0 DH</span>' +
+            '<span class="dash-kpi-trend neutral" id="kpiTrendCa"><i class="fas fa-minus"></i> —</span>' +
         '</div>' +
         '<div class="dash-kpi">' +
             '<div class="dash-kpi-icon"><i class="fas fa-box"></i></div>' +
-            '<span class="dash-kpi-label">Produits</span>' +
-            '<span class="dash-kpi-value" id="productsCount">0</span>' +
+            '<span class="dash-kpi-label">Nombre de Ventes</span>' +
+            '<span class="dash-kpi-value" id="kpiVentesJour">0</span>' +
+            '<span class="dash-kpi-trend neutral" id="kpiTrendVentes"><i class="fas fa-minus"></i> —</span>' +
+        '</div>' +
+        '<div class="dash-kpi">' +
+            '<div class="dash-kpi-icon"><i class="fas fa-wallet"></i></div>' +
+            '<span class="dash-kpi-label">Bénéfice Estimé</span>' +
+            '<span class="dash-kpi-value" id="kpiBenefice">0 DH</span>' +
+            '<span class="dash-kpi-trend neutral" id="kpiTrendBenef"><i class="fas fa-minus"></i> —</span>' +
         '</div>' +
         '<div class="dash-kpi">' +
             '<div class="dash-kpi-icon"><i class="fas fa-users"></i></div>' +
-            '<span class="dash-kpi-label">Clients</span>' +
+            '<span class="dash-kpi-label">Clients Actifs</span>' +
             '<span class="dash-kpi-value" id="clientsCount">0</span>' +
+            '<span class="dash-kpi-trend neutral"><i class="fas fa-user-check"></i> Total</span>' +
         '</div>' +
         '<div class="dash-kpi">' +
             '<div class="dash-kpi-icon"><i class="fas fa-credit-card"></i></div>' +
-            '<span class="dash-kpi-label">Crédits impayés</span>' +
-            '<span class="dash-kpi-value" id="kpiCreditsImpayes">0 MAD</span>' +
+            '<span class="dash-kpi-label">Crédits Impayés</span>' +
+            '<span class="dash-kpi-value" id="kpiCreditsImpayes">0 DH</span>' +
+            '<span class="dash-kpi-trend neutral"><i class="fas fa-exclamation-circle"></i> À recouvrer</span>' +
         '</div>' +
     '</div>';
 
+    var chartsHTML =
+        '<div class="dash-charts-row">' +
+            '<div class="dash-chart-card">' +
+                '<h4><i class="fas fa-chart-line"></i> Évolution des Ventes</h4>' +
+                '<div class="dash-chart-canvas-wrap"><canvas id="chartEvolutionVentes"></canvas></div>' +
+            '</div>' +
+            '<div class="dash-chart-card">' +
+                '<h4><i class="fas fa-chart-pie"></i> Répartition par Catégorie</h4>' +
+                '<div class="dash-chart-canvas-wrap"><canvas id="chartRepartition"></canvas></div>' +
+            '</div>' +
+        '</div>';
+
     var alertsHTML = '<div class="smart-alert-grid">' +
-        '<div class="smart-alert-card stock">' +
+        '<div class="smart-alert-card">' +
             '<div class="smart-alert-header">' +
                 '<div class="smart-alert-icon"><i class="fas fa-box"></i></div>' +
                 '<h4>Alertes Stock</h4>' +
             '</div>' +
-            '<div id="alertStockContent"><i class="fas fa-spinner fa-spin" style="color:#94a3b8;"></i> Chargement...</div>' +
+            '<div id="alertStockContent"><i class="fas fa-spinner fa-spin" style="color:#8B9BB4;"></i> Chargement...</div>' +
         '</div>' +
-        '<div class="smart-alert-card expiration">' +
+        '<div class="smart-alert-card">' +
             '<div class="smart-alert-header">' +
                 '<div class="smart-alert-icon"><i class="fas fa-calendar-check"></i></div>' +
                 '<h4>Alertes Expiration</h4>' +
             '</div>' +
-            '<div id="alertExpContent"><i class="fas fa-spinner fa-spin" style="color:#94a3b8;"></i> Chargement...</div>' +
+            '<div id="alertExpContent"><i class="fas fa-spinner fa-spin" style="color:#8B9BB4;"></i> Chargement...</div>' +
         '</div>' +
-        '<div class="smart-alert-card forecast">' +
+        '<div class="smart-alert-card">' +
             '<div class="smart-alert-header">' +
                 '<div class="smart-alert-icon"><i class="fas fa-chart-line"></i></div>' +
                 '<h4>Prévisions de ventes</h4>' +
             '</div>' +
-            '<div id="alertPrevContent"><i class="fas fa-spinner fa-spin" style="color:#94a3b8;"></i> Chargement...</div>' +
+            '<div id="alertPrevContent"><i class="fas fa-spinner fa-spin" style="color:#8B9BB4;"></i> Chargement...</div>' +
         '</div>' +
     '</div>';
 
     var navItemsAdmin = [
-        { page: 'pos', icon: 'fa-cash-register', label: 'POS', desc: 'Point de vente' },
-        { page: 'calendrier', icon: 'fa-calendar-alt', label: 'Calendrier', desc: 'Événements & météo' },
-        { page: 'statistiques', icon: 'fa-chart-bar', label: 'Statistiques', desc: 'Analyses' },
-        { page: 'clients', icon: 'fa-users', label: 'Clients', desc: 'Gérer' },
-        { page: 'fournisseurs', icon: 'fa-truck', label: 'Fournisseurs', desc: 'Gérer' },
-        { page: 'products', icon: 'fa-box', label: 'Produits', desc: 'Gérer' },
-        { page: 'categories', icon: 'fa-layer-group', label: 'Catégories', desc: 'Gérer' },
-        { page: 'ventes', icon: 'fa-shopping-cart', label: 'Ventes', desc: 'Historique' },
+        { page: 'pos', icon: 'fa-cash-register', label: 'Nouvelle Vente', desc: 'POS' },
+        { page: 'products', icon: 'fa-box-open', label: 'Ajouter Produit', desc: 'Produits' },
+        { page: 'clients', icon: 'fa-user-plus', label: 'Clients', desc: 'Gérer' },
         { page: 'credits', icon: 'fa-credit-card', label: 'Crédits', desc: 'Gérer' },
-        { page: 'depenses', icon: 'fa-money-bill-wave', label: 'Dépenses', desc: 'Gérer' },
-        { page: 'commandes', icon: 'fa-shopping-basket', label: 'Commandes', desc: 'En ligne' },
-        { page: 'options', icon: 'fa-cog', label: 'Options', desc: 'Paramètres' }
+        { page: 'depenses', icon: 'fa-wallet', label: 'Dépenses', desc: 'Gérer' },
+        { page: 'statistiques', icon: 'fa-chart-bar', label: 'Statistiques', desc: 'Analyses' }
     ];
-
-    var navItemsCaissier = [
-        { page: 'pos', icon: 'fa-cash-register', label: 'POS', desc: 'Point de vente' },
-        { page: 'ventes', icon: 'fa-shopping-cart', label: 'Ventes', desc: 'Historique' },
-        { page: 'credits', icon: 'fa-credit-card', label: 'Crédits', desc: 'Gérer' },
-        { page: 'depenses', icon: 'fa-money-bill-wave', label: 'Dépenses', desc: 'Gérer' },
-        { page: 'commandes', icon: 'fa-shopping-basket', label: 'Commandes', desc: 'En ligne' }
-    ];
-    var navItems = (userRole === 'caissier') ? navItemsCaissier : navItemsAdmin;
 
     var quickHTML = '<div class="dash-section">' +
         '<div class="dash-section-header">' +
             '<div>' +
-                '<h3 class="dash-section-title"><i class="fas fa-th-large"></i> Accès rapide</h3>' +
+                '<h3 class="dash-section-title"><i class="fas fa-bolt"></i> Actions Rapides</h3>' +
                 '<p class="dash-section-subtitle">Naviguez vers vos modules en un clic</p>' +
             '</div>' +
         '</div>' +
         '<div class="quick-access-grid">';
 
-    navItems.forEach(function(item) {
-        var clickAction = (item.page === 'calendrier') ? 'openDashboardCalendar()' : ('navigateTo(\'' + item.page + '\')');
-        quickHTML += '<div class="qa-tile" onclick="' + clickAction + '">' +
+    navItemsAdmin.forEach(function(item) {
+        quickHTML += '<div class="qa-tile" onclick="navigateTo(\'' + item.page + '\')">' +
             '<div class="qa-tile-icon"><i class="fas ' + item.icon + '"></i></div>' +
             '<div class="qa-tile-label">' + item.label + '</div>' +
             '<div class="qa-tile-desc">' + item.desc + '</div>' +
@@ -1345,24 +1061,56 @@ function loadDashboardPage(c) {
 
     quickHTML += '</div></div>';
 
-    var pendingHTML = '<div class="dash-section">' +
-        '<div class="dash-section-header">' +
-            '<div>' +
-                '<h3 class="dash-section-title"><i class="fas fa-bell"></i> Inscriptions en attente</h3>' +
-                '<p class="dash-section-subtitle">Validez ou refusez les nouvelles demandes</p>' +
+    var bottomHTML =
+        '<div style="display:grid;grid-template-columns:1fr 2fr;gap:16px;margin-bottom:20px;" class="dash-bottom-grid">' +
+            '<div class="promo-banner">' +
+                '<h3>E-SOLUTION-pos</h3>' +
+                '<p>Une caisse moderne pour un commerce plus intelligent !</p>' +
+                '<button class="btn-promo" onclick="navigateTo(\'statistiques\')">En savoir plus →</button>' +
             '</div>' +
-            '<button class="dash-btn-refresh" onclick="loadPendingRegistrations()">' +
-                '<i class="fas fa-sync"></i> Actualiser' +
-            '</button>' +
-        '</div>' +
-        '<div id="pendingRegistrations">Chargement...</div>' +
-    '</div>';
+            '<div class="dash-section" style="margin:0;">' +
+                '<div class="dash-section-header">' +
+                    '<div>' +
+                        '<h3 class="dash-section-title"><i class="fas fa-bell"></i> Inscriptions en attente</h3>' +
+                        '<p class="dash-section-subtitle">Validez ou refusez les nouvelles demandes</p>' +
+                    '</div>' +
+                    '<button class="dash-btn-refresh" onclick="loadPendingRegistrations()">' +
+                        '<i class="fas fa-sync"></i> Actualiser' +
+                    '</button>' +
+                '</div>' +
+                '<div id="pendingRegistrations">Chargement...</div>' +
+            '</div>' +
+        '</div>';
 
-    c.innerHTML = welcomeHTML + kpiHTML + alertsHTML + quickHTML + pendingHTML;
+    c.innerHTML = welcomeHTML + kpiHTML + chartsHTML + alertsHTML + quickHTML + bottomHTML;
+
+    var pageHeader = document.querySelector('.page-header');
+    if (pageHeader && !pageHeader.querySelector('.header-actions')) {
+        var dateStr = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: '2-digit', month: 'short', year: 'numeric' });
+        var timeStr = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+        pageHeader.insertAdjacentHTML('beforeend',
+            '<div class="header-actions" style="display:flex; align-items:center; gap:16px; margin-left:auto;">' +
+                '<div style="position:relative;">' +
+                    '<i class="fas fa-search" style="position:absolute; left:14px; top:50%; transform:translateY(-50%); color:#8B9BB4;"></i>' +
+                    '<input type="text" placeholder="Rechercher... (Ctrl + K)" style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:20px; padding:10px 16px 10px 38px; color:#fff; width:260px; outline:none; font-size:13px;">' +
+                '</div>' +
+                '<div style="color:#8B9BB4; font-size:13px; display:flex; align-items:center; gap:6px;"><i class="far fa-calendar"></i> ' + dateStr + '</div>' +
+                '<div style="color:#8B9BB4; font-size:13px; display:flex; align-items:center; gap:6px;"><i class="far fa-clock"></i> ' + timeStr + '</div>' +
+                '<div style="display:flex; align-items:center; gap:10px; border-left:1px solid rgba(255,255,255,0.1); padding-left:16px;">' +
+                    '<div style="text-align:right;">' +
+                        '<div style="color:#fff; font-weight:700; font-size:13px;">' + escapeHtml(userName) + '</div>' +
+                        '<div style="color:#8B9BB4; font-size:11px;">' + (userRole === 'admin' ? 'Administrateur' : 'Caissier') + '</div>' +
+                    '</div>' +
+                    '<div style="width:38px; height:38px; border-radius:50%; background:linear-gradient(135deg,#00E0C6,#00A896); display:flex; align-items:center; justify-content:center; color:#000; font-weight:800;"><i class="fas fa-user"></i></div>' +
+                '</div>' +
+            '</div>'
+        );
+    }
 
     loadDashboardStats();
     loadSmartAlerts();
     loadPendingRegistrations();
+    loadDashboardCharts();
 
     if (typeof CacheDB !== 'undefined' && CacheDB.saveAll) {
         setTimeout(function() { CacheDB.saveAll(); }, 500);
@@ -1491,7 +1239,7 @@ async function loadSmartAlerts() {
         var elStock = document.getElementById('alertStockContent');
         if (elStock) {
             if (alertesStock.length === 0) {
-                elStock.innerHTML = '<div class="smart-alert-summary" style="color:#16a34a;"><i class="fas fa-check-circle"></i> Tous les stocks sont optimaux</div>';
+                elStock.innerHTML = '<div class="smart-alert-summary" style="color:#34D399;"><i class="fas fa-check-circle"></i> Tous les stocks sont optimaux</div>';
             } else {
                 elStock.innerHTML =
                     '<div class="smart-alert-badges">' +
@@ -1506,7 +1254,7 @@ async function loadSmartAlerts() {
         var elExp = document.getElementById('alertExpContent');
         if (elExp) {
             if (alertesExpiration.length === 0) {
-                elExp.innerHTML = '<div class="smart-alert-summary" style="color:#16a34a;"><i class="fas fa-check-circle"></i> Aucun produit n\'expire bientôt</div>';
+                elExp.innerHTML = '<div class="smart-alert-summary" style="color:#34D399;"><i class="fas fa-check-circle"></i> Aucun produit n\'expire bientôt</div>';
             } else {
                 elExp.innerHTML =
                     '<div class="smart-alert-badges">' +
@@ -1540,29 +1288,78 @@ async function loadSmartAlerts() {
 }
 window.loadSmartAlerts = loadSmartAlerts;
 
+// ==================== STATS DASHBOARD (avec tendances) ====================
 function loadDashboardStats() {
     db.collection('products').get().then(function(s) { var e = document.getElementById('productsCount'); if (e) e.textContent = s.size; });
     db.collection('clients').get().then(function(s) { var e = document.getElementById('clientsCount'); if (e) e.textContent = s.size; });
-    db.collection('categories').get().then(function(s) { var e = document.getElementById('categoriesCount'); if (e) e.textContent = s.size; });
-    db.collection('ventes').get().then(function(s) { var e = document.getElementById('ventesCount'); if (e) e.textContent = s.size; });
 
     db.collection('ventes').get().then(function(snapshot) {
         var today = new Date(); today.setHours(0, 0, 0, 0);
-        var caJour = 0, nbVentesJour = 0;
+        var hier = new Date(today.getTime() - 86400000);
+        var caJour = 0, nbVentesJour = 0, caHier = 0, nbHier = 0;
+
         snapshot.forEach(function(doc) {
             var d = doc.data();
             var dateVente = null;
             if (d.createdAt && d.createdAt.seconds) dateVente = new Date(d.createdAt.seconds * 1000);
             else if (d.createdAt && d.createdAt.toDate) dateVente = d.createdAt.toDate();
-            if (dateVente && dateVente >= today) {
+            if (!dateVente) return;
+
+            if (dateVente >= today) {
                 caJour += parseFloat(d.total) || 0;
                 nbVentesJour += 1;
+            } else if (dateVente >= hier && dateVente < today) {
+                caHier += parseFloat(d.total) || 0;
+                nbHier += 1;
             }
         });
+
         var caEl = document.getElementById('kpiCaJour');
-        if (caEl) caEl.textContent = caJour.toFixed(2) + ' MAD';
+        if (caEl) caEl.textContent = caJour.toFixed(2) + ' DH';
         var vEl = document.getElementById('kpiVentesJour');
         if (vEl) vEl.textContent = nbVentesJour;
+        var bEl = document.getElementById('kpiBenefice');
+        if (bEl) bEl.textContent = (caJour * 0.30).toFixed(2) + ' DH';
+
+        var trendCa = document.getElementById('kpiTrendCa');
+        if (trendCa) {
+            if (caHier > 0) {
+                var pct = ((caJour - caHier) / caHier * 100).toFixed(1);
+                if (pct >= 0) {
+                    trendCa.className = 'dash-kpi-trend up';
+                    trendCa.innerHTML = '<i class="fas fa-arrow-up"></i> +' + pct + '% vs hier';
+                } else {
+                    trendCa.className = 'dash-kpi-trend down';
+                    trendCa.innerHTML = '<i class="fas fa-arrow-down"></i> ' + pct + '% vs hier';
+                }
+            } else if (caJour > 0) {
+                trendCa.className = 'dash-kpi-trend up';
+                trendCa.innerHTML = '<i class="fas fa-arrow-up"></i> Nouveau';
+            }
+        }
+
+        var trendV = document.getElementById('kpiTrendVentes');
+        if (trendV) {
+            if (nbHier > 0) {
+                var pctV = ((nbVentesJour - nbHier) / nbHier * 100).toFixed(1);
+                if (pctV >= 0) {
+                    trendV.className = 'dash-kpi-trend up';
+                    trendV.innerHTML = '<i class="fas fa-arrow-up"></i> +' + pctV + '% vs hier';
+                } else {
+                    trendV.className = 'dash-kpi-trend down';
+                    trendV.innerHTML = '<i class="fas fa-arrow-down"></i> ' + pctV + '% vs hier';
+                }
+            } else if (nbVentesJour > 0) {
+                trendV.className = 'dash-kpi-trend up';
+                trendV.innerHTML = '<i class="fas fa-arrow-up"></i> Nouveau';
+            }
+        }
+
+        var trendB = document.getElementById('kpiTrendBenef');
+        if (trendB) {
+            trendB.className = 'dash-kpi-trend up';
+            trendB.innerHTML = '<i class="fas fa-chart-line"></i> Estimation 30%';
+        }
     }).catch(function(e) { console.warn('Erreur stats jour:', e); });
 
     db.collection('credits').get().then(function(snapshot) {
@@ -1574,9 +1371,167 @@ function loadDashboardStats() {
             }
         });
         var el = document.getElementById('kpiCreditsImpayes');
-        if (el) el.textContent = totalImpaye.toFixed(2) + ' MAD';
+        if (el) el.textContent = totalImpaye.toFixed(2) + ' DH';
     }).catch(function(e) { console.warn('Erreur crédits:', e); });
 }
+
+// ==================== 📊 GRAPHIQUES DASHBOARD ====================
+function loadDashboardCharts() {
+    setTimeout(function() {
+        // ---- 1. Évolution des ventes (7 derniers jours) ----
+        db.collection('ventes').get().then(function(snap) {
+            var joursMap = {};
+            var labels = [];
+            var now = new Date();
+            for (var i = 6; i >= 0; i--) {
+                var d = new Date(now.getTime() - i * 86400000);
+                var key = d.toISOString().split('T')[0];
+                joursMap[key] = 0;
+                labels.push(d.toLocaleDateString('fr-FR', { weekday: 'short', day: '2-digit' }));
+            }
+            snap.forEach(function(doc) {
+                var d = doc.data();
+                var dateV = null;
+                if (d.createdAt && d.createdAt.seconds) dateV = new Date(d.createdAt.seconds * 1000);
+                else if (d.createdAt && d.createdAt.toDate) dateV = d.createdAt.toDate();
+                if (!dateV) return;
+                var key = dateV.toISOString().split('T')[0];
+                if (joursMap[key] !== undefined) {
+                    joursMap[key] += parseFloat(d.total) || 0;
+                }
+            });
+            var dataVentes = Object.keys(joursMap).sort().map(function(k) { return joursMap[k]; });
+
+            var canvas = document.getElementById('chartEvolutionVentes');
+            if (!canvas) return;
+            if (window._chartEvo) window._chartEvo.destroy();
+            var ctx = canvas.getContext('2d');
+            var gradient = ctx.createLinearGradient(0, 0, 0, 260);
+            gradient.addColorStop(0, 'rgba(0,224,198,0.4)');
+            gradient.addColorStop(1, 'rgba(0,224,198,0.02)');
+
+            window._chartEvo = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Ventes (DH)',
+                        data: dataVentes,
+                        borderColor: '#00E0C6',
+                        backgroundColor: gradient,
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: '#00E0C6',
+                        pointBorderColor: '#0A0F1A',
+                        pointBorderWidth: 2,
+                        pointRadius: 5,
+                        pointHoverRadius: 7
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#0A0F1A',
+                            borderColor: '#00E0C6',
+                            borderWidth: 1,
+                            titleColor: '#00E0C6',
+                            bodyColor: '#FFF',
+                            callbacks: {
+                                label: function(ctx) { return ctx.parsed.y.toFixed(2) + ' DH'; }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(255,255,255,0.05)' },
+                            ticks: { color: '#8B9BB4', font: { size: 11 }, callback: function(v) { return v >= 1000 ? (v/1000)+'K' : v; } }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#8B9BB4', font: { size: 11 } }
+                        }
+                    }
+                }
+            });
+        }).catch(function(e) { console.warn('Erreur chart évolution:', e); });
+
+        // ---- 2. Répartition par catégorie (Doughnut) ----
+        db.collection('ventes').get().then(function(snapV) {
+            var ventesParCat = {};
+            var prodsMap = {};
+
+            db.collection('products').get().then(function(snapP) {
+                snapP.forEach(function(d) {
+                    var p = d.data();
+                    prodsMap[d.id] = p.categorie || p.category || 'Autre';
+                });
+
+                snapV.forEach(function(doc) {
+                    var v = doc.data();
+                    (v.items || []).forEach(function(it) {
+                        var cat = prodsMap[it.id] || it.categorie || 'Autre';
+                        ventesParCat[cat] = (ventesParCat[cat] || 0) + (parseFloat(it.prix) || 0) * (parseInt(it.quantite) || 1);
+                    });
+                });
+
+                var cats = Object.keys(ventesParCat);
+                var vals = cats.map(function(c) { return ventesParCat[c]; });
+
+                var canvas = document.getElementById('chartRepartition');
+                if (!canvas) return;
+                if (window._chartRep) window._chartRep.destroy();
+
+                var palette = ['#00E0C6', '#8B5CF6', '#F59E0B', '#3B82F6', '#10B981', '#EF4444', '#EC4899', '#06B6D4'];
+
+                window._chartRep = new Chart(canvas.getContext('2d'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: cats.length ? cats : ['Aucune donnée'],
+                        datasets: [{
+                            data: vals.length ? vals : [1],
+                            backgroundColor: cats.length ? palette.slice(0, cats.length) : ['#2A3441'],
+                            borderColor: '#0A0F1A',
+                            borderWidth: 3,
+                            hoverOffset: 8
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '65%',
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { color: '#8B9BB4', font: { size: 11 }, padding: 12, usePointStyle: true, pointStyle: 'circle' }
+                            },
+                            tooltip: {
+                                backgroundColor: '#0A0F1A',
+                                borderColor: '#00E0C6',
+                                borderWidth: 1,
+                                titleColor: '#00E0C6',
+                                bodyColor: '#FFF',
+                                callbacks: {
+                                    label: function(ctx) {
+                                        var total = ctx.dataset.data.reduce(function(a,b){return a+b;},0);
+                                        var pct = total > 0 ? ((ctx.parsed / total) * 100).toFixed(1) : 0;
+                                        return ctx.label + ' : ' + pct + '%';
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            });
+        }).catch(function(e) { console.warn('Erreur chart répartition:', e); });
+
+    }, 300);
+}
+window.loadDashboardCharts = loadDashboardCharts;
 
 // ==================== INSCRIPTIONS EN ATTENTE ====================
 function loadPendingRegistrations() {
@@ -1634,8 +1589,8 @@ var data = window.pendingUsersData || [];
 if (data.length === 0) {
 tb.innerHTML = `
 <tr>
-<td colspan="5" style="text-align:center;padding:32px;color:#6F767E;font-size:0.88rem;">
-<i class="fas fa-check-circle" style="color:#16a34a;margin-right:6px;"></i> Aucune inscription en attente
+<td colspan="5" style="text-align:center;padding:32px;color:#8B9BB4;font-size:0.88rem;">
+<i class="fas fa-check-circle" style="color:#34D399;margin-right:6px;"></i> Aucune inscription en attente
 </td>
 </tr>
 `;
@@ -1647,10 +1602,10 @@ var dt = x.createdAt ? new Date(x.createdAt.seconds * 1000).toLocaleDateString('
 new Date(x.createdAt.seconds * 1000).toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'}) : 'N/A';
 tb.innerHTML += `
 <tr>
-<td><strong style="color:#1A1D1F;">${escapeHtml(x.prenom)}</strong></td>
-<td style="color:#6F767E;">${escapeHtml(x.email)}</td>
+<td><strong style="color:#FFF;">${escapeHtml(x.prenom)}</strong></td>
+<td style="color:#8B9BB4;">${escapeHtml(x.email)}</td>
 <td><span class="status-warning">${escapeHtml(x.role)}</span></td>
-<td style="color:#6F767E;">${dt}</td>
+<td style="color:#8B9BB4;">${dt}</td>
 <td>
 <button class="btn-add" onclick="approveUser('${x.id}')">
 <i class="fas fa-check"></i> Accepter
@@ -1663,7 +1618,6 @@ tb.innerHTML += `
 `;
 }
 }
-
 // ==================== APPROVE / REJECT USER ====================
 async function approveUser(uid) {
 if (!confirm('Accepter cet utilisateur ?')) return;
@@ -2006,6 +1960,10 @@ if (titleEl) titleEl.textContent = titles[page] || page;
 var iconEl = document.querySelector('.header-title i');
 if (iconEl && icons[page]) iconEl.className = 'fas ' + icons[page];
 
+// Nettoyer la barre header actions quand on quitte le dashboard
+var headerActions = document.querySelector('.page-header .header-actions');
+if (page !== 'dashboard' && headerActions) headerActions.remove();
+
 if (page === 'pos') {
 if (typeof window.loadPosPage === 'function') window.loadPosPage(content);
 else if (typeof loadPosPage === 'function') loadPosPage(content);
@@ -2044,6 +2002,249 @@ content.innerHTML = '<div class="content-card"><p style="text-align:center;paddi
 closeSidebar();
 }
 
+// ==================== MODAL & CRUD ====================
+function openModal(t, b) {
+var titleEl = document.getElementById('modalTitle');
+var bodyEl = document.getElementById('modalBody');
+var overlayEl = document.getElementById('modalOverlay');
+if (titleEl) titleEl.textContent = t;
+if (bodyEl) bodyEl.innerHTML = b;
+if (overlayEl) overlayEl.classList.remove('hidden');
+}
+
+function closeModal() {
+var overlay = document.getElementById('modalOverlay');
+if (overlay) overlay.classList.add('hidden');
+window.editingId = null;
+window.currentCollection = '';
+window.editCategoryData = null;
+}
+
+function fileToBase64(file, callback, maxWidth, maxHeight, quality) {
+if (!file) { callback(null); return; }
+maxWidth = maxWidth || 600;
+maxHeight = maxHeight || 600;
+quality = quality || 0.6;
+if (!file.type.startsWith('image/')) {
+var reader = new FileReader();
+reader.onload = function(e) { callback(e.target.result); };
+reader.readAsDataURL(file);
+return;
+}
+var reader = new FileReader();
+reader.onload = function(e) {
+var img = new Image();
+img.onload = function() {
+var width = img.width, height = img.height;
+if (width > maxWidth || height > maxHeight) {
+var ratio = Math.min(maxWidth / width, maxHeight / height);
+width = Math.floor(width * ratio);
+height = Math.floor(height * ratio);
+}
+var canvas = document.createElement('canvas');
+canvas.width = width;
+canvas.height = height;
+var ctx = canvas.getContext('2d');
+ctx.drawImage(img, 0, 0, width, height);
+var compressedBase64 = canvas.toDataURL('image/jpeg', quality);
+callback(compressedBase64);
+};
+img.src = e.target.result;
+};
+reader.readAsDataURL(file);
+}
+
+function previewImage(inp, pid) {
+var p = document.getElementById(pid);
+if (!p) return;
+if (inp.files && inp.files[0]) {
+var r = new FileReader();
+r.onload = function(e) { p.innerHTML = '<img src="' + e.target.result + '" style="max-width:100px;margin-top:5px;border-radius:8px;">'; };
+r.readAsDataURL(inp.files[0]);
+}
+}
+
+async function saveDocument(cn, data, cb) {
+try {
+let resultId;
+if (window.editingId) {
+data.updatedAt = firebase.firestore.FieldValue.serverTimestamp();
+resultId = await CacheDB.write(cn, window.editingId, data, 'update');
+} else {
+data.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+resultId = await CacheDB.write(cn, null, data, 'add');
+}
+if (cb) cb(resultId);
+CacheDB.sync();
+} catch (err) { alert('Erreur: ' + err.message); }
+}
+
+async function deleteDocument(cn, id) {
+if (confirm('Confirmer la suppression ?')) {
+await CacheDB.write(cn, id, null, 'delete');
+if (cn === 'categories') {
+window.allCategoriesData = window.allCategoriesData.filter(function(x) { return x.id !== id; });
+renderCategoriesTable();
+} else if (cn === 'products') {
+window.allProductsData = window.allProductsData.filter(function(x) { return x.id !== id; });
+renderProductsTable();
+} else if (cn === 'clients') {
+window.allClientsData = window.allClientsData.filter(function(x) { return x.id !== id; });
+renderClientsTable();
+} else {
+if (typeof refreshCurrentPage === 'function') refreshCurrentPage();
+}
+alert('Supprimé');
+CacheDB.sync();
+}
+}
+
+function refreshCurrentPage() {
+var t = document.getElementById('pageTitle')?.textContent || '';
+var m = { 'Catégories': 'categories', 'Produits': 'products', 'Clients': 'clients', 'Fournisseurs': 'fournisseurs', 'Dépenses': 'depenses', 'Ventes': 'ventes', 'Crédits': 'credits', 'Commandes en ligne': 'commandes' };
+if (typeof navigateTo === 'function') navigateTo(m[t] || 'dashboard');
+}
+
+function editDocument(cn, id) {
+db.collection(cn).doc(id).get().then(function(doc) {
+if (doc.exists) { window.editingId = id; window.currentCollection = cn; openEditForm(cn, doc.data()); }
+}).catch(e => console.error(e));
+}
+
+function openEditForm(cn, data) {
+if (cn === 'categories') openCategoryForm(data);
+else if (cn === 'products') openProductForm(data);
+else if (cn === 'clients') openClientForm(data);
+else if (cn === 'fournisseurs') openFournisseurForm(data);
+else if (cn === 'depenses') openDepenseForm(data);
+}
+
+// ==================== SYSTÈME DE TRI ====================
+function sortTableData(tableName, field, loadFn) {
+if (!window.sortOrders[tableName]) window.sortOrders[tableName] = {};
+if (!window.sortOrders[tableName][field]) window.sortOrders[tableName][field] = 'asc';
+else window.sortOrders[tableName][field] = window.sortOrders[tableName][field] === 'asc' ? 'desc' : 'asc';
+Object.keys(window.sortOrders[tableName]).forEach(function(k) { if (k !== field) window.sortOrders[tableName][k] = null; });
+if (typeof loadFn === 'string') window[loadFn]();
+else if (typeof loadFn === 'function') loadFn();
+}
+
+function getSortIcon(tableName, field) {
+if (!window.sortOrders[tableName] || !window.sortOrders[tableName][field]) return '<i class="fas fa-sort" style="font-size:0.5rem;margin-left:2px;opacity:0.3;cursor:pointer;"></i>';
+return window.sortOrders[tableName][field] === 'asc' ? '<i class="fas fa-sort-up" style="font-size:0.55rem;margin-left:2px;color:#A67C52;"></i>' : '<i class="fas fa-sort-down" style="font-size:0.55rem;margin-left:2px;color:#A67C52;"></i>';
+}
+
+function applySort(tableName, data, defaultField) {
+if (!window.sortOrders[tableName]) window.sortOrders[tableName] = {};
+var activeField = Object.keys(window.sortOrders[tableName]).find(function(k) { return window.sortOrders[tableName][k]; });
+if (!activeField) activeField = defaultField;
+var order = window.sortOrders[tableName][activeField] || 'asc';
+return data.sort(function(a, b) {
+var va = a[activeField], vb = b[activeField];
+if (va === undefined || va === null) va = '';
+if (vb === undefined || vb === null) vb = '';
+if (typeof va === 'number' && typeof vb === 'number') return order === 'asc' ? va - vb : vb - va;
+va = String(va).toLowerCase();
+vb = String(vb).toLowerCase();
+if (order === 'asc') return va > vb ? 1 : (va < vb ? -1 : 0);
+else return va < vb ? 1 : (va > vb ? -1 : 0);
+});
+}
+
+function makeSortableHeader(tableName, field, label, loadFnName) {
+return '<th onclick="sortTableData(\'' + tableName + '\',\'' + field + '\', \'' + loadFnName + '\')" style="cursor:pointer;white-space:nowrap;">' + label + ' ' + getSortIcon(tableName, field) + '</th>';
+}
+
+// ==================== PAGINATION ====================
+function getPaginationHTML(tableName, totalItems) {
+var totalPages = Math.ceil(totalItems / window.itemsPerPage);
+if (totalPages <= 1) return '';
+var page = window.currentPages[tableName] || 1;
+var html = '<div style="display:flex; justify-content:center; align-items:center; gap:10px; margin-top:15px; flex-wrap:wrap;">';
+html += '<button onclick="changePage(\'' + tableName + '\', ' + (page - 1) + ')" ' + (page <= 1 ? 'disabled' : '') + ' style="padding:8px 16px; border:1px solid #e2e8f0; border-radius:8px; background:white; cursor:pointer;">« Précédent</button>';
+html += '<span style="font-weight:600;">Page ' + page + ' / ' + totalPages + '</span>';
+html += '<button onclick="changePage(\'' + tableName + '\', ' + (page + 1) + ')" ' + (page >= totalPages ? 'disabled' : '') + ' style="padding:8px 16px; border:1px solid #e2e8f0; border-radius:8px; background:white; cursor:pointer;">Suivant »</button>';
+html += '</div>';
+return html;
+}
+
+function changePage(tableName, newPage) {
+var renderFunctions = {
+categories: function() { if (typeof window.renderCategoriesTable === 'function') window.renderCategoriesTable(); },
+products: function() { if (typeof window.renderProductsTable === 'function') window.renderProductsTable(); },
+clients: function() { if (typeof window.renderClientsTable === 'function') window.renderClientsTable(); },
+fournisseurs: function() { if (typeof window.renderFournisseursTable === 'function') window.renderFournisseursTable(); },
+depenses: function() { if (typeof window.renderDepensesTable === 'function') window.renderDepensesTable(); },
+commandes: function() { if (typeof window.renderCommandesTable === 'function') window.renderCommandesTable(); },
+ventes: function() { if (typeof window.renderVentesTable === 'function') window.renderVentesTable(); },
+credits: function() { if (typeof window.renderCreditsTable === 'function') window.renderCreditsTable(); },
+users: function() { if (typeof window.renderUsersTable === 'function') window.renderUsersTable(); }
+};
+var dataArrays = {
+categories: window.allCategoriesData, products: window.allProductsData, clients: window.allClientsData,
+fournisseurs: window.allFournisseursData, depenses: window.allDepensesData,
+commandes: window.filteredCommandes || window.allCommandesData,
+ventes: window.filteredVentes || window.allVentesData,
+credits: window.filteredCredits || window.allCreditsData,
+users: window.filteredUsers || window.allUsersData
+};
+var totalItems = (dataArrays[tableName] || []).length;
+var totalPages = Math.ceil(totalItems / window.itemsPerPage);
+if (newPage < 1 || newPage > totalPages) return;
+window.currentPages[tableName] = newPage;
+if (renderFunctions[tableName]) renderFunctions[tableName]();
+}
+
+function getPageData(tableName, dataArray) {
+var page = window.currentPages[tableName] || 1;
+var start = (page - 1) * window.itemsPerPage;
+return dataArray.slice(start, start + window.itemsPerPage);
+}
+
+// ==================== FILTRES ====================
+function getPeriodOptions(selected) {
+var periods = [
+{ value: 'all', text: 'Toutes les dates' }, { value: 'today', text: 'Aujourd\'hui' },
+{ value: '7', text: '7 jours' }, { value: '30', text: '30 jours' },
+{ value: '90', text: '3 mois' }, { value: '365', text: '1 an' }
+];
+return periods.map(p => '<option value="' + p.value + '" ' + (selected == p.value ? 'selected' : '') + '>' + p.text + '</option>').join('');
+}
+
+function filterByPeriod(data, period) {
+if (!period || period === 'all') return data;
+var now = Date.now();
+if (period === 'today') {
+var today = new Date(); today.setHours(0,0,0,0);
+return data.filter(function(d) { return d.createdAt && d.createdAt.seconds * 1000 >= today.getTime(); });
+}
+var days = parseInt(period);
+if (isNaN(days)) return data;
+var cutoff = now - days * 86400000;
+return data.filter(function(d) { return d.createdAt && d.createdAt.seconds && d.createdAt.seconds * 1000 >= cutoff; });
+}
+
+function filterBySearch(data, query, fields) {
+if (!query) return data;
+var q = query.toLowerCase().trim();
+return data.filter(function(d) {
+for (var i = 0; i < fields.length; i++) {
+var val = fields[i];
+if (val.startsWith('items.')) {
+var itemField = val.split('.')[1];
+if (d.items && Array.isArray(d.items)) {
+for (var j = 0; j < d.items.length; j++) {
+if (d.items[j][itemField] && String(d.items[j][itemField]).toLowerCase().indexOf(q) !== -1) return true;
+}
+}
+} else {
+if (d[val] && String(d[val]).toLowerCase().indexOf(q) !== -1) return true;
+}
+}
+return false;
+});
+}
+
 // ==================== EXPORTS ====================
 window.openModal = openModal;
 window.closeModal = closeModal;
@@ -2064,6 +2265,7 @@ window.filterByPeriod = filterByPeriod;
 window.filterBySearch = filterBySearch;
 window.loadDashboardPage = loadDashboardPage;
 window.loadDashboardStats = loadDashboardStats;
+window.loadDashboardCharts = loadDashboardCharts;
 window.loadSmartAlerts = loadSmartAlerts;
 window.injectAdminStyles = injectAdminStyles;
 window.loadPendingRegistrations = loadPendingRegistrations;
@@ -2093,21 +2295,16 @@ window.qrSaveAll = qrSaveAll;
 window.openDashboardCalendar = openDashboardCalendar;
 window.dcCloseCalendar = dcCloseCalendar;
 
-// 🆕 CRUD événements personnels ET par défaut
 window.dcpOpenEventForm = dcpOpenEventForm;
 window.dcpCloseEventForm = dcpCloseEventForm;
 window.dcpSaveEvent = dcpSaveEvent;
 window.dcpDeleteEvent = dcpDeleteEvent;
 
-// 🆕 Système d'alarmes
 window.dcpScheduleAlarms = dcpScheduleAlarms;
 window.dcpRequestNotificationPermission = dcpRequestNotificationPermission;
 
 console.log('☕ Mixmax Minimarket - Admin JS complet (corrigé window.)');
-console.log('🧠 Alertes intelligentes : Stock / Expiration / Prévisions ventes');
-console.log('🎨 Dashboard PRO minimaliste : UNE SEULE couleur #2563EB (aligné POS)');
+console.log('🎨 Dashboard DARK MODE PREMIUM — Cyan #00E0C6 + Graphiques Chart.js');
+console.log('📊 5 KPIs + tendances + 2 graphiques + 3 smart alerts + actions rapides + promo');
 console.log('📱 100% responsive');
-console.log('🆕 📅 Calendrier PRO : ville + filtres période + fêtes préétablies + saisons');
-console.log('🆕 ➕ CRUD événements personnels (ajouter / modifier / supprimer)');
-console.log('🆕 ✏️ Événements par défaut modifiables/supprimables (overrides Firestore)');
-console.log('🆕 🔔 Heure + alarme/notification pour chaque événement');
+console.log('🆕 📅 Calendrier PRO + événements + alarmes');
