@@ -1478,30 +1478,130 @@ profitTotal+=prof;
 return {id:it.id, nom:it.nom, quantite:it.quantite, prixVente:pvr, prixAchat:pa, prixPromo:pp, profit:prof, sauces:[], interdits:it.interdits||[], epice:it.epice||'Normal', sel:it.sel||'Normal', ingredientsExclus:it.ingredientsExclus||[], ingredientsUtilises:it.ingredientsAvecQuantite||[]};
 });
 var sd={factureNum:fn, items:itemsDetail, subtotal:st, discountMAD:posDiscountMAD, total:t, clientId:posCurrentClient ? posCurrentClient.id : null, clientName:posCurrentClient ? posCurrentClient.name : 'Passager', table:posCurrentTable || null, vendeur:vendeur, paymentMethod:posPaymentMethod, statutPaiement:statutPaiement, amountGiven:posAmountGiven, change:change, paid:paid, remainingAmount:remaining, profitTotal:profitTotal, createdAt:firebase.firestore.FieldValue.serverTimestamp()};
-var batch=db.batch(), ventesRef=db.collection('ventes').doc();
-batch.set(ventesRef,sd);
-if(!paid){ var creditsRef=db.collection('credits').doc(); batch.set(creditsRef,sd); }
-if(window.posCommandeId){ batch.update(db.collection('commandes').doc(window.posCommandeId), {statut:'payé', paidAt:firebase.firestore.FieldValue.serverTimestamp(), factureNum:fn}); delete window.posCommandeId; }
-if(window.posVenteId){ batch.update(db.collection('ventes').doc(window.posVenteId), {paid:true, statutPaiement:'payé', remainingAmount:0, paidAt:firebase.firestore.FieldValue.serverTimestamp()}); delete window.posVenteId; }
 
-for(var i=0;i<posCart.length;i++){
-    var it=posCart[i];
-    var profitLigne = (it.prixUnitaire - (it.prixAchat || 0)) * it.quantite;
-    batch.update(db.collection('products').doc(it.id), {
-        stock: firebase.firestore.FieldValue.increment(-it.quantite),
-        vendues: firebase.firestore.FieldValue.increment(it.quantite),
-        ca: firebase.firestore.FieldValue.increment(it.prixUnitaire * it.quantite),
-        profit: firebase.firestore.FieldValue.increment(profitLigne)
+// ✅ TRANSACTION FIRESTORE : vérifie stock réel + bloque si insuffisant + plancher à 0
+var venteId = null;
+var updatedProducts = [];
+try {
+    await db.runTransaction(async function(transaction) {
+        // 1️⃣ Lire tous les produits du panier
+        var produitsData = [];
+        for(var i = 0; i < posCart.length; i++) {
+            var it = posCart[i];
+            if(!it.id || String(it.id).indexOf('custom-') === 0) continue;
+            var ref = db.collection('products').doc(it.id);
+            var doc = await transaction.get(ref);
+            if(!doc.exists) {
+                throw new Error('Produit introuvable : ' + it.nom);
+            }
+            produitsData.push({ doc: doc, it: it, ref: ref });
+        }
+
+        // 2️⃣ Vérifier que TOUS les stocks sont suffisants
+        for(var j = 0; j < produitsData.length; j++) {
+            var pData = produitsData[j];
+            var stockReel = Number(pData.doc.data().stock) || 0;
+            var qteDemandee = Number(pData.it.quantite) || 0;
+            if(stockReel <= 0) {
+                throw new Error('❌ Rupture de stock : "' + pData.it.nom + '"');
+            }
+            if(qteDemandee > stockReel) {
+                throw new Error('⚠️ Stock insuffisant pour "' + pData.it.nom + '"\nStock disponible : ' + stockReel + '\nQuantité demandée : ' + qteDemandee);
+            }
+        }
+
+        // 3️⃣ Décrémenter avec plancher à 0 (double sécurité)
+        updatedProducts = [];
+        for(var k = 0; k < produitsData.length; k++) {
+            var pd = produitsData[k];
+            var d = pd.doc.data();
+            var stockReel = Number(d.stock) || 0;
+            var qte = Number(pd.it.quantite) || 0;
+            var nouveauStock = Math.max(0, stockReel - qte);
+            var profitLigne = ((pd.it.prixUnitaire || 0) - (pd.it.prixAchat || 0)) * qte;
+            var nouveauVendues = (Number(d.vendues) || 0) + qte;
+            var nouveauCA = (Number(d.ca) || 0) + (pd.it.prixUnitaire * qte);
+            var nouveauProfit = (Number(d.profit) || 0) + profitLigne;
+
+            transaction.update(pd.ref, {
+                stock: nouveauStock,
+                vendues: nouveauVendues,
+                ca: nouveauCA,
+                profit: nouveauProfit
+            });
+
+            updatedProducts.push({
+                id: pd.it.id,
+                stock: nouveauStock,
+                vendues: nouveauVendues,
+                ca: nouveauCA,
+                profit: nouveauProfit
+            });
+        }
+
+        // 4️⃣ Écrire la vente + crédit
+        var ventesRef = db.collection('ventes').doc();
+        venteId = ventesRef.id;
+        transaction.set(ventesRef, sd);
+
+        if(!paid) {
+            var creditsRef = db.collection('credits').doc();
+            transaction.set(creditsRef, sd);
+        }
+
+        if(window.posCommandeId) {
+            transaction.update(db.collection('commandes').doc(window.posCommandeId), {
+                statut:'payé',
+                paidAt: firebase.firestore.FieldValue.serverTimestamp(),
+                factureNum: fn
+            });
+        }
+        if(window.posVenteId) {
+            transaction.update(db.collection('ventes').doc(window.posVenteId), {
+                paid:true, statutPaiement:'payé', remainingAmount:0,
+                paidAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+        }
     });
+} catch(transactionErr) {
+    // ❌ Transaction échouée → on annule tout et on informe l'utilisateur
+    isFinalizing = false;
+    if(fb){ fb.disabled = false; fb.innerHTML = '<i class="fas fa-check-circle"></i> Finaliser'; }
+    alert('❌ Vente bloquée\n\n' + transactionErr.message);
+    return;
 }
 
-await batch.commit();
+// ✅ Nettoyer les flags après transaction réussie
+if(window.posCommandeId) delete window.posCommandeId;
+if(window.posVenteId) delete window.posVenteId;
+
+// ✅ Mettre à jour le cache local (posProductsList + allProductsData)
+updatedProducts.forEach(function(r) {
+    var prod = posProductsList.find(function(x) { return x.id === r.id; });
+    if(prod) {
+        prod.stock = r.stock;
+        prod.vendues = r.vendues;
+        prod.ca = r.ca;
+        prod.profit = r.profit;
+        if (typeof CacheDB !== 'undefined' && CacheDB.set) {
+            CacheDB.set('products', r.id, prod).catch(function(){});
+        }
+    }
+    if(window.allProductsData) {
+        var prodAdmin = window.allProductsData.find(function(x) { return x.id === r.id; });
+        if(prodAdmin) {
+            prodAdmin.stock = r.stock;
+            prodAdmin.vendues = r.vendues;
+            prodAdmin.ca = r.ca;
+            prodAdmin.profit = r.profit;
+        }
+    }
+});
 
 localStorage.removeItem('posSavedState');
 if(posCurrentClient && posCurrentClient.id && paid) { try { await forceUpdateClient(posCurrentClient.id, t, profitTotal); } catch(e) {} }
 if (posCurrentClient && posCurrentClient.id) clientCreditsCache[posCurrentClient.id] = undefined;
 
-var venteId = ventesRef.id;
 if (typeof window.sendWhatsApp === 'function') {
 var originalCloseModal = window.closeModal;
 window.closeModal = function() {
@@ -1771,668 +1871,4 @@ if (input && btn) btn.style.display = (input.value && input.value.length > 0) ? 
 function goBackToPOS(){ if(window.currentUserData&&(window.currentUserData.userData.role==='caissier'||window.currentUserData.userData.role==='admin')){ if(posCart.length>0&&posStep===1){ if(!confirm('⚠️ '+posCart.length+' article(s) dans le panier. Garder ?')) posResetCart(); } navigateTo('pos'); } }
 
 function posAjouterNouveauClient() {
-    var modalHtml = '<div style="padding:10px;"><h3 style="margin-bottom:15px;font-size:1.3rem;display:flex;align-items:center;gap:10px;"><i class="fas fa-user-plus" style="color:#2563EB;"></i> Ajouter un nouveau client</h3><p style="color:#6F767E;font-size:0.9rem;margin-bottom:15px;">Remplissez les informations ci-dessous. Seuls le nom et prénom sont obligatoires.</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;"><div><label style="font-weight:600;font-size:0.85rem;display:block;margin-bottom:4px;">Prénom *</label><input type="text" id="posNewClientPrenom" placeholder="Prénom" style="width:100%;padding:12px;border:none;background:#F8FAFC;border-radius:10px;font-size:1rem;"></div><div><label style="font-weight:600;font-size:0.85rem;display:block;margin-bottom:4px;">Nom *</label><input type="text" id="posNewClientNom" placeholder="Nom" style="width:100%;padding:12px;border:none;background:#F8FAFC;border-radius:10px;font-size:1rem;"></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px;"><div><label style="font-weight:600;font-size:0.85rem;display:block;margin-bottom:4px;">Téléphone</label><input type="text" id="posNewClientTelephone" placeholder="Téléphone" style="width:100%;padding:12px;border:none;background:#F8FAFC;border-radius:10px;font-size:1rem;"></div><div><label style="font-weight:600;font-size:0.85rem;display:block;margin-bottom:4px;">Email</label><input type="email" id="posNewClientEmail" placeholder="Email" style="width:100%;padding:12px;border:none;background:#F8FAFC;border-radius:10px;font-size:1rem;"></div></div><div style="margin-top:10px;"><label style="font-weight:600;font-size:0.85rem;display:block;margin-bottom:4px;">Adresse</label><input type="text" id="posNewClientAdresse" placeholder="Adresse" style="width:100%;padding:12px;border:none;background:#F8FAFC;border-radius:10px;font-size:1rem;"></div><div style="display:flex;gap:12px;justify-content:flex-end;margin-top:18px;"><button class="btn-cancel" onclick="closeModal()" style="padding:12px 24px;border:none;border-radius:10px;cursor:pointer;font-weight:600;font-size:1rem;background:#F7F8FA;">Annuler</button><button id="posConfirmNewClientBtn" style="background:#2563EB;color:#fff;border:none;border-radius:10px;padding:12px 28px;cursor:pointer;font-weight:700;font-size:1rem;display:flex;align-items:center;gap:8px;"><i class="fas fa-check"></i> Ajouter</button></div></div>';
-    openModal('➕ Nouveau client', modalHtml);
-    setTimeout(function() { var prenomInput = document.getElementById('posNewClientPrenom'); if (prenomInput) prenomInput.focus(); }, 300);
-    document.getElementById('posConfirmNewClientBtn').addEventListener('click', function() { posConfirmerAjoutClient(); });
-    ['posNewClientPrenom', 'posNewClientNom', 'posNewClientTelephone', 'posNewClientEmail', 'posNewClientAdresse'].forEach(function(id) { var input = document.getElementById(id); if (input) input.addEventListener('keydown', function(e) { if (e.key === 'Enter') posConfirmerAjoutClient(); }); });
-}
-
-async function posConfirmerAjoutClient() {
-    var prenom = document.getElementById('posNewClientPrenom');
-    var nom = document.getElementById('posNewClientNom');
-    var telephone = document.getElementById('posNewClientTelephone');
-    var email = document.getElementById('posNewClientEmail');
-    var adresse = document.getElementById('posNewClientAdresse');
-    var prenomVal = prenom ? prenom.value.trim() : '';
-    var nomVal = nom ? nom.value.trim() : '';
-    var telephoneVal = telephone ? telephone.value.trim() : '';
-    var emailVal = email ? email.value.trim() : '';
-    var adresseVal = adresse ? adresse.value.trim() : '';
-    if (!prenomVal || !nomVal) { alert('❌ Veuillez saisir le prénom et le nom.'); if (!prenomVal && prenom) prenom.focus(); else if (!nomVal && nom) nom.focus(); return; }
-    try {
-        var existing = posAllClients.find(function(c) { return (c.nom || '').toLowerCase() === nomVal.toLowerCase() && (c.prenom || '').toLowerCase() === prenomVal.toLowerCase(); });
-        if (existing) {
-            alert('⚠️ Ce client existe déjà : ' + prenomVal + ' ' + nomVal);
-            closeModal();
-            posCurrentClient = { id: existing.id, name: existing.nom + ' ' + existing.prenom };
-            var input = document.getElementById('posClientSearchInput'); if (input) input.value = posCurrentClient.name;
-            updateClientCreditDisplay(existing.id); updatePaymentButtons();
-            if (isOnPOSPage()) renderPOS();
-            return;
-        }
-        var newClientData = { nom: nomVal, prenom: prenomVal, telephone: telephoneVal || '', email: emailVal || '', adresse: adresseVal || '', username: '', genre: '', whatsapp: '', facebook: '', instagram: '', ca: 0, profit: 0, pointsFidelite: 0, allergies: [], aime: [], deteste: [], description: '', createdAt: firebase.firestore.FieldValue.serverTimestamp() };
-        var docRef = await db.collection('clients').add(newClientData);
-        var newClient = { id: docRef.id, nom: nomVal, prenom: prenomVal, telephone: telephoneVal || '', email: emailVal || '', adresse: adresseVal || '', username: '', genre: '', whatsapp: '', facebook: '', instagram: '', ca: 0, profit: 0, pointsFidelite: 0, allergies: [], aime: [], deteste: [], description: '' };
-        posAllClients.push(newClient); posFilteredClients.push(newClient);
-        if (window.allClientsData) window.allClientsData.push(newClient);
-        if (typeof CacheDB !== 'undefined' && CacheDB.set) CacheDB.set('clients', docRef.id, newClient);
-        if (typeof CacheDB !== 'undefined' && CacheDB.saveCollection) setTimeout(function() { CacheDB.saveCollection('clients'); }, 500);
-        posCurrentClient = { id: docRef.id, name: nomVal + ' ' + prenomVal };
-        var input = document.getElementById('posClientSearchInput'); if (input) input.value = posCurrentClient.name;
-        updateClientCreditDisplay(docRef.id); updatePaymentButtons();
-        closeModal();
-        if (isOnPOSPage()) renderPOS();
-    } catch(e) { alert('❌ Erreur lors de l\'ajout du client: ' + e.message); }
-}
-
-function corrigerDispositionMobile() {
-if (window.innerWidth <= 700) {
-var row = document.querySelector('.pos-row');
-var produits = document.querySelector('.pos-products-panel');
-var panier = document.querySelector('.pos-cart-panel');
-if (row && produits && panier) {
-row.style.display = 'flex'; row.style.flexDirection = 'column'; row.style.flexWrap = 'nowrap';
-row.style.padding = '0'; row.style.margin = '0';
-produits.style.width = '100%'; produits.style.maxWidth = '100%'; produits.style.minWidth = '0'; produits.style.margin = '0';
-produits.style.height = 'auto'; produits.style.minHeight = '300px'; produits.style.maxHeight = '55vh'; produits.style.flex = '1';
-panier.style.width = '100%'; panier.style.maxWidth = '100%'; panier.style.minWidth = '0'; panier.style.margin = '4px 0';
-panier.style.height = 'auto'; panier.style.minHeight = '280px'; panier.style.maxHeight = 'calc(100vh - 120px)';
-panier.style.position = 'static';
-}
-}
-}
-
-var ancienBuildFullPOS = window.buildFullPOS;
-window.buildFullPOS = function(c) { ancienBuildFullPOS(c); setTimeout(corrigerDispositionMobile, 100); };
-window.addEventListener('load', corrigerDispositionMobile);
-window.addEventListener('resize', corrigerDispositionMobile);
-
-window.posCart=posCart; window.posStep=posStep; window.posProductsList=posProductsList; window.posAllClients=posAllClients; window.posCurrentClient=posCurrentClient; window.posCurrentTable=posCurrentTable; window.posDiscountMAD=posDiscountMAD; window.posAmountGiven=posAmountGiven; window.posPaymentMethod=posPaymentMethod; window.posResetCart=posResetCart; window.posAddToCartOrOpenOptions=posAddToCartOrOpenOptions; window.posSetPaymentMethod=posSetPaymentMethod; window.posCalculateTotal=posCalculateTotal; window.posFinalizeSale=posFinalizeSale; window.posGoToStep2=posGoToStep2; window.posGoToStep1=posGoToStep1; window.posSearchProducts=posSearchProducts; window.clearPosSearch=clearPosSearch; window.clearClientSearch=clearClientSearch; window.updateClearButtonVisibility=updateClearButtonVisibility; window.updateCartOnly=updateCartOnly; window.renderPOS=renderPOS; window.updatePaymentButtons=updatePaymentButtons; window.loadMoreProducts=loadMoreProducts; window.loadClientCredits=loadClientCredits; window.updateClientCreditDisplay=updateClientCreditDisplay; window.posCalculateChange=posCalculateChange; window.onProductAdded=window.onProductAdded||function(pid){};
-window.posNaviguerEtape = posNaviguerEtape;
-window.buildFullPOS = buildFullPOS;
-window.decrementerIngredientsStock = decrementerIngredientsStock;
-window.afficherCategories = afficherCategories;
-window.selectionnerCategorie = selectionnerCategorie;
-window.retournerCategories = retournerCategories;
-window.posFilterCategory = posFilterCategory;
-window.posViewMode = posViewMode;
-window.posSelectedCategoryForView = posSelectedCategoryForView;
-window.posToggleTools = posToggleTools;
-window.posToolsVisible = posToolsVisible;
-window.applyDynamicContentScroll = applyDynamicContentScroll;
-window.forceUpdateClient = forceUpdateClient;
-window.corrigerDispositionMobile = corrigerDispositionMobile;
-window.posMultiCarts = posMultiCarts;
-window.posCurrentCartId = posCurrentCartId;
-window.posMultiCartCounter = posMultiCartCounter;
-window.posMultiPaniersData = posMultiPaniersData;
-window.MAX_PANIERS = MAX_PANIERS;
-window.posLoadMultiCarts = posLoadMultiCarts;
-window.posSaveMultiCarts = posSaveMultiCarts;
-window.posCreateNewCart = posCreateNewCart;
-window.posSwitchToCart = posSwitchToCart;
-window.posDeleteCart = posDeleteCart;
-window.posResetAllCarts = posResetAllCarts;
-window.posGetTotalAllCarts = posGetTotalAllCarts;
-window.posSauvegarderDonneesPanier = posSauvegarderDonneesPanier;
-window.posRestaurerDonneesPanier = posRestaurerDonneesPanier;
-window.posChargerToutesDonneesPaniers = posChargerToutesDonneesPaniers;
-window.posAjouterNouveauClient = posAjouterNouveauClient;
-window.posConfirmerAjoutClient = posConfirmerAjoutClient;
-window.posUpdateQtyInput = posUpdateQtyInput;
-window.updateCartTotalsOnly = updateCartTotalsOnly;
-window.scrollToCart = scrollToCart;
-window.posToggleIngredientQty = posToggleIngredientQty;
-
-function posAddMultipleProductsToCart(produitsList) {
-    var ajoutCount = 0;
-    var stockAlertes = [];
-    if (!produitsList || produitsList.length === 0) return { ajoutCount: 0, stockAlertes: [] };
-    for (var i = 0; i < produitsList.length; i++) {
-        var item = produitsList[i];
-        var produit = item.produit;
-        var quantite = item.quantite || 1;
-        if (!produit || !produit.id) continue;
-        if (produit.stock !== undefined && produit.stock <= 0) { stockAlertes.push(produit.nom + ' : rupture de stock'); continue; }
-        var existant = posCart.find(function(x) { return x.id === produit.id; });
-        if (existant) {
-            var nouvelleQte = existant.quantite + quantite;
-            if (produit.stock !== undefined && nouvelleQte > produit.stock) { nouvelleQte = produit.stock; quantite = produit.stock - existant.quantite; if (quantite <= 0) continue; }
-            existant.quantite = nouvelleQte;
-        } else {
-            if (produit.stock !== undefined && quantite > produit.stock) { quantite = produit.stock; if (quantite <= 0) continue; }
-            var prix = produit.prixPromo && produit.prixPromo > 0 ? produit.prixPromo : produit.prixVente;
-            posCart.push({ id: produit.id, nom: produit.nom, prixUnitaire: prix, prixAchat: produit.prixAchat || 0, prixPromo: produit.prixPromo || 0, prixVente: produit.prixVente || 0, quantite: quantite, categorie: produit.categorie || '', imageBase64: produit.imageBase64 || '', sauces: [], interdits: [], epice: 'Normal', sel: 'Normal' });
-        }
-        ajoutCount += quantite;
-    }
-    window.posCart = posCart;
-    posMultiCarts[posCurrentCartId] = posCart.slice();
-    posSauvegarderDonneesPanier(posCurrentCartId);
-    posSaveMultiCarts();
-    if (typeof updateCartOnly === 'function') updateCartOnly();
-    return { ajoutCount: ajoutCount, stockAlertes: stockAlertes };
-}
-window.posAddMultipleProductsToCart = posAddMultipleProductsToCart;
-
-// ============================================================
-// 🎨 STYLE ASTRONAUTE MINIMALISTE
-// ============================================================
-(function injectMinimalistStyle() {
-    var STYLE_ID = 'pos-astronaut-styles';
-    if (document.getElementById(STYLE_ID)) return;
-    var ancien1 = document.getElementById('pos-minimalist-styles'); if (ancien1) ancien1.remove();
-    var ancien2 = document.getElementById('pos-modern-styles-v1'); if (ancien2) ancien2.remove();
-    var ancien3 = document.getElementById('pos-restoe-styles-v1'); if (ancien3) ancien3.remove();
-    var ancien4 = document.getElementById('pos-restoe-styles-v3'); if (ancien4) ancien4.remove();
-    var styles = document.createElement('style');
-    styles.id = STYLE_ID;
-    styles.textContent = `
-    :root {
-        --r-bg: #F7F8FA;
-        --r-card: #FFFFFF;
-        --r-border: #EAECEF;
-        --r-border-strong: #E1E4E8;
-        --r-text: #0F172A;
-        --r-text-2: #64748B;
-        --r-text-3: #94A3B8;
-        --r-blue: #2563EB;
-        --r-blue-hover: #1D4ED8;
-        --r-blue-soft: #EFF6FF;
-        --r-blue-border: #BFDBFE;
-        --r-green: #22C55E;
-        --r-red: #FF5B5B;
-        --r-amber: #F59E0B;
-        --r-purple: #8B5CF6;
-        --r-radius: 14px;
-        --r-radius-sm: 10px;
-        --r-radius-pill: 999px;
-        --r-shadow-card: 0 1px 2px rgba(0,0,0,0.03), 0 1px 3px rgba(0,0,0,0.02);
-        --r-shadow-hover: 0 8px 24px rgba(37,99,235,0.15), 0 2px 8px rgba(37,99,235,0.08);
-        --r-shadow-blue: 0 6px 18px rgba(37, 99, 235, 0.30);
-        --r-glow: 0 0 0 4px rgba(37,99,235,0.12);
-    }
-    .pos-container {
-        background:
-            radial-gradient(circle at 20% 10%, rgba(59,130,246,0.05) 0%, transparent 40%),
-            radial-gradient(circle at 80% 90%, rgba(139,92,246,0.04) 0%, transparent 40%),
-            #F7F8FA !important;
-        background-image:
-            radial-gradient(circle at 20% 10%, rgba(59,130,246,0.05) 0%, transparent 40%),
-            radial-gradient(circle at 80% 90%, rgba(139,92,246,0.04) 0%, transparent 40%) !important;
-        padding: 16px !important;
-        border-radius: 0 !important;
-        min-height: calc(100vh - 60px) !important;
-        font-family: 'Inter', -apple-system, 'Segoe UI', Roboto, sans-serif !important;
-        color: var(--r-text) !important;
-        gap: 14px !important;
-    }
-    .pos-multi-carts-bar {
-        display: flex !important;
-        flex-wrap: wrap !important;
-        align-items: center !important;
-        gap: 8px !important;
-        padding: 10px 14px !important;
-        background: rgba(255,255,255,0.72) !important;
-        backdrop-filter: blur(14px) saturate(180%) !important;
-        -webkit-backdrop-filter: blur(14px) saturate(180%) !important;
-        border-radius: var(--r-radius) !important;
-        box-shadow: var(--r-shadow-card), inset 0 1px 0 rgba(255,255,255,0.6) !important;
-        border: none !important;
-        margin-bottom: 14px !important;
-    }
-    .pos-multi-carts-bar > div {
-        border-radius: var(--r-radius-sm) !important;
-        transition: all 0.2s ease !important;
-        padding: 4px 10px !important;
-        background: rgba(255,255,255,0.6) !important;
-        backdrop-filter: blur(8px) !important;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.04) !important;
-    }
-    .pos-multi-carts-bar > div:hover {
-        transform: translateY(-1px) !important;
-        box-shadow: 0 4px 12px rgba(37,99,235,0.10) !important;
-        background: rgba(255,255,255,0.9) !important;
-    }
-    .pos-multi-carts-bar button[onclick*="posCreateNewCart"]:hover:not(:disabled) {
-        background: linear-gradient(135deg, #3B82F6, #2563EB) !important;
-        transform: translateY(-1px) !important;
-        box-shadow: 0 6px 16px rgba(37,99,235,0.35) !important;
-    }
-    .pos-products-panel {
-        background: rgba(255,255,255,0.92) !important;
-        backdrop-filter: blur(10px) !important;
-        -webkit-backdrop-filter: blur(10px) !important;
-        border-radius: 18px !important;
-        box-shadow: var(--r-shadow-card), inset 0 1px 0 rgba(255,255,255,0.8) !important;
-        border: none !important;
-        padding: 16px !important;
-    }
-    .pos-cart-panel {
-        background: rgba(255,255,255,0.92) !important;
-        backdrop-filter: blur(10px) !important;
-        -webkit-backdrop-filter: blur(10px) !important;
-        border-radius: 18px !important;
-        box-shadow: var(--r-shadow-card), inset 0 1px 0 rgba(255,255,255,0.8) !important;
-        border: none !important;
-        overflow: hidden !important;
-        transition: box-shadow 0.3s ease !important;
-    }
-    .pos-products-grid { display: grid !important; gap: 12px !important; padding: 0 !important; background: transparent !important; }
-    .pos-categories-grid { display: grid !important; gap: 12px !important; padding: 0 !important; background: transparent !important; }
-    .pos-product-card {
-        background: linear-gradient(135deg, #FFFFFF 0%, #FAFBFC 100%) !important;
-        border: none !important;
-        border-radius: 14px !important;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.06) !important;
-        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
-        cursor: pointer !important;
-        overflow: hidden !important;
-        padding: 12px 8px !important;
-        min-height: 190px !important;
-        max-height: 200px !important;
-        position: relative !important;
-    }
-    .pos-product-card:hover {
-        transform: translateY(-4px) !important;
-        box-shadow: 0 12px 28px rgba(37,99,235,0.18), 0 4px 10px rgba(37,99,235,0.10) !important;
-    }
-    .pos-product-card:active { transform: translateY(-1px) scale(0.98) !important; }
-    .pos-product-card.pos-out-of-stock { opacity: 0.45 !important; cursor: not-allowed !important; filter: grayscale(0.7) !important; }
-    .pos-product-img {
-        height: 85px !important;
-        width: 85px !important;
-        border-radius: 10px !important;
-        overflow: hidden !important;
-        background: linear-gradient(135deg, #F8FAFC 0%, #EFF6FF 100%) !important;
-        border: none !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        transition: transform 0.25s ease !important;
-    }
-    .pos-product-card:hover .pos-product-img { transform: scale(1.05) !important; }
-    .pos-product-img img { border-radius: 9px !important; width: 100% !important; height: 100% !important; object-fit: cover !important; }
-    .pos-product-name { color: var(--r-text) !important; font-weight: 700 !important; font-size: 0.85rem !important; line-height: 1.3 !important; letter-spacing: -0.2px !important; }
-    .pos-product-price { color: #2563EB !important; font-weight: 800 !important; font-size: 0.92rem !important; letter-spacing: -0.3px !important; }
-    .pos-promo-price { color: var(--r-red) !important; font-weight: 800 !important; font-size: 0.92rem !important; }
-    .pos-old-price { font-size: 0.70rem !important; color: var(--r-text-3) !important; }
-    .pos-category-card {
-        background: linear-gradient(135deg, #FFFFFF 0%, #FAFBFC 100%) !important;
-        border: none !important;
-        border-radius: 18px !important;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.06) !important;
-        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
-        overflow: hidden !important;
-    }
-    .pos-category-card:hover {
-        transform: translateY(-4px) !important;
-        box-shadow: 0 14px 32px rgba(37,99,235,0.18), 0 4px 10px rgba(37,99,235,0.08) !important;
-    }
-    .pos-category-card.active {
-        background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%) !important;
-        border: none !important;
-        color: #1D4ED8 !important;
-        box-shadow: 0 10px 28px rgba(37,99,235,0.30), 0 0 0 4px rgba(37,99,235,0.10) !important;
-    }
-    .pos-category-card .category-image { border-radius: 50% !important; box-shadow: 0 4px 12px rgba(0,0,0,0.08) !important; border: none !important; transition: transform 0.25s ease !important; }
-    .pos-category-card:hover .category-image { transform: scale(1.05) !important; }
-    .pos-category-card.active .category-image { box-shadow: 0 4px 16px rgba(37,99,235,0.30) !important; }
-    .pos-category-card .category-name { color: var(--r-text) !important; font-weight: 700 !important; letter-spacing: -0.2px !important; }
-    .pos-category-card.active .category-name { color: #1D4ED8 !important; }
-    .pos-category-card .category-count {
-        color: var(--r-text-2) !important;
-        font-weight: 600 !important;
-        background: #F1F5F9 !important;
-        padding: 2px 10px !important;
-        border-radius: 999px !important;
-        display: inline-block !important;
-        margin-top: 4px !important;
-        transition: background 0.2s ease !important;
-    }
-    .pos-category-card.active .category-count { background: #DBEAFE !important; color: #1D4ED8 !important; }
-    .pos-cart-header { background: linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 100%) !important; border: none !important; }
-    .pos-cart-header h3 i { color: var(--r-blue) !important; filter: drop-shadow(0 2px 4px rgba(37,99,235,0.35)) !important; }
-    .pos-cart-badge { background: linear-gradient(135deg, #3B82F6, #2563EB) !important; color: #fff !important; border-radius: 999px !important; font-weight: 700 !important; box-shadow: 0 2px 8px rgba(37,99,235,0.35) !important; }
-    .pos-cart-item {
-        background: rgba(255,255,255,0.9) !important;
-        backdrop-filter: blur(4px) !important;
-        border: none !important;
-        border-radius: 12px !important;
-        transition: all 0.2s ease !important;
-        box-shadow: 0 1px 2px rgba(0,0,0,0.03) !important;
-    }
-    .pos-cart-item:hover { box-shadow: 0 4px 12px rgba(37,99,235,0.10) !important; background: rgba(255,255,255,1) !important; }
-    .pos-qty-btn {
-        background: #F8FAFC !important;
-        border: none !important;
-        color: #64748B !important;
-        border-radius: var(--r-radius-sm) !important;
-        cursor: pointer !important;
-        display: inline-flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        width: 44px !important;
-        height: 44px !important;
-        min-width: 44px !important;
-        min-height: 44px !important;
-        font-size: 16px !important;
-        font-weight: 700 !important;
-        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
-        padding: 0 !important;
-    }
-    .pos-qty-btn:hover { background: linear-gradient(135deg, #3B82F6, #2563EB) !important; color: #fff !important; transform: scale(1.08) !important; box-shadow: 0 4px 12px rgba(37,99,235,0.35) !important; }
-    .pos-qty-btn:active { transform: scale(0.92) !important; }
-    .pos-qty-input {
-        border: none !important;
-        border-radius: var(--r-radius-sm) !important;
-        color: var(--r-text) !important;
-        font-weight: 700 !important;
-        text-align: center !important;
-        background: #F8FAFC !important;
-        width: 64px !important;
-        min-width: 64px !important;
-        height: 44px !important;
-        font-size: 16px !important;
-        padding: 6px 4px !important;
-        transition: all 0.2s ease !important;
-    }
-    .pos-qty-input:focus { outline: none !important; background: #FFFFFF !important; box-shadow: var(--r-glow) !important; }
-    .pos-remove-btn {
-        width: 44px !important;
-        height: 44px !important;
-        min-width: 44px !important;
-        min-height: 44px !important;
-        font-size: 16px !important;
-        display: inline-flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        padding: 0 !important;
-        background: #FEF2F2 !important;
-        color: var(--r-red) !important;
-        border: none !important;
-        border-radius: var(--r-radius-sm) !important;
-        cursor: pointer !important;
-        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
-    }
-    .pos-remove-btn:hover { background: var(--r-red) !important; color: #fff !important; transform: scale(1.08) !important; box-shadow: 0 4px 12px rgba(255,91,91,0.35) !important; }
-    .pos-remove-btn:active { transform: scale(0.92) !important; }
-    .pos-cart-total-row {
-        background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%) !important;
-        border: none !important;
-        border-radius: 12px !important;
-        box-shadow: inset 0 1px 0 rgba(255,255,255,0.6) !important;
-    }
-    .pos-cart-total-row span:first-child { color: #1E40AF !important; font-weight: 700 !important; text-transform: uppercase !important; letter-spacing: 0.5px !important; }
-    .pos-cart-total-row span:last-child { color: #1D4ED8 !important; font-weight: 800 !important; letter-spacing: -0.5px !important; font-size: 1.15rem !important; }
-    .pos-validate-btn, .pos-finalize-btn {
-        background: linear-gradient(135deg, #3B82F6 0%, #2563EB 50%, #1D4ED8 100%) !important;
-        color: #fff !important;
-        border: none !important;
-        border-radius: 14px !important;
-        font-weight: 700 !important;
-        box-shadow: 0 6px 18px rgba(37,99,235,0.35), inset 0 1px 0 rgba(255,255,255,0.20) !important;
-        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
-        cursor: pointer !important;
-        width: 100% !important;
-        min-height: 60px !important;
-        padding: 16px 20px !important;
-        font-size: 1.15rem !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        gap: 10px !important;
-        letter-spacing: 0.3px !important;
-        position: relative !important;
-        overflow: hidden !important;
-    }
-    .pos-validate-btn::before, .pos-finalize-btn::before {
-        content: '' !important;
-        position: absolute !important;
-        inset: 0 !important;
-        background: linear-gradient(135deg, transparent 0%, rgba(255,255,255,0.15) 50%, transparent 100%) !important;
-        transform: translateX(-100%) !important;
-        transition: transform 0.6s ease !important;
-    }
-    .pos-validate-btn:hover:not(:disabled)::before, .pos-finalize-btn:hover:not(:disabled)::before { transform: translateX(100%) !important; }
-    .pos-validate-btn:hover:not(:disabled), .pos-finalize-btn:hover:not(:disabled) {
-        background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 50%, #1E40AF 100%) !important;
-        transform: translateY(-2px) !important;
-        box-shadow: 0 10px 26px rgba(37,99,235,0.45), inset 0 1px 0 rgba(255,255,255,0.25) !important;
-    }
-    .pos-validate-btn:active:not(:disabled), .pos-finalize-btn:active:not(:disabled) { transform: scale(0.98) !important; }
-    .pos-validate-btn:disabled { background: #E5E7EB !important; color: var(--r-text-3) !important; box-shadow: none !important; cursor: not-allowed !important; }
-    .pos-payment-btn {
-        background: #F8FAFC !important;
-        border: none !important;
-        color: #64748B !important;
-        border-radius: 12px !important;
-        font-weight: 700 !important;
-        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
-        cursor: pointer !important;
-        min-height: 56px !important;
-        padding: 14px 16px !important;
-        font-size: 1rem !important;
-        display: inline-flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        gap: 6px !important;
-    }
-    .pos-payment-btn:hover:not(:disabled) { background: #F1F5F9 !important; color: #0F172A !important; transform: translateY(-1px) !important; }
-    .pos-payment-btn.active { background: linear-gradient(135deg, #3B82F6, #2563EB) !important; color: #fff !important; box-shadow: 0 6px 18px rgba(37,99,235,0.30) !important; }
-    #posCreditBtn.active { background: linear-gradient(135deg, #F59E0B, #D97706) !important; color: #fff !important; box-shadow: 0 6px 18px rgba(245,158,11,0.35) !important; }
-    #posPartielBtn.active { background: linear-gradient(135deg, #8B5CF6, #7C3AED) !important; color: #fff !important; box-shadow: 0 6px 18px rgba(139,92,246,0.35) !important; }
-    #posMicBtn { background: #FFFFFF !important; border: none !important; color: #64748B !important; transition: all 0.2s ease !important; box-shadow: 0 1px 3px rgba(0,0,0,0.06) !important; }
-    #posMicBtn:hover { background: linear-gradient(135deg, #3B82F6, #2563EB) !important; color: #fff !important; transform: scale(1.05) !important; box-shadow: 0 4px 12px rgba(37,99,235,0.30) !important; }
-    #posGeminiBtn { background: linear-gradient(135deg, #8B5CF6, #7C3AED) !important; border: none !important; color: #fff !important; box-shadow: 0 4px 12px rgba(139,92,246,0.30) !important; transition: all 0.2s ease !important; }
-    #posGeminiBtn:hover { background: linear-gradient(135deg, #7C3AED, #6D28D9) !important; transform: scale(1.05) !important; box-shadow: 0 6px 16px rgba(139,92,246,0.45) !important; }
-    #posTablesBtn, #posEnLigneBtn { background: #FFFFFF !important; border: none !important; color: #0F172A !important; border-radius: 999px !important; font-weight: 600 !important; transition: all 0.2s ease !important; box-shadow: 0 1px 3px rgba(0,0,0,0.06) !important; }
-    #posTablesBtn:hover, #posEnLigneBtn:hover { background: #EFF6FF !important; color: #2563EB !important; transform: translateY(-1px) !important; box-shadow: 0 4px 12px rgba(37,99,235,0.12) !important; }
-    #posTablesBtn span, #posEnLigneBtn span { background: linear-gradient(135deg, #EF4444, #DC2626) !important; color: #fff !important; border-radius: 999px !important; font-weight: 700 !important; box-shadow: 0 1px 3px rgba(239,68,68,0.35) !important; }
-    #posToggleToolsBtn { background: rgba(255,255,255,0.9) !important; color: var(--r-text) !important; border: none !important; border-radius: 999px !important; font-weight: 600 !important; box-shadow: 0 1px 3px rgba(0,0,0,0.06) !important; transition: all 0.2s ease !important; }
-    #posToggleToolsBtn:hover { background: #F8FAFC !important; transform: translateY(-1px) !important; }
-    .pos-products-grid::-webkit-scrollbar, .pos-cart-items::-webkit-scrollbar, .pos-payment-form::-webkit-scrollbar { width: 8px; height: 8px; }
-    .pos-products-grid::-webkit-scrollbar-track, .pos-cart-items::-webkit-scrollbar-track, .pos-payment-form::-webkit-scrollbar-track { background: transparent; border-radius: 4px; }
-    .pos-products-grid::-webkit-scrollbar-thumb, .pos-cart-items::-webkit-scrollbar-thumb, .pos-payment-form::-webkit-scrollbar-thumb { background: linear-gradient(135deg, #CBD5E1, #94A3B8) !important; border-radius: 4px; }
-    .pos-products-grid::-webkit-scrollbar-thumb:hover, .pos-cart-items::-webkit-scrollbar-thumb:hover, .pos-payment-form::-webkit-scrollbar-thumb:hover { background: linear-gradient(135deg, #94A3B8, #64748B) !important; }
-    .pos-cart-items { min-height: 280px !important; max-height: none !important; }
-    @media (max-width: 700px) {
-        .pos-cart-items { min-height: 220px !important; max-height: none !important; }
-        .pos-product-card { min-height: 145px !important; max-height: 170px !important; padding: 10px 6px !important; border-radius: 12px !important; }
-        .pos-product-img { height: 70px !important; width: 70px !important; margin-bottom: 6px !important; }
-        .pos-product-price, .pos-promo-price { font-size: 13px !important; font-weight: 800 !important; }
-        .pos-product-name { font-size: 11px !important; font-weight: 600 !important; }
-        .pos-qty-btn, .pos-remove-btn { width: 40px !important; height: 40px !important; min-width: 40px !important; min-height: 40px !important; font-size: 14px !important; }
-        .pos-qty-input { width: 56px !important; min-width: 56px !important; height: 40px !important; font-size: 14px !important; }
-        .pos-validate-btn, .pos-finalize-btn { min-height: 54px !important; font-size: 1.05rem !important; }
-        .pos-payment-btn { min-height: 50px !important; font-size: 0.95rem !important; }
-        .pos-products-grid { gap: 8px !important; }
-        .pos-categories-grid { gap: 8px !important; }
-    }
-    `;
-    document.head.appendChild(styles);
-    console.log('🚀 [POS] Style ASTRONAUTE injecté');
-})();
-
-(function posScrollTopButtonFixed() {
-    var STYLE_ID = 'pos-scroll-top-fixed-style';
-    var BTN_ID = 'posScrollTopFixedBtn';
-    if (!document.getElementById(STYLE_ID)) {
-        var style = document.createElement('style');
-        style.id = STYLE_ID;
-        style.textContent = `
-        #${BTN_ID} {
-            position: fixed !important;
-            top: 12px !important;
-            right: 12px !important;
-            width: 52px !important;
-            height: 52px !important;
-            border-radius: 50% !important;
-            background: linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%) !important;
-            color: #FFFFFF !important;
-            border: 2px solid #FFFFFF !important;
-            font-size: 20px !important;
-            cursor: pointer !important;
-            display: none;
-            align-items: center !important;
-            justify-content: center !important;
-            box-shadow: 0 6px 18px rgba(37,99,235,0.55), 0 3px 8px rgba(0,0,0,0.20), 0 0 0 3px rgba(59,130,246,0.25) !important;
-            z-index: 2147483647 !important;
-            transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease !important;
-            opacity: 0;
-        }
-        #${BTN_ID}.visible { display: flex !important; opacity: 1; }
-        #${BTN_ID}:hover {
-            transform: scale(1.10) !important;
-            box-shadow: 0 8px 24px rgba(37,99,235,0.65), 0 4px 10px rgba(0,0,0,0.25), 0 0 0 3px rgba(59,130,246,0.35) !important;
-        }
-        #${BTN_ID}:active { transform: scale(0.94) !important; }
-        @media (max-width: 768px) {
-            #${BTN_ID} { top: 8px !important; right: 8px !important; width: 48px !important; height: 48px !important; font-size: 17px !important; }
-        }
-        @media (max-width: 380px) {
-            #${BTN_ID} { top: 6px !important; right: 6px !important; width: 44px !important; height: 44px !important; font-size: 16px !important; }
-        }
-        `;
-        document.head.appendChild(style);
-    }
-    var btn = document.getElementById(BTN_ID);
-    if (!btn) {
-        btn = document.createElement('button');
-        btn.id = BTN_ID;
-        btn.type = 'button';
-        btn.setAttribute('aria-label', 'Remonter en haut');
-        btn.innerHTML = '<i class="fas fa-arrow-up"></i>';
-        document.body.appendChild(btn);
-    }
-    function getScrollTop() {
-        var max = 0;
-        var dc = document.getElementById('dynamicContent');
-        if (dc) max = Math.max(max, dc.scrollTop || 0);
-        var main = document.querySelector('.main-content');
-        if (main) max = Math.max(max, main.scrollTop || 0);
-        max = Math.max(max, window.scrollY || window.pageYOffset || 0);
-        max = Math.max(max, (document.scrollingElement || document.documentElement).scrollTop || 0);
-        max = Math.max(max, document.body.scrollTop || 0);
-        return max;
-    }
-    function updateVisibility() {
-        if (getScrollTop() > 100) { btn.classList.add('visible'); }
-        else { btn.classList.remove('visible'); }
-    }
-    function scrollToTop() {
-        var targets = [
-            document.getElementById('dynamicContent'),
-            document.querySelector('.main-content'),
-            document.querySelector('.content-area'),
-            document.querySelector('.page-content'),
-            document.querySelector('.pos-container'),
-            document.querySelector('.pos-row'),
-            document.querySelector('.pos-products-panel'),
-            document.querySelector('.pos-cart-panel'),
-            document.scrollingElement || document.documentElement,
-            document.body
-        ];
-        targets.forEach(function(el) {
-            if (!el) return;
-            try {
-                el.scrollTop = 0;
-                if (typeof el.scrollTo === 'function') { el.scrollTo({ top: 0, left: 0, behavior: 'smooth' }); }
-            } catch(e) { try { el.scrollTop = 0; } catch(e2) {} }
-        });
-        try { window.scrollTo({ top: 0, left: 0, behavior: 'smooth' }); }
-        catch(e) { window.scrollTo(0, 0); }
-        try { window.pageYOffset = 0; } catch(e) {}
-        try { document.documentElement.scrollTop = 0; } catch(e) {}
-        try { document.body.scrollTop = 0; } catch(e) {}
-        document.querySelectorAll('.pos-cart-items, .pos-products-grid, .pos-payment-form, #posPanierContainer').forEach(function(el) {
-            try {
-                el.scrollTop = 0;
-                if (typeof el.scrollTo === 'function') { el.scrollTo({ top: 0, left: 0, behavior: 'smooth' }); }
-            } catch(e) {}
-        });
-        setTimeout(function() {
-            try { window.scrollTo(0, 0); } catch(e) {}
-            try { document.documentElement.scrollTop = 0; } catch(e) {}
-            try { document.body.scrollTop = 0; } catch(e) {}
-            var dc = document.getElementById('dynamicContent'); if (dc) dc.scrollTop = 0;
-            var main = document.querySelector('.main-content'); if (main) main.scrollTop = 0;
-            var mc = document.querySelector('.pos-container'); if (mc) mc.scrollTop = 0;
-        }, 500);
-    }
-    if (!btn.dataset.bound) {
-        btn.addEventListener('click', scrollToTop);
-        btn.dataset.bound = '1';
-    }
-    function attachScrollListeners() {
-        window.addEventListener('scroll', updateVisibility, { passive: true, capture: true });
-        document.addEventListener('scroll', updateVisibility, { passive: true, capture: true });
-        var targets = [
-            document.getElementById('dynamicContent'),
-            document.querySelector('.main-content'),
-            document.querySelector('.content-area'),
-            document.querySelector('.page-content'),
-            document.body
-        ];
-        targets.forEach(function(el) {
-            if (el && !el.dataset.posScrollBound) {
-                el.addEventListener('scroll', updateVisibility, { passive: true, capture: true });
-                el.dataset.posScrollBound = '1';
-            }
-        });
-    }
-    attachScrollListeners();
-    var observer = new MutationObserver(function() {
-        attachScrollListeners();
-        if (btn.parentElement !== document.body) { document.body.appendChild(btn); }
-        updateVisibility();
-    });
-    observer.observe(document.body, { childList: true, subtree: true });
-    setInterval(function() { attachScrollListeners(); updateVisibility(); }, 500);
-    setTimeout(updateVisibility, 100);
-    updateVisibility();
-    console.log('✅ [POS] Bouton flèche ↑ corrigé');
-})();
-
-(function hidePageHeaderOnMobile() {
-    var STYLE_ID = 'pos-hide-pageheader-mobile';
-    if (document.getElementById(STYLE_ID)) return;
-    var s = document.createElement('style');
-    s.id = STYLE_ID;
-    s.textContent = `
-    @media (max-width: 700px) {
-        .page-header, #pageHeader, header.page-header, .page-header-wrapper, #pageHeaderWrapper {
-            display: none !important; visibility: hidden !important; height: 0 !important; min-height: 0 !important; max-height: 0 !important;
-            padding: 0 !important; margin: 0 !important; border: none !important; overflow: hidden !important;
-        }
-        .pos-container { margin-top: 0 !important; padding-top: 6px !important; }
-        #dynamicContent { padding-top: 0 !important; margin-top: 0 !important; }
-        body { padding-top: 0 !important; margin-top: 0 !important; }
-    }
-    `;
-    document.head.appendChild(s);
-    console.log('✅ [POS] page-header supprimé sur mobile');
-})();
-
-(function posAgrandirZoneMobile() {
-    var STYLE_ID = 'pos-agrandir-zone-mobile';
-    if (document.getElementById(STYLE_ID)) return;
-    var s = document.createElement('style');
-    s.id = STYLE_ID;
-    s.textContent = `
-    @media (max-width: 700px) {
-        .page-header, #pageHeader, header.page-header, .page-header-wrapper, #pageHeaderWrapper {
-            display: none !important; height: 0 !important; min-height: 0 !important; max-height: 0 !important;
-            padding: 0 !important; margin: 0 !important; overflow: hidden !important;
-        }
-        .main-content { padding-left: 0 !important; padding-right: 0 !important; padding-top: 4px !important; }
-        #dynamicContent { padding-left: 0 !important; padding-right: 0 !important; padding-top: 0 !important; margin-top: 0 !important; }
-        .pos-container { padding-left: 0 !important; padding-right: 0 !important; padding-top: 0 !important; margin-top: 0 !important; gap: 4px !important; }
-        .pos-row { padding-left: 0 !important; padding-right: 0 !important; gap: 4px !important; }
-        .pos-products-panel, .pos-cart-panel { width: 100% !important; max-width: 100% !important; min-width: 100% !important; padding-left: 3px !important; padding-right: 3px !important; border-radius: 10px !important; }
-        .pos-products-panel { max-height: 65vh !important; min-height: 350px !important; }
-        .pos-products-grid { gap: 5px !important; padding: 2px !important; }
-        .pos-categories-grid { gap: 5px !important; padding: 2px !important; }
-        .pos-cart-items { min-height: 240px !important; padding-left: 6px !important; padding-right: 6px !important; }
-        body { padding-top: 0 !important; margin-top: 0 !important; }
-    }
-    `;
-    document.head.appendChild(s);
-    console.log('✅ [POS] Zone mobile agrandie');
-})();
-
-console.log('🚀 E-SOLUTION - POS V8 (Tables intégrées)');
-console.log('✅ Commandes tables : lecture Firestore + affichage + encaissement');
-console.log('✅ Listener temps réel : nouvelles commandes détectées automatiquement');
-console.log('✅ Tous les correctifs v1→v7 conservés');
+    var modalHtml = '<div style="padding:10px;"><h3 style="margin-bottom
