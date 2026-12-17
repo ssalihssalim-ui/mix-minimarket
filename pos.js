@@ -39,7 +39,6 @@
 // 🆕 v14 : Tables & En ligne EN HAUT de la page (barre multi-paniers)
 // 🆕 v15 : Cartes catégories plus hautes + nom 2 lignes + détection mode PC classique
 // 🆕 v16 : Tables & En ligne → icônes seules (sans texte)
-// 🆕 v17 : Tables/En ligne dans pos-steps-nav + étapes 1/2 cachées + hauteurs cartes ajustées + fond blanc sans bordure
 
 var posCart = [];
 var posStep = 1;
@@ -739,22 +738,18 @@ if (ordreA !== ordreB) return ordreA - ordreB;
 return (a.nom || '').localeCompare(b.nom || '');
 });
 
-// 🆕 v17 : Hauteurs légèrement diminuées (nom reste sur 2 lignes)
 var imgSize, cardMinHeight, cardMaxHeight, folderSize, nameSize, countSize;
 
 if (isPCClassique) {
-    // PC classique : 225-265px (avant: 270-320)
-    imgSize='145px'; cardMinHeight='225px'; cardMaxHeight='265px';
-    folderSize='68px'; nameSize='17px'; countSize='13px';
+    imgSize='150px'; cardMinHeight='270px'; cardMaxHeight='320px';
+    folderSize='70px'; nameSize='17px'; countSize='13px';
 } else {
     if (window.innerWidth < 400) {
-        // <400 : 100-115px (avant: 115-135)
-        imgSize='55px'; cardMinHeight='100px'; cardMaxHeight='115px';
+        imgSize='55px'; cardMinHeight='115px'; cardMaxHeight='135px';
         folderSize='26px'; nameSize='10px'; countSize='9px';
     } else {
-        // Mobile : 120-140px (avant: 140-165)
-        imgSize='68px'; cardMinHeight='120px'; cardMaxHeight='140px';
-        folderSize='32px'; nameSize='12px'; countSize='10px';
+        imgSize='70px'; cardMinHeight='140px'; cardMaxHeight='165px';
+        folderSize='34px'; nameSize='12px'; countSize='10px';
     }
 }
 
@@ -766,13 +761,13 @@ var imgContent = '';
 if (cat.imageBase64) imgContent = '<img src="' + escapeHtml(cat.imageBase64) + '" loading="lazy" alt="' + escapeHtml(cat.nom) + '" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">';
 else imgContent = '<i class="fas fa-folder" style="font-size:' + folderSize + ';color:#2563EB;"></i>';
 
-var cardStyle = 'min-height:' + cardMinHeight + ';max-height:' + cardMaxHeight + ';padding:10px 8px;border-radius:14px;border:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;background:#FFFFFF;cursor:pointer;transition:all 0.2s cubic-bezier(0.4, 0, 0.2, 1);gap:4px;box-shadow:0 1px 3px rgba(0,0,0,0.06);';
+var cardStyle = 'min-height:' + cardMinHeight + ';max-height:' + cardMaxHeight + ';padding:12px 10px;border-radius:14px;border:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;background:#FFFFFF;cursor:pointer;transition:all 0.2s cubic-bezier(0.4, 0, 0.2, 1);gap:6px;box-shadow:0 1px 3px rgba(0,0,0,0.06);';
 
-var imgStyle = 'width:' + imgSize + ';height:' + imgSize + ';border-radius:50%;overflow:hidden;flex-shrink:0;background:#F7F8FA;display:flex;align-items:center;justify-content:center;margin-bottom:3px;border:none;';
+var imgStyle = 'width:' + imgSize + ';height:' + imgSize + ';border-radius:50%;overflow:hidden;flex-shrink:0;background:#F7F8FA;display:flex;align-items:center;justify-content:center;margin-bottom:4px;border:none;';
 
 var nameStyle = 'font-size:' + nameSize + ';font-weight:700;text-align:center;overflow:visible;text-overflow:clip;white-space:normal;word-break:break-word;max-width:100%;color:#1A1D1F;margin-top:2px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:2.6em;';
 
-var countStyle = 'font-size:' + countSize + ';color:#9A9FA5;font-weight:500;display:block;margin-top:0px;';
+var countStyle = 'font-size:' + countSize + ';color:#9A9FA5;font-weight:500;display:block;margin-top:2px;';
 
 html += '<div class="pos-category-card" data-cat-name="' + escapeHtml(cat.nom) + '" style="' + cardStyle + '" onclick="selectionnerCategorie(\'' + escapeHtml(cat.nom).replace(/'/g, "\\'") + '\')">' +
 '<div style="' + imgStyle + '">' + imgContent + '</div>' +
@@ -1197,21 +1192,13 @@ var stepActiveShadow = '0 4px 14px rgba(37, 99, 235, 0.4), 0 2px 4px rgba(37,99,
 var stepInactiveShadow = '0 1px 2px rgba(0,0,0,0.03), 0 1px 3px rgba(0,0,0,0.02)';
 var stepSize = isMobileLayout ? '14px' : '16px';
 
-// 🆕 v17 : Les étapes 1/2 sont CACHÉES (display:none) mais le conteneur reste
-// Tables & En ligne sont déplacés ICI, alignés à droite
-var stepIndicator = '<div class="pos-steps-nav" style="display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:0;background:transparent;border:none;box-shadow:none;margin-bottom:8px;position:relative;min-height:44px;">' +
-'<div class="pos-step ' + (posStep === 1 ? 'active' : '') + '" onclick="posNaviguerEtape(1)" style="display:none !important;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;cursor:pointer;font-weight:600;font-size:'+stepSize+';background:' + (posStep === 1 ? '#2563EB' : '#FFFFFF') + ';color:' + (posStep === 1 ? '#FFFFFF' : '#6F767E') + ';border:none;">' +
+var stepIndicator = '<div class="pos-steps-nav" style="display:flex;justify-content:center;gap:8px;padding:0;background:transparent;border:none;box-shadow:none;margin-bottom:8px;">' +
+'<div class="pos-step ' + (posStep === 1 ? 'active' : '') + '" onclick="posNaviguerEtape(1)" style="display:flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;cursor:pointer;font-weight:600;font-size:'+stepSize+';transition:all 0.2s ease;background:' + (posStep === 1 ? '#2563EB' : '#FFFFFF') + ';color:' + (posStep === 1 ? '#FFFFFF' : '#6F767E') + ';border:none;box-shadow:' + (posStep === 1 ? stepActiveShadow : stepInactiveShadow) + ';">' +
 '<span style="width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:' + (posStep === 1 ? 'rgba(255,255,255,0.28)' : '#F7F8FA') + ';color:' + (posStep === 1 ? '#FFFFFF' : '#9A9FA5') + ';">1</span>' +
 '<span>Panier</span></div>' +
-'<div class="pos-step ' + (posStep === 2 ? 'active' : '') + '" onclick="posNaviguerEtape(2)" style="display:none !important;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;cursor:pointer;font-weight:600;font-size:'+stepSize+';background:' + (posStep === 2 ? '#2563EB' : '#FFFFFF') + ';color:' + (posStep === 2 ? '#FFFFFF' : '#6F767E') + ';border:none;">' +
+'<div class="pos-step ' + (posStep === 2 ? 'active' : '') + '" onclick="posNaviguerEtape(2)" style="display:flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;cursor:pointer;font-weight:600;font-size:'+stepSize+';transition:all 0.2s ease;background:' + (posStep === 2 ? '#2563EB' : '#FFFFFF') + ';color:' + (posStep === 2 ? '#FFFFFF' : '#6F767E') + ';border:none;box-shadow:' + (posStep === 2 ? stepActiveShadow : stepInactiveShadow) + ';">' +
 '<span style="width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:' + (posStep === 2 ? 'rgba(255,255,255,0.28)' : '#F7F8FA') + ';color:' + (posStep === 2 ? '#FFFFFF' : '#9A9FA5') + ';">2</span>' +
-'<span>Paiement</span></div>' +
-// Tables + En ligne dans la même ligne (à droite)
-(!window.posIsClientMode ?
-'<button id="posTablesBtn" onclick="posAfficherCommandesTables()" title="Commandes Tables" style="position:relative;background:linear-gradient(135deg,#3B82F6,#2563EB);color:#fff;border:none;border-radius:14px;width:44px;height:44px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(37,99,235,0.35);"><i class="fas fa-utensils" style="font-size:18px;"></i><span style="position:absolute;top:-8px;right:-8px;min-width:26px;height:26px;padding:0 7px;border-radius:999px;background:linear-gradient(135deg,#EF4444,#DC2626);color:#fff;font-size:14px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;border:2px solid #FFFFFF;box-shadow:0 4px 12px rgba(239,68,68,0.55);line-height:1;">' + posCommandesTablesCount + '</span></button>' +
-'<button id="posEnLigneBtn" onclick="navigateTo(\'commandes\')" title="Commandes en ligne" style="position:relative;background:#FFFFFF;color:#2563EB;border:none;border-radius:14px;width:44px;height:44px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(15,23,42,0.08);"><i class="fas fa-globe" style="font-size:18px;"></i><span style="position:absolute;top:-8px;right:-8px;min-width:26px;height:26px;padding:0 7px;border-radius:999px;background:linear-gradient(135deg,#EF4444,#DC2626);color:#fff;font-size:14px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;border:2px solid #FFFFFF;box-shadow:0 4px 12px rgba(239,68,68,0.55);line-height:1;">' + posCommandesEnLigneCount + '</span></button>'
-: '') +
-'</div>';
+'<span>Paiement</span></div></div>';
 
 var multiCartBar = '<div class="pos-multi-carts-bar">';
 var cartCount = Object.keys(posMultiCarts).length;
@@ -1243,6 +1230,14 @@ multiCartBar += '</div>';
 var grandTotal = posGetTotalAllCarts();
 multiCartBar += '<span style="font-size:12px;color:#9A9FA5;margin-left:auto;">Total: ' + grandTotal.toFixed(2) + ' MAD</span>';
 if (cartKeys.length > 1) multiCartBar += '<button onclick="posResetAllCarts()" style="background:#FF5B5B;color:#fff;border:none;border-radius:10px;padding:4px 10px;font-size:11px;cursor:pointer;">🗑️ Tout</button>';
+
+// ✅ v16 : Tables & En ligne EN HAUT — ICÔNES SEULES (sans texte)
+if (!window.posIsClientMode) {
+    multiCartBar += '<button id="posTablesBtn" onclick="posAfficherCommandesTables()" title="Commandes Tables" style="position:relative;background:linear-gradient(135deg,#3B82F6,#2563EB);color:#fff;border:none;border-radius:14px;width:44px;height:44px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(37,99,235,0.35);margin-left:6px;"><i class="fas fa-utensils" style="font-size:18px;"></i><span style="position:absolute;top:-8px;right:-8px;min-width:26px;height:26px;padding:0 7px;border-radius:999px;background:linear-gradient(135deg,#EF4444,#DC2626);color:#fff;font-size:14px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;border:2px solid #FFFFFF;box-shadow:0 4px 12px rgba(239,68,68,0.55);line-height:1;">' + posCommandesTablesCount + '</span></button>';
+
+    multiCartBar += '<button id="posEnLigneBtn" onclick="navigateTo(\'commandes\')" title="Commandes en ligne" style="position:relative;background:#FFFFFF;color:#2563EB;border:none;border-radius:14px;width:44px;height:44px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(15,23,42,0.08);margin-left:6px;"><i class="fas fa-globe" style="font-size:18px;"></i><span style="position:absolute;top:-8px;right:-8px;min-width:26px;height:26px;padding:0 7px;border-radius:999px;background:linear-gradient(135deg,#EF4444,#DC2626);color:#fff;font-size:14px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;border:2px solid #FFFFFF;box-shadow:0 4px 12px rgba(239,68,68,0.55);line-height:1;">' + posCommandesEnLigneCount + '</span></button>';
+}
+
 multiCartBar += '</div>';
 
 var productPanelDisplay = (posStep === 2) ? 'display:none;' : '';
@@ -1258,7 +1253,7 @@ var toggleToolsBtnHtml = '';
 var toolsDisplay = 'flex';
 var cartItemsMinHeight = isMobileLayout ? '220px' : '280px';
 
-var h='<div class="pos-container' + (posStep===2 ? ' pos-container-full' : '') + '" style="display:flex;flex-direction:column;gap:'+(isMobileLayout?'6px':'10px')+';height:auto;padding-bottom:'+(isMobileLayout?'60px':'30px')+';padding-left:0;padding-right:0;background:#FFFFFF !important;">' +
+var h='<div class="pos-container' + (posStep===2 ? ' pos-container-full' : '') + '" style="display:flex;flex-direction:column;gap:'+(isMobileLayout?'6px':'10px')+';height:auto;padding-bottom:'+(isMobileLayout?'60px':'30px')+';padding-left:0;padding-right:0;">' +
 stepIndicator + multiCartBar +
 '<div class="pos-row" style="display:flex;flex-direction:column;gap:8px;width:100%;height:auto;">' +
 '<div class="pos-products-panel" style="' + productPanelDisplay + ' padding:'+panelPadding+'; width:100%; max-width:100%; margin:0; background:#FFFFFF; border-radius:14px; box-shadow:0 1px 3px rgba(0,0,0,0.06); border:none; display:flex; flex-direction:column; height:auto; overflow:visible; min-height:'+(isMobileLayout?'300px':'350px')+'; max-height:'+(isMobileLayout?'55vh':'80vh')+'; flex:8;">' +
@@ -2066,8 +2061,13 @@ window.posAddMultipleProductsToCart = posAddMultipleProductsToCart;
         --r-glow: 0 0 0 4px rgba(37,99,235,0.12);
     }
     .pos-container {
-        background: #FFFFFF !important;
-        background-image: none !important;
+        background:
+            radial-gradient(circle at 20% 10%, rgba(59,130,246,0.05) 0%, transparent 40%),
+            radial-gradient(circle at 80% 90%, rgba(139,92,246,0.04) 0%, transparent 40%),
+            #F7F8FA !important;
+        background-image:
+            radial-gradient(circle at 20% 10%, rgba(59,130,246,0.05) 0%, transparent 40%),
+            radial-gradient(circle at 80% 90%, rgba(139,92,246,0.04) 0%, transparent 40%) !important;
         padding: 16px !important;
         border-radius: 0 !important;
         min-height: calc(100vh - 60px) !important;
@@ -2081,7 +2081,7 @@ window.posAddMultipleProductsToCart = posAddMultipleProductsToCart;
         align-items: center !important;
         gap: 8px !important;
         padding: 10px 14px !important;
-        background: #FFFFFF !important;
+        background: rgba(255,255,255,0.72) !important;
         backdrop-filter: blur(14px) saturate(180%) !important;
         -webkit-backdrop-filter: blur(14px) saturate(180%) !important;
         border-radius: var(--r-radius) !important;
@@ -2108,7 +2108,7 @@ window.posAddMultipleProductsToCart = posAddMultipleProductsToCart;
         box-shadow: 0 6px 16px rgba(37,99,235,0.35) !important;
     }
     .pos-products-panel {
-        background: #FFFFFF !important;
+        background: rgba(255,255,255,0.92) !important;
         backdrop-filter: blur(10px) !important;
         -webkit-backdrop-filter: blur(10px) !important;
         border-radius: 18px !important;
@@ -2117,7 +2117,7 @@ window.posAddMultipleProductsToCart = posAddMultipleProductsToCart;
         padding: 16px !important;
     }
     .pos-cart-panel {
-        background: #FFFFFF !important;
+        background: rgba(255,255,255,0.92) !important;
         backdrop-filter: blur(10px) !important;
         -webkit-backdrop-filter: blur(10px) !important;
         border-radius: 18px !important;
@@ -2129,7 +2129,7 @@ window.posAddMultipleProductsToCart = posAddMultipleProductsToCart;
     .pos-products-grid { display: grid !important; gap: 12px !important; padding: 0 !important; background: transparent !important; }
     .pos-categories-grid { display: grid !important; gap: 12px !important; padding: 0 !important; background: transparent !important; }
     .pos-product-card {
-        background: #FFFFFF !important;
+        background: linear-gradient(135deg, #FFFFFF 0%, #FAFBFC 100%) !important;
         border: none !important;
         border-radius: 14px !important;
         box-shadow: 0 1px 3px rgba(0,0,0,0.06) !important;
@@ -2166,7 +2166,7 @@ window.posAddMultipleProductsToCart = posAddMultipleProductsToCart;
     .pos-promo-price { color: var(--r-red) !important; font-weight: 800 !important; font-size: 0.92rem !important; }
     .pos-old-price { font-size: 0.70rem !important; color: var(--r-text-3) !important; }
     .pos-category-card {
-        background: #FFFFFF !important;
+        background: linear-gradient(135deg, #FFFFFF 0%, #FAFBFC 100%) !important;
         border: none !important;
         border-radius: 18px !important;
         box-shadow: 0 1px 3px rgba(0,0,0,0.06) !important;
@@ -2199,18 +2199,18 @@ window.posAddMultipleProductsToCart = posAddMultipleProductsToCart;
         transition: background 0.2s ease !important;
     }
     .pos-category-card.active .category-count { background: #DBEAFE !important; color: #1D4ED8 !important; }
-    .pos-cart-header { background: #FFFFFF !important; border: none !important; }
+    .pos-cart-header { background: linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 100%) !important; border: none !important; }
     .pos-cart-header h3 i { color: var(--r-blue) !important; filter: drop-shadow(0 2px 4px rgba(37,99,235,0.35)) !important; }
     .pos-cart-badge { background: linear-gradient(135deg, #3B82F6, #2563EB) !important; color: #fff !important; border-radius: 999px !important; font-weight: 700 !important; box-shadow: 0 2px 8px rgba(37,99,235,0.35) !important; }
     .pos-cart-item {
-        background: #FFFFFF !important;
+        background: rgba(255,255,255,0.9) !important;
         backdrop-filter: blur(4px) !important;
         border: none !important;
         border-radius: 12px !important;
         transition: all 0.2s ease !important;
         box-shadow: 0 1px 2px rgba(0,0,0,0.03) !important;
     }
-    .pos-cart-item:hover { box-shadow: 0 4px 12px rgba(37,99,235,0.10) !important; background: #FFFFFF !important; }
+    .pos-cart-item:hover { box-shadow: 0 4px 12px rgba(37,99,235,0.10) !important; background: rgba(255,255,255,1) !important; }
     .pos-qty-btn {
         background: #F8FAFC !important;
         border: none !important;
@@ -2337,6 +2337,8 @@ window.posAddMultipleProductsToCart = posAddMultipleProductsToCart;
     #posTablesBtn, #posEnLigneBtn { background: #FFFFFF !important; border: none !important; color: #0F172A !important; border-radius: 999px !important; font-weight: 600 !important; transition: all 0.2s ease !important; box-shadow: 0 1px 3px rgba(0,0,0,0.06) !important; }
     #posTablesBtn:hover, #posEnLigneBtn:hover { background: #EFF6FF !important; color: #2563EB !important; transform: translateY(-1px) !important; box-shadow: 0 4px 12px rgba(37,99,235,0.12) !important; }
     #posTablesBtn span, #posEnLigneBtn span { background: linear-gradient(135deg, #EF4444, #DC2626) !important; color: #fff !important; border-radius: 999px !important; font-weight: 700 !important; box-shadow: 0 1px 3px rgba(239,68,68,0.35) !important; }
+    #posToggleToolsBtn { background: rgba(255,255,255,0.9) !important; color: var(--r-text) !important; border: none !important; border-radius: 999px !important; font-weight: 600 !important; box-shadow: 0 1px 3px rgba(0,0,0,0.06) !important; transition: all 0.2s ease !important; }
+    #posToggleToolsBtn:hover { background: #F8FAFC !important; transform: translateY(-1px) !important; }
     .pos-products-grid::-webkit-scrollbar, .pos-cart-items::-webkit-scrollbar, .pos-payment-form::-webkit-scrollbar { width: 8px; height: 8px; }
     .pos-products-grid::-webkit-scrollbar-track, .pos-cart-items::-webkit-scrollbar-track, .pos-payment-form::-webkit-scrollbar-track { background: transparent; border-radius: 4px; }
     .pos-products-grid::-webkit-scrollbar-thumb, .pos-cart-items::-webkit-scrollbar-thumb, .pos-payment-form::-webkit-scrollbar-thumb { background: linear-gradient(135deg, #CBD5E1, #94A3B8) !important; border-radius: 4px; }
@@ -2548,7 +2550,7 @@ window.posAddMultipleProductsToCart = posAddMultipleProductsToCart;
 })();
 
 // ============================================================
-// 🎨 STYLE 2026 MODERNE — FOND BLANC SANS BORDURE
+// 🎨 STYLE 2026 MODERNE + v15 ajustements catégories
 // ============================================================
 (function injectPos2026Modern() {
     var STYLE_ID = 'pos-2026-modern';
@@ -2583,13 +2585,15 @@ window.posAddMultipleProductsToCart = posAddMultipleProductsToCart;
         --p-red: #EF4444;
         --p-green: #10B981;
         --p-amber: #F59E0B;
-        --p-bg: #FFFFFF;
+        --p-bg: #F0F6FF;
         --p-card: #FFFFFF;
         --p-line: #DBEAFE;
         font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
         color: var(--p-ink) !important;
-        background: #FFFFFF !important;
-        background-image: none !important;
+        background:
+            radial-gradient(1200px 600px at 5% -10%, rgba(59,130,246,0.14), transparent 60%),
+            radial-gradient(1000px 500px at 100% 100%, rgba(139,92,246,0.12), transparent 60%),
+            linear-gradient(135deg, #F0F6FF 0%, #F8FAFF 100%) !important;
         letter-spacing: -0.01em !important;
         gap: 22px !important;
         padding: 20px !important;
@@ -2603,17 +2607,17 @@ window.posAddMultipleProductsToCart = posAddMultipleProductsToCart;
     .pos-container .pos-cart-item { padding: 16px 14px !important; margin-bottom: 0 !important; gap: 10px !important; border-radius: 16px !important; }
     .pos-container .pos-step { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important; font-weight: 800 !important; padding: 14px 28px !important; border-radius: 999px !important; transition: all 0.28s cubic-bezier(0.4,0,0.2,1) !important; position: relative !important; }
     .pos-container .pos-step.active { background: linear-gradient(135deg, #3B82F6 0%, #2563EB 50%, #1D4ED8 100%) !important; color: #fff !important; box-shadow: 0 10px 28px rgba(37,99,235,0.50), 0 2px 6px rgba(29,78,216,0.30), inset 0 1px 0 rgba(255,255,255,0.35) !important; transform: translateY(-2px) !important; }
-    .pos-container .pos-step:not(.active) { background: #FFFFFF !important; color: var(--p-ink-3) !important; box-shadow: 0 4px 12px rgba(15,23,42,0.06), inset 0 1px 0 rgba(255,255,255,0.95) !important; }
+    .pos-container .pos-step:not(.active) { background: rgba(255,255,255,0.92) !important; color: var(--p-ink-3) !important; box-shadow: 0 4px 12px rgba(15,23,42,0.06), inset 0 1px 0 rgba(255,255,255,0.95) !important; }
     .pos-container .pos-step:not(.active):hover { background: #FFFFFF !important; color: var(--p-blue) !important; transform: translateY(-2px) !important; box-shadow: 0 10px 24px rgba(37,99,235,0.18) !important; }
-    .pos-container .pos-multi-carts-bar { background: #FFFFFF !important; backdrop-filter: blur(22px) saturate(180%) !important; -webkit-backdrop-filter: blur(22px) saturate(180%) !important; border-radius: 22px !important; border: none !important; box-shadow: 0 12px 32px rgba(37,99,235,0.10), inset 0 1px 0 rgba(255,255,255,0.95) !important; }
-    .pos-container .pos-multi-carts-bar > div { border-radius: 14px !important; padding: 10px 16px !important; transition: all 0.22s ease !important; background: #FFFFFF !important; box-shadow: 0 2px 8px rgba(15,23,42,0.05), inset 0 1px 0 rgba(255,255,255,0.9) !important; }
+    .pos-container .pos-multi-carts-bar { background: rgba(255,255,255,0.85) !important; backdrop-filter: blur(22px) saturate(180%) !important; -webkit-backdrop-filter: blur(22px) saturate(180%) !important; border-radius: 22px !important; border: 1px solid rgba(255,255,255,0.8) !important; box-shadow: 0 12px 32px rgba(37,99,235,0.10), inset 0 1px 0 rgba(255,255,255,0.95) !important; }
+    .pos-container .pos-multi-carts-bar > div { border-radius: 14px !important; padding: 10px 16px !important; transition: all 0.22s ease !important; background: rgba(255,255,255,0.85) !important; box-shadow: 0 2px 8px rgba(15,23,42,0.05), inset 0 1px 0 rgba(255,255,255,0.9) !important; }
     .pos-container .pos-multi-carts-bar > div:hover { transform: translateY(-2px) !important; box-shadow: 0 8px 20px rgba(37,99,235,0.20) !important; }
     .pos-container .pos-multi-carts-bar button { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important; font-weight: 800 !important; transition: all 0.2s ease !important; }
     .pos-container .pos-multi-carts-bar button[onclick*="posCreateNewCart"] { background: linear-gradient(135deg, #3B82F6 0%, #2563EB 50%, #1D4ED8 100%) !important; box-shadow: 0 8px 22px rgba(37,99,235,0.45), inset 0 1px 0 rgba(255,255,255,0.30) !important; padding: 12px 22px !important; border-radius: 14px !important; }
     .pos-container .pos-multi-carts-bar button[onclick*="posCreateNewCart"]:hover:not(:disabled) { transform: translateY(-2px) !important; box-shadow: 0 12px 30px rgba(37,99,235,0.55) !important; }
-    .pos-container .pos-products-panel, .pos-container .pos-cart-panel { background: #FFFFFF !important; backdrop-filter: blur(22px) saturate(180%) !important; -webkit-backdrop-filter: blur(22px) saturate(180%) !important; border-radius: 28px !important; box-shadow: 0 16px 40px rgba(15,23,42,0.08), 0 4px 12px rgba(37,99,235,0.06), inset 0 1px 0 rgba(255,255,255,0.95) !important; border: none !important; padding: 22px !important; }
+    .pos-container .pos-products-panel, .pos-container .pos-cart-panel { background: rgba(255,255,255,0.94) !important; backdrop-filter: blur(22px) saturate(180%) !important; -webkit-backdrop-filter: blur(22px) saturate(180%) !important; border-radius: 28px !important; box-shadow: 0 16px 40px rgba(15,23,42,0.08), 0 4px 12px rgba(37,99,235,0.06), inset 0 1px 0 rgba(255,255,255,0.95) !important; border: 1px solid rgba(255,255,255,0.75) !important; padding: 22px !important; }
     .pos-container .pos-products-panel { padding: 22px 22px 14px 22px !important; }
-    .pos-container #posToolsContainer { background: #F8FAFF !important; border-radius: 20px !important; padding: 14px 16px !important; gap: 12px !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 4px 12px rgba(37,99,235,0.06) !important; border: none !important; }
+    .pos-container #posToolsContainer { background: linear-gradient(135deg, rgba(239,246,255,0.95) 0%, rgba(219,234,254,0.70) 100%) !important; border-radius: 20px !important; padding: 14px 16px !important; gap: 12px !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 4px 12px rgba(37,99,235,0.06) !important; border: 1px solid rgba(191,219,254,0.5) !important; }
     .pos-container #posSearchInput { font-family: 'Inter', sans-serif !important; font-weight: 600 !important; font-size: 15px !important; }
     .pos-container #posMicBtn { background: #FFFFFF !important; color: var(--p-blue) !important; border-radius: 14px !important; box-shadow: 0 4px 12px rgba(15,23,42,0.08), inset 0 1px 0 rgba(255,255,255,0.95) !important; transition: all 0.22s ease !important; }
     .pos-container #posMicBtn:hover { background: linear-gradient(135deg, #3B82F6, #2563EB) !important; color: #fff !important; transform: translateY(-2px) !important; box-shadow: 0 8px 20px rgba(37,99,235,0.45) !important; }
@@ -2623,18 +2627,19 @@ window.posAddMultipleProductsToCart = posAddMultipleProductsToCart;
     .pos-container #posTablesBtn:hover, .pos-container #posEnLigneBtn:hover { transform: translateY(-2px) !important; box-shadow: 0 12px 26px rgba(37,99,235,0.30) !important; }
 
     .pos-container .pos-category-card {
-        background: #FFFFFF !important;
+        background: linear-gradient(160deg, #FFFFFF 0%, #F8FBFF 100%) !important;
         border-radius: 24px !important;
-        border: none !important;
+        border: 1px solid rgba(226,232,240,0.6) !important;
         box-shadow: 0 6px 18px rgba(15,23,42,0.06), 0 1px 3px rgba(37,99,235,0.05), inset 0 1px 0 rgba(255,255,255,0.95) !important;
         transition: all 0.30s cubic-bezier(0.4,0,0.2,1) !important;
-        padding: 10px 8px !important;
-        gap: 4px !important;
+        padding: 12px 10px !important;
+        gap: 6px !important;
     }
-    .pos-container .pos-category-card:hover { transform: translateY(-7px) !important; box-shadow: 0 22px 48px rgba(37,99,235,0.24), 0 8px 18px rgba(37,99,235,0.14), inset 0 1px 0 rgba(255,255,255,0.95) !important; }
+    .pos-container .pos-category-card:hover { transform: translateY(-7px) !important; border-color: rgba(59,130,246,0.40) !important; box-shadow: 0 22px 48px rgba(37,99,235,0.24), 0 8px 18px rgba(37,99,235,0.14), inset 0 1px 0 rgba(255,255,255,0.95) !important; }
     .pos-container .pos-category-card.active { background: linear-gradient(135deg, #3B82F6 0%, #2563EB 55%, #1D4ED8 100%) !important; border-color: transparent !important; color: #FFFFFF !important; box-shadow: 0 18px 44px rgba(37,99,235,0.48), 0 6px 14px rgba(29,78,216,0.35), inset 0 1px 0 rgba(255,255,255,0.30) !important; }
     .pos-container .pos-category-card.active span { color: #FFFFFF !important; opacity: 0.95 !important; }
     .pos-container .pos-category-card.active i { color: #FFFFFF !important; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.20)) !important; }
+
     .pos-container .pos-category-card > span:first-of-type {
         white-space: normal !important;
         overflow: visible !important;
@@ -2647,19 +2652,20 @@ window.posAddMultipleProductsToCart = posAddMultipleProductsToCart;
         word-break: break-word !important;
         hyphens: auto !important;
     }
-    .pos-container .pos-category-card > div:first-child { margin-bottom: 3px !important; }
 
-    .pos-container .pos-product-card { background: #FFFFFF !important; border-radius: 20px !important; border: none !important; box-shadow: 0 6px 18px rgba(15,23,42,0.06), 0 1px 3px rgba(37,99,235,0.05), inset 0 1px 0 rgba(255,255,255,0.95) !important; transition: all 0.30s cubic-bezier(0.4,0,0.2,1) !important; padding: 16px 12px !important; }
-    .pos-container .pos-product-card:hover { transform: translateY(-6px) !important; box-shadow: 0 20px 44px rgba(37,99,235,0.24), 0 8px 18px rgba(37,99,235,0.14), inset 0 1px 0 rgba(255,255,255,0.95) !important; }
+    .pos-container .pos-category-card > div:first-child { margin-bottom: 4px !important; }
+
+    .pos-container .pos-product-card { background: linear-gradient(160deg, #FFFFFF 0%, #F8FBFF 100%) !important; border-radius: 20px !important; border: 1px solid rgba(226,232,240,0.6) !important; box-shadow: 0 6px 18px rgba(15,23,42,0.06), 0 1px 3px rgba(37,99,235,0.05), inset 0 1px 0 rgba(255,255,255,0.95) !important; transition: all 0.30s cubic-bezier(0.4,0,0.2,1) !important; padding: 16px 12px !important; }
+    .pos-container .pos-product-card:hover { transform: translateY(-6px) !important; border-color: rgba(59,130,246,0.40) !important; box-shadow: 0 20px 44px rgba(37,99,235,0.24), 0 8px 18px rgba(37,99,235,0.14), inset 0 1px 0 rgba(255,255,255,0.95) !important; }
     .pos-container .pos-product-card:active { transform: translateY(-1px) scale(0.98) !important; }
     .pos-container .pos-product-img { background: linear-gradient(135deg, #F8FAFC 0%, #EFF6FF 60%, #DBEAFE 100%) !important; border-radius: 16px !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), 0 4px 12px rgba(37,99,235,0.12) !important; transition: transform 0.30s ease !important; }
     .pos-container .pos-product-card:hover .pos-product-img { transform: scale(1.06) !important; }
     .pos-container .pos-product-name { font-family: 'Inter', sans-serif !important; font-weight: 800 !important; color: var(--p-ink) !important; letter-spacing: -0.01em !important; }
     .pos-container .pos-product-price { font-family: 'Manrope', 'Inter', sans-serif !important; font-weight: 800 !important; color: var(--p-blue) !important; font-variant-numeric: tabular-nums !important; letter-spacing: -0.02em !important; }
-    .pos-container .pos-cart-header { padding: 6px 6px 18px 6px !important; background: #FFFFFF !important; }
+    .pos-container .pos-cart-header { padding: 6px 6px 18px 6px !important; background: transparent !important; }
     .pos-container .pos-cart-header h3 { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important; font-weight: 800 !important; font-size: 1.25rem !important; color: var(--p-ink) !important; gap: 12px !important; }
     .pos-container .pos-cart-badge { background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%) !important; color: #fff !important; padding: 4px 14px !important; box-shadow: 0 4px 12px rgba(37,99,235,0.48) !important; font-size: 13px !important; }
-    .pos-container .pos-cart-item { background: #FFFFFF !important; border-radius: 18px !important; box-shadow: 0 4px 14px rgba(15,23,42,0.06), inset 0 1px 0 rgba(255,255,255,0.95) !important; transition: all 0.22s ease !important; }
+    .pos-container .pos-cart-item { background: linear-gradient(160deg, #FFFFFF 0%, #F8FBFF 100%) !important; border-radius: 18px !important; box-shadow: 0 4px 14px rgba(15,23,42,0.06), inset 0 1px 0 rgba(255,255,255,0.95) !important; transition: all 0.22s ease !important; }
     .pos-container .pos-cart-item:hover { box-shadow: 0 10px 26px rgba(37,99,235,0.18), inset 0 1px 0 rgba(255,255,255,0.95) !important; transform: translateY(-2px) !important; }
     .pos-container .pos-cart-item > div:first-child { font-family: 'Inter', sans-serif !important; font-weight: 800 !important; color: var(--p-ink) !important; letter-spacing: -0.01em !important; }
     .pos-container .pos-cart-item span[style*="color:#2563EB"] { font-family: 'Manrope', 'Inter', sans-serif !important; font-variant-numeric: tabular-nums !important; letter-spacing: -0.02em !important; font-weight: 900 !important; }
@@ -2680,12 +2686,12 @@ window.posAddMultipleProductsToCart = posAddMultipleProductsToCart;
     .pos-container .pos-validate-btn:hover:not(:disabled), .pos-container .pos-finalize-btn:hover:not(:disabled) { transform: translateY(-3px) !important; box-shadow: 0 22px 50px rgba(37,99,235,0.60), 0 8px 18px rgba(124,58,237,0.35), inset 0 1px 0 rgba(255,255,255,0.45) !important; }
     .pos-container .pos-validate-btn:active:not(:disabled), .pos-container .pos-finalize-btn:active:not(:disabled) { transform: scale(0.98) !important; }
     .pos-container .pos-validate-btn:disabled { background: #E5E7EB !important; color: #94A3B8 !important; box-shadow: none !important; }
-    .pos-container .pos-payment-btn { background: #F8FAFC !important; color: var(--p-ink-3) !important; font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important; font-weight: 800 !important; border-radius: 16px !important; min-height: 58px !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), 0 2px 6px rgba(15,23,42,0.06) !important; transition: all 0.22s cubic-bezier(0.4,0,0.2,1) !important; }
+    .pos-container .pos-payment-btn { background: linear-gradient(135deg, #F8FAFC 0%, #F1F5F9 100%) !important; color: var(--p-ink-3) !important; font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important; font-weight: 800 !important; border-radius: 16px !important; min-height: 58px !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), 0 2px 6px rgba(15,23,42,0.06) !important; transition: all 0.22s cubic-bezier(0.4,0,0.2,1) !important; }
     .pos-container .pos-payment-btn:hover:not(:disabled) { transform: translateY(-2px) !important; background: #FFFFFF !important; color: var(--p-ink) !important; box-shadow: 0 8px 20px rgba(37,99,235,0.18) !important; }
     .pos-container .pos-payment-btn.active { background: linear-gradient(135deg, #3B82F6 0%, #2563EB 60%, #1D4ED8 100%) !important; color: #fff !important; box-shadow: 0 10px 24px rgba(37,99,235,0.45), inset 0 1px 0 rgba(255,255,255,0.30) !important; }
     .pos-container #posCreditBtn.active { background: linear-gradient(135deg, #F59E0B 0%, #D97706 60%, #B45309 100%) !important; box-shadow: 0 10px 24px rgba(245,158,11,0.48), inset 0 1px 0 rgba(255,255,255,0.30) !important; }
     .pos-container #posPartielBtn.active { background: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 60%, #6D28D9 100%) !important; box-shadow: 0 10px 24px rgba(124,58,237,0.48), inset 0 1px 0 rgba(255,255,255,0.30) !important; }
-    .pos-container .pos-payment-form input, .pos-container .pos-payment-form select { font-family: 'Inter', sans-serif !important; color: var(--p-ink) !important; background: #F8FAFC !important; border-radius: 14px !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), inset 0 -1px 0 rgba(15,23,42,0.04) !important; transition: all 0.22s ease !important; }
+    .pos-container .pos-payment-form input, .pos-container .pos-payment-form select { font-family: 'Inter', sans-serif !important; color: var(--p-ink) !important; background: linear-gradient(135deg, #F8FAFC 0%, #F1F5F9 100%) !important; border-radius: 14px !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), inset 0 -1px 0 rgba(15,23,42,0.04) !important; transition: all 0.22s ease !important; }
     .pos-container .pos-payment-form input:focus, .pos-container .pos-payment-form select:focus { background: #FFFFFF !important; outline: none !important; box-shadow: 0 0 0 3px rgba(37,99,235,0.20), 0 2px 8px rgba(37,99,235,0.15) !important; }
     .pos-container .pos-products-grid::-webkit-scrollbar, .pos-container .pos-cart-items::-webkit-scrollbar, .pos-container .pos-payment-form::-webkit-scrollbar { width: 8px; height: 8px; }
     .pos-container .pos-products-grid::-webkit-scrollbar-thumb, .pos-container .pos-cart-items::-webkit-scrollbar-thumb, .pos-container .pos-payment-form::-webkit-scrollbar-thumb { background: linear-gradient(135deg, #93C5FD 0%, #3B82F6 100%) !important; border-radius: 999px !important; }
@@ -2693,12 +2699,13 @@ window.posAddMultipleProductsToCart = posAddMultipleProductsToCart;
     .pos-container button:focus-visible, .pos-container input:focus-visible { outline: 2px solid #3B82F6 !important; outline-offset: 2px !important; }
     `;
     document.head.appendChild(s);
-    console.log('✨ [POS] Style 2026 MODERNE + FOND BLANC SANS BORDURE injecté');
+    console.log('✨ [POS] Style 2026 MODERNE injecté');
 })();
 
-console.log('🚀 E-SOLUTION - POS V17 (étapes cachées + Tables/En ligne dans nav + fond blanc sans bordure)');
-console.log('✅ Étapes 1/2 cachées (display:none)');
-console.log('✅ Tables & En ligne dans pos-steps-nav alignés à droite');
-console.log('✅ Hauteurs cartes catégories : PC 225-265 / Mobile 120-140 / <400 100-115');
-console.log('✅ Fond blanc sans bordure partout');
+console.log('🚀 E-SOLUTION - POS V16 (Tables/En ligne icônes seules)');
+console.log('✅ Tables & En ligne : icônes SEULES (sans texte), pastille rouge 26×26');
+console.log('✅ Tables & En ligne EN HAUT dans la barre multi-paniers');
+console.log('✅ Cartes catégories hautes (PC 270-320px, Mobile 140-165px) + nom 2 lignes');
+console.log('✅ Détection mode PC classique vs Mobile');
+console.log('✅ Re-render auto au resize / orientationchange');
 console.log('✅ Tous les correctifs v1→v9 conservés');
