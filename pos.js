@@ -36,7 +36,7 @@
 // 🆕 v7 : Profit produit incrémenté à chaque vente (vendues + ca + profit)
 // 🆕 v8 : COMMANDES TABLES → lecture Firestore + affichage modal + paiement direct
 // 🆕 v9 : TRANSACTION FIRESTORE dans posFinalizeSale → bloque stock négatif
-// 🆕 v14 : Tables & En ligne EN HAUT de la page (barre multi-paniers)
+// 🆕 v13 : 4 ajustements (toggle supprimé + Tables/En ligne inline + notification XXL + catégories plus hautes)
 
 var posCart = [];
 var posStep = 1;
@@ -1212,14 +1212,6 @@ multiCartBar += '</div>';
 var grandTotal = posGetTotalAllCarts();
 multiCartBar += '<span style="font-size:12px;color:#9A9FA5;margin-left:auto;">Total: ' + grandTotal.toFixed(2) + ' MAD</span>';
 if (cartKeys.length > 1) multiCartBar += '<button onclick="posResetAllCarts()" style="background:#FF5B5B;color:#fff;border:none;border-radius:10px;padding:4px 10px;font-size:11px;cursor:pointer;">🗑️ Tout</button>';
-
-// ✅ NOUVEAU v14 : Tables & En ligne EN HAUT dans la barre multi-paniers
-if (!window.posIsClientMode) {
-    multiCartBar += '<button id="posTablesBtn" onclick="posAfficherCommandesTables()" title="Commandes Tables" style="position:relative;background:linear-gradient(135deg,#3B82F6,#2563EB);color:#fff;border:none;border-radius:14px;padding:10px 18px;font-family:\'Plus Jakarta Sans\',\'Inter\',sans-serif;font-weight:800;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;box-shadow:0 6px 18px rgba(37,99,235,0.35);margin-left:6px;"><i class="fas fa-utensils" style="font-size:14px;"></i> Tables<span style="position:absolute;top:-8px;right:-8px;min-width:26px;height:26px;padding:0 7px;border-radius:999px;background:linear-gradient(135deg,#EF4444,#DC2626);color:#fff;font-size:14px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;border:2px solid #FFFFFF;box-shadow:0 4px 12px rgba(239,68,68,0.55);line-height:1;">' + posCommandesTablesCount + '</span></button>';
-
-    multiCartBar += '<button id="posEnLigneBtn" onclick="navigateTo(\'commandes\')" title="Commandes en ligne" style="position:relative;background:#FFFFFF;color:#1A1D1F;border:none;border-radius:14px;padding:10px 18px;font-family:\'Plus Jakarta Sans\',\'Inter\',sans-serif;font-weight:800;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;box-shadow:0 4px 14px rgba(15,23,42,0.08);margin-left:6px;"><i class="fas fa-globe" style="font-size:14px;color:#2563EB;"></i> En ligne<span style="position:absolute;top:-8px;right:-8px;min-width:26px;height:26px;padding:0 7px;border-radius:999px;background:linear-gradient(135deg,#EF4444,#DC2626);color:#fff;font-size:14px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;border:2px solid #FFFFFF;box-shadow:0 4px 12px rgba(239,68,68,0.55);line-height:1;">' + posCommandesEnLigneCount + '</span></button>';
-}
-
 multiCartBar += '</div>';
 
 var productPanelDisplay = (posStep === 2) ? 'display:none;' : '';
@@ -1230,7 +1222,7 @@ var gridGap = isMobile ? '8px' : '14px';
 var gridPadding = isMobile ? '4px' : '0';
 var panelPadding = isMobile ? '8px' : '16px';
 
-// ✅ Bouton "Masquer/Afficher tout" SUPPRIMÉ définitivement
+// ✅ MODIFICATION 1 : bouton "Masquer/Afficher tout" SUPPRIMÉ
 var toggleToolsBtnHtml = '';
 
 var toolsDisplay = 'flex';
@@ -1243,7 +1235,7 @@ stepIndicator + multiCartBar +
 '<div style="display:flex;flex-direction:column;gap:4px;margin-bottom:6px;">' +
 toggleToolsBtnHtml +
 '<div id="posToolsContainer" class="visible" style="display:flex !important;flex-direction:column;gap:8px;margin-bottom:4px;padding:'+(isMobile?'0':'8px 12px')+';background:'+(isMobile?'transparent':'#F7F8FA')+';border-radius:12px;border:none;">' +
-// ✅ Barre outils : Recherche + Micro + Gemini uniquement (Tables/En ligne sont EN HAUT)
+// ✅ MODIFICATION 2 : TOUT sur UNE SEULE LIGNE (Recherche + Micro + Gemini + Tables + En ligne)
 '<div style="display:flex;align-items:center;gap:'+(isMobile?'6px':'8px')+';flex-wrap:nowrap;width:100%;">' +
 '<div style="flex:1;min-width:80px;display:flex;align-items:center;background:#FFFFFF;border:none;border-radius:10px;padding:2px 12px;position:relative;height:'+(isMobile?'38px':'40px')+';box-shadow:0 1px 3px rgba(0,0,0,0.06);">' +
 '<i class="fas fa-search" style="color:#9A9FA5;margin-right:6px;font-size:'+(isMobile?'13px':'15px')+';"></i>' +
@@ -1252,6 +1244,10 @@ toggleToolsBtnHtml +
 '</div>' +
 '<button id="posMicBtn" title="Recherche vocale" style="background:#FFFFFF;border:none;border-radius:10px;width:'+(isMobile?'38px':'40px')+';height:'+(isMobile?'38px':'40px')+';cursor:pointer;font-size:'+(isMobile?'14px':'16px')+';display:flex;align-items:center;justify-content:center;color:#6F767E;box-shadow:0 1px 3px rgba(0,0,0,0.06);flex-shrink:0;" onclick="posToggleVoiceSearch()"><i class="fas fa-microphone"></i></button>' +
 '<button id="posGeminiBtn" title="Commande vocale Gemini (FR)" style="background:#8B5CF6;border:none;border-radius:10px;width:'+(isMobile?'38px':'40px')+';height:'+(isMobile?'38px':'40px')+';cursor:pointer;font-size:'+(isMobile?'14px':'16px')+';display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 2px 8px rgba(139,92,246,0.30);flex-shrink:0;" onclick="posOuvrirCommandeVocaleGemini()"><i class="fas fa-robot"></i></button>' +
+(window.posIsClientMode ? '' :
+'<button id="posTablesBtn" onclick="posAfficherCommandesTables()" title="Commandes Tables" style="position:relative;background:#FFFFFF;border:none;border-radius:10px;width:'+(isMobile?'38px':'40px')+';height:'+(isMobile?'38px':'40px')+';cursor:pointer;display:flex;align-items:center;justify-content:center;color:#2563EB;box-shadow:0 2px 8px rgba(37,99,235,0.15);flex-shrink:0;"><i class="fas fa-utensils" style="font-size:'+(isMobile?'14px':'16px')+';"></i><span style="position:absolute;top:-8px;right:-8px;min-width:24px;height:24px;padding:0 6px;border-radius:999px;background:linear-gradient(135deg,#EF4444,#DC2626);color:#fff;font-size:13px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;border:2px solid #FFFFFF;box-shadow:0 4px 12px rgba(239,68,68,0.50);line-height:1;">'+posCommandesTablesCount+'</span></button>' +
+'<button id="posEnLigneBtn" onclick="navigateTo(\'commandes\')" title="Commandes en ligne" style="position:relative;background:#FFFFFF;border:none;border-radius:10px;width:'+(isMobile?'38px':'40px')+';height:'+(isMobile?'38px':'40px')+';cursor:pointer;display:flex;align-items:center;justify-content:center;color:#2563EB;box-shadow:0 2px 8px rgba(37,99,235,0.15);flex-shrink:0;"><i class="fas fa-globe" style="font-size:'+(isMobile?'14px':'16px')+';"></i><span style="position:absolute;top:-8px;right:-8px;min-width:24px;height:24px;padding:0 6px;border-radius:999px;background:linear-gradient(135deg,#EF4444,#DC2626);color:#fff;font-size:13px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;border:2px solid #FFFFFF;box-shadow:0 4px 12px rgba(239,68,68,0.50);line-height:1;">'+posCommandesEnLigneCount+'</span></button>'
+) +
 '</div>' +
 '</div></div>' +
 '<div class="pos-products-grid" id="posProductGrid" style="grid-template-columns:'+gridCols+';gap:'+gridGap+';padding:'+gridPadding+';overflow-x:hidden;overflow-y:auto;flex-wrap:wrap;align-content:start;flex:1;contain:layout paint;content-visibility:auto;"></div>' +
@@ -2583,8 +2579,9 @@ window.posAddMultipleProductsToCart = posAddMultipleProductsToCart;
     .pos-container #posMicBtn:hover { background: linear-gradient(135deg, #3B82F6, #2563EB) !important; color: #fff !important; transform: translateY(-2px) !important; box-shadow: 0 8px 20px rgba(37,99,235,0.45) !important; }
     .pos-container #posGeminiBtn { background: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 55%, #6D28D9 100%) !important; border-radius: 14px !important; box-shadow: 0 8px 22px rgba(124,58,237,0.45), inset 0 1px 0 rgba(255,255,255,0.30) !important; transition: all 0.22s ease !important; }
     .pos-container #posGeminiBtn:hover { transform: translateY(-2px) !important; box-shadow: 0 12px 30px rgba(124,58,237,0.55) !important; }
-    .pos-container #posTablesBtn, .pos-container #posEnLigneBtn { transition: all 0.22s cubic-bezier(0.4,0,0.2,1) !important; overflow: visible !important; }
-    .pos-container #posTablesBtn:hover, .pos-container #posEnLigneBtn:hover { transform: translateY(-2px) !important; box-shadow: 0 12px 26px rgba(37,99,235,0.30) !important; }
+    .pos-container #posTablesBtn, .pos-container #posEnLigneBtn { background: rgba(255,255,255,0.95) !important; color: var(--p-ink) !important; border: 1px solid rgba(226,232,240,0.7) !important; box-shadow: 0 4px 14px rgba(15,23,42,0.08), inset 0 1px 0 rgba(255,255,255,0.95) !important; transition: all 0.22s cubic-bezier(0.4,0,0.2,1) !important; overflow: visible !important; }
+    .pos-container #posTablesBtn:hover, .pos-container #posEnLigneBtn:hover { background: linear-gradient(135deg, #EFF6FF, #DBEAFE) !important; color: var(--p-blue-2) !important; transform: translateY(-2px) !important; box-shadow: 0 10px 24px rgba(37,99,235,0.22) !important; }
+    .pos-container #posTablesBtn span, .pos-container #posEnLigneBtn span { position: absolute !important; top: -8px !important; right: -8px !important; min-width: 24px !important; height: 24px !important; padding: 0 6px !important; border-radius: 999px !important; background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%) !important; color: #fff !important; font-family: 'Plus Jakarta Sans', sans-serif !important; font-weight: 800 !important; font-size: 13px !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; border: 2px solid #FFFFFF !important; box-shadow: 0 4px 12px rgba(239,68,68,0.55), 0 0 0 3px rgba(239,68,68,0.15) !important; line-height: 1 !important; }
     .pos-container .pos-category-card { background: linear-gradient(160deg, #FFFFFF 0%, #F8FBFF 100%) !important; border-radius: 24px !important; border: 1px solid rgba(226,232,240,0.6) !important; box-shadow: 0 6px 18px rgba(15,23,42,0.06), 0 1px 3px rgba(37,99,235,0.05), inset 0 1px 0 rgba(255,255,255,0.95) !important; transition: all 0.30s cubic-bezier(0.4,0,0.2,1) !important; padding: 18px 14px !important; gap: 12px !important; }
     .pos-container .pos-category-card:hover { transform: translateY(-7px) !important; border-color: rgba(59,130,246,0.40) !important; box-shadow: 0 22px 48px rgba(37,99,235,0.24), 0 8px 18px rgba(37,99,235,0.14), inset 0 1px 0 rgba(255,255,255,0.95) !important; }
     .pos-container .pos-category-card.active { background: linear-gradient(135deg, #3B82F6 0%, #2563EB 55%, #1D4ED8 100%) !important; border-color: transparent !important; color: #FFFFFF !important; box-shadow: 0 18px 44px rgba(37,99,235,0.48), 0 6px 14px rgba(29,78,216,0.35), inset 0 1px 0 rgba(255,255,255,0.30) !important; }
@@ -2637,9 +2634,9 @@ window.posAddMultipleProductsToCart = posAddMultipleProductsToCart;
     console.log('✨ [POS] Style 2026 MODERNE injecté');
 })();
 
-console.log('🚀 E-SOLUTION - POS V14 (Tables & En ligne EN HAUT)');
-console.log('✅ Tables & En ligne → dans la barre multi-paniers EN HAUT de la page');
+console.log('🚀 E-SOLUTION - POS V13 (4 ajustements)');
 console.log('✅ Bouton "Masquer/Afficher tout" SUPPRIMÉ');
-console.log('✅ Notification rouge XXL (26×26, chiffre 14px gras)');
-console.log('✅ Cartes catégories plus hautes');
+console.log('✅ Tables & En ligne → côte à côte avec Recherche+Micro+Gemini (même ligne)');
+console.log('✅ Notification rouge XXL (24×24, chiffre 13px gras)');
+console.log('✅ Cartes catégories plus hautes (nom bien visible)');
 console.log('✅ Tous les correctifs v1→v9 conservés');
