@@ -37,6 +37,7 @@
 // 🆕 v8 : COMMANDES TABLES → lecture Firestore + affichage modal + paiement direct
 // 🆕 v9 : TRANSACTION FIRESTORE dans posFinalizeSale → bloque stock négatif
 // 🆕 v14 : Tables & En ligne EN HAUT de la page (barre multi-paniers)
+// 🆕 v15 : Cartes catégories plus hautes + nom 2 lignes + détection mode PC classique
 
 var posCart = [];
 var posStep = 1;
@@ -97,6 +98,16 @@ var posMultiCartCounter = 1;
 var posMultiPaniersData = {};
 
 var MAX_PANIERS = 5;
+
+// 🆕 v15 : Détection mode PC classique (paysage large) vs mode Mobile
+function estModePCClassique() {
+    return (window.innerWidth >= 1024) && (window.innerWidth > window.innerHeight);
+}
+function estModeMobile() {
+    return !estModePCClassique();
+}
+window.estModePCClassique = estModePCClassique;
+window.estModeMobile = estModeMobile;
 
 async function forceUpdateClient(clientId, total, profitTotal) {
 try {
@@ -632,8 +643,9 @@ var totalProducts = f.length;
 var displayProducts = f.slice(0, posProductOffset + posProductBatchSize);
 posHasMoreProducts = (posProductOffset + posProductBatchSize) < totalProducts;
 
-var isMobile = window.innerWidth < 700;
-var gridCols = isMobile ? 'repeat(3, 1fr)' : 'repeat(auto-fill, minmax(140px, 1fr))';
+// 🆕 v15 : Grille adaptative selon mode (PC classique vs Mobile)
+var isPCClassique = estModePCClassique();
+var gridCols = isPCClassique ? 'repeat(auto-fill, minmax(140px, 1fr))' : 'repeat(2, 1fr)';
 grid.style.gridTemplateColumns = gridCols;
 grid.style.overflowX = 'hidden';
 grid.style.overflowY = 'auto';
@@ -666,34 +678,34 @@ else if(p.stock <= 5) stt = ' (' + p.stock + ' rest.)';
 var dn = escapeHtml(p.nom);
 if(posSearchQuery) dn = dn.replace(new RegExp('(' + posSearchQuery.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + ')','gi'), '<mark style="background:#FEF3C7;border-radius:3px;color:#111827;">$1</mark>');
 
-var isMobile = window.innerWidth < 700;
+var isMobileCard = !isPCClassique;
 
-var cardStyle = isMobile ?
+var cardStyle = isMobileCard ?
 'padding:6px 4px;min-height:145px;max-height:170px;aspect-ratio:1/1;border-radius:10px;border:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;' :
 'padding:12px 10px;min-height:190px;max-height:200px;aspect-ratio:1/1;border-radius:14px;border:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;';
 
-var imgStyle = isMobile ?
+var imgStyle = isMobileCard ?
 'height:70px;width:70px;margin-bottom:5px;border-radius:8px;overflow:hidden;flex-shrink:0;background:#F7F8FA;display:flex;align-items:center;justify-content:center;' :
 'height:85px;width:85px;margin-bottom:8px;border-radius:10px;overflow:hidden;flex-shrink:0;background:#F7F8FA;display:flex;align-items:center;justify-content:center;';
 
-var nameStyle = isMobile ?
+var nameStyle = isMobileCard ?
 'font-size:10px !important;font-weight:600 !important;line-height:1.3;text-align:center;overflow:hidden;text-overflow:ellipsis;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;color:#1A1D1F;margin:1px 0;' :
 'font-size:0.85rem !important;font-weight:700 !important;line-height:1.3;text-align:center;overflow:hidden;text-overflow:ellipsis;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;color:#1A1D1F;margin:3px 0;';
 
-var priceStyle = isMobile ?
+var priceStyle = isMobileCard ?
 'font-size:12px !important;font-weight:800 !important;color:#1A1D1F;' :
 'font-size:0.90rem !important;font-weight:800 !important;color:#1A1D1F;letter-spacing:-0.3px;';
 
 var imgContent = '';
 if (p.imageBase64) imgContent = '<img src="' + escapeHtml(p.imageBase64) + '" loading="lazy" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:8px;">';
-else imgContent = '<i class="fas fa-box" style="' + (isMobile ? 'font-size:22px;color:#9A9FA5;' : 'font-size:30px;color:#9A9FA5;') + '"></i>';
+else imgContent = '<i class="fas fa-box" style="' + (isMobileCard ? 'font-size:22px;color:#9A9FA5;' : 'font-size:30px;color:#9A9FA5;') + '"></i>';
 
 html += '<div class="pos-product-card ' + sc + '" style="' + cardStyle + 'content-visibility:auto;contain-intrinsic-size:190px 190px;" onclick="posAddToCartOrOpenOptions(\'' + p.id + '\')">' +
 '<div class="pos-product-img" style="' + imgStyle + '">' + imgContent + '</div>' +
 '<div class="pos-product-info" style="display:flex;flex-direction:column;align-items:center;width:100%;flex:1;justify-content:center;overflow:hidden;min-height:0;">' +
 '<span class="pos-product-name" style="' + nameStyle + '">' + dn + stt + '</span>' +
 '<span class="pos-product-price" style="' + priceStyle + '">' +
-(hp ? '<span class="pos-old-price" style="' + (isMobile ? 'font-size:9px;' : 'font-size:0.7rem;') + 'text-decoration:line-through;color:#9A9FA5;">' + p.prixVente.toFixed(2) + '</span> <span class="pos-promo-price" style="' + (isMobile ? 'font-size:12px;color:#FF5B5B;' : 'font-size:0.90rem;color:#FF5B5B;') + '">' + pr.toFixed(2) + ' MAD</span>' : pr.toFixed(2) + ' MAD') +
+(hp ? '<span class="pos-old-price" style="' + (isMobileCard ? 'font-size:9px;' : 'font-size:0.7rem;') + 'text-decoration:line-through;color:#9A9FA5;">' + p.prixVente.toFixed(2) + '</span> <span class="pos-promo-price" style="' + (isMobileCard ? 'font-size:12px;color:#FF5B5B;' : 'font-size:0.90rem;color:#FF5B5B;') + '">' + pr.toFixed(2) + ' MAD</span>' : pr.toFixed(2) + ' MAD') +
 '</span></div></div>';
 }
 
@@ -704,11 +716,11 @@ updateClearButtonVisibility();
 }
 
 function afficherCategories(grid) {
-var isMobile = window.innerWidth < 700;
-var isTablette = window.innerWidth >= 700 && window.innerWidth <= 1024;
-var isPC = window.innerWidth > 1024;
+// 🆕 v15 : Détection mode PC classique (paysage large) vs Mobile
+var isPCClassique = estModePCClassique();
 
-var gridCols = isMobile ? 'repeat(3, 1fr)' : (isTablette ? 'repeat(3, 1fr)' : 'repeat(5, 1fr)');
+// Grille adaptative
+var gridCols = isPCClassique ? 'repeat(5, 1fr)' : 'repeat(3, 1fr)';
 grid.style.gridTemplateColumns = gridCols;
 grid.style.overflowX = 'hidden';
 grid.style.overflowY = 'auto';
@@ -728,13 +740,23 @@ if (ordreA !== ordreB) return ordreA - ordreB;
 return (a.nom || '').localeCompare(b.nom || '');
 });
 
+// 🆕 v15 : Hauteurs augmentées + nom 2 lignes + tailles adaptées
 var imgSize, cardMinHeight, cardMaxHeight, folderSize, nameSize, countSize;
 
-if (isPC) { imgSize='140px'; cardMinHeight='210px'; cardMaxHeight='250px'; folderSize='65px'; nameSize='16px'; countSize='12px'; }
-else if (isTablette) { imgSize='130px'; cardMinHeight='200px'; cardMaxHeight='230px'; folderSize='60px'; nameSize='13px'; countSize='10px'; }
-else { imgSize='65px'; cardMinHeight='120px'; cardMaxHeight='140px'; folderSize='30px'; nameSize='11px'; countSize='9px'; }
-
-if (window.innerWidth < 400) { imgSize='50px'; cardMinHeight='105px'; cardMaxHeight='120px'; folderSize='24px'; nameSize='10px'; countSize='8px'; }
+if (isPCClassique) {
+    // PC classique : cartes hautes (nom bien visible sur 2 lignes)
+    imgSize='150px'; cardMinHeight='270px'; cardMaxHeight='320px';
+    folderSize='70px'; nameSize='17px'; countSize='13px';
+} else {
+    // Mode Mobile : cartes plus hautes qu'avant pour nom lisible
+    if (window.innerWidth < 400) {
+        imgSize='55px'; cardMinHeight='115px'; cardMaxHeight='135px';
+        folderSize='26px'; nameSize='10px'; countSize='9px';
+    } else {
+        imgSize='70px'; cardMinHeight='140px'; cardMaxHeight='165px';
+        folderSize='34px'; nameSize='12px'; countSize='10px';
+    }
+}
 
 for (var i = 0; i < sortedCategories.length; i++) {
 var cat = sortedCategories[i];
@@ -744,13 +766,14 @@ var imgContent = '';
 if (cat.imageBase64) imgContent = '<img src="' + escapeHtml(cat.imageBase64) + '" loading="lazy" alt="' + escapeHtml(cat.nom) + '" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">';
 else imgContent = '<i class="fas fa-folder" style="font-size:' + folderSize + ';color:#2563EB;"></i>';
 
-var cardStyle = 'min-height:' + cardMinHeight + ';max-height:' + cardMaxHeight + ';padding:8px 4px;border-radius:14px;border:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;background:#FFFFFF;cursor:pointer;transition:all 0.2s cubic-bezier(0.4, 0, 0.2, 1);gap:2px;box-shadow:0 1px 3px rgba(0,0,0,0.06);';
+var cardStyle = 'min-height:' + cardMinHeight + ';max-height:' + cardMaxHeight + ';padding:12px 10px;border-radius:14px;border:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;background:#FFFFFF;cursor:pointer;transition:all 0.2s cubic-bezier(0.4, 0, 0.2, 1);gap:6px;box-shadow:0 1px 3px rgba(0,0,0,0.06);';
 
-var imgStyle = 'width:' + imgSize + ';height:' + imgSize + ';border-radius:50%;overflow:hidden;flex-shrink:0;background:#F7F8FA;display:flex;align-items:center;justify-content:center;margin-bottom:2px;border:none;';
+var imgStyle = 'width:' + imgSize + ';height:' + imgSize + ';border-radius:50%;overflow:hidden;flex-shrink:0;background:#F7F8FA;display:flex;align-items:center;justify-content:center;margin-bottom:4px;border:none;';
 
-var nameStyle = 'font-size:' + nameSize + ';font-weight:700;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;color:#1A1D1F;margin-top:2px;line-height:1.2;display:block;';
+// 🆕 v15 : Nom sur 2 lignes max, JAMAIS coupé
+var nameStyle = 'font-size:' + nameSize + ';font-weight:700;text-align:center;overflow:visible;text-overflow:clip;white-space:normal;word-break:break-word;max-width:100%;color:#1A1D1F;margin-top:2px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:2.6em;';
 
-var countStyle = 'font-size:' + countSize + ';color:#9A9FA5;font-weight:500;display:block;margin-top:0px;';
+var countStyle = 'font-size:' + countSize + ';color:#9A9FA5;font-weight:500;display:block;margin-top:2px;';
 
 html += '<div class="pos-category-card" data-cat-name="' + escapeHtml(cat.nom) + '" style="' + cardStyle + '" onclick="selectionnerCategorie(\'' + escapeHtml(cat.nom).replace(/'/g, "\\'") + '\')">' +
 '<div style="' + imgStyle + '">' + imgContent + '</div>' +
@@ -1094,18 +1117,18 @@ var html='';
 if(posCart.length===0) {
 html='<div class="pos-cart-empty" style="text-align:center;padding:20px;color:#9A9FA5;"><i class="fas fa-shopping-basket" style="font-size:28px;"></i><p style="font-size:0.85rem;margin-top:8px;">Panier vide</p></div>';
 } else {
-var isMobile = window.innerWidth < 700;
+var isMobileCard = !estModePCClassique();
 
 for(var k=0;k<posCart.length;k++){
 var it=posCart[k], opts='';
 if(it.interdits&&it.interdits.length) opts+=' <span style="color:#FF5B5B;font-size:0.6rem;">🚫'+escapeHtml(it.interdits.join(','))+'</span>';
 
-var btnSize = isMobile ? '28px' : '26px';
-var btnFontSize = isMobile ? '0.7rem' : '0.65rem';
-var qtySize = isMobile ? '0.85rem' : '0.75rem';
-var nameSize = isMobile ? '13px' : '0.80rem';
-var priceSize = isMobile ? '11px' : '0.70rem';
-var totalSize = isMobile ? '14px' : '0.85rem';
+var btnSize = isMobileCard ? '28px' : '26px';
+var btnFontSize = isMobileCard ? '0.7rem' : '0.65rem';
+var qtySize = isMobileCard ? '0.85rem' : '0.75rem';
+var nameSize = isMobileCard ? '13px' : '0.80rem';
+var priceSize = isMobileCard ? '11px' : '0.70rem';
+var totalSize = isMobileCard ? '14px' : '0.85rem';
 
 html += '<div class="pos-cart-item" style="display:flex;flex-direction:column;padding:10px 8px;border-bottom:none;gap:6px;background:#FFFFFF;border-radius:10px;margin-bottom:4px;">' +
 '<div style="width:100%;font-size:'+nameSize+';font-weight:700;color:#1A1D1F;line-height:1.4;word-break:break-word;white-space:normal;">'+escapeHtml(it.nom)+opts+'</div>' +
@@ -1162,7 +1185,8 @@ buildFullPOS(c);
 function buildFullPOS(c){
 if(posProductsList.length===0&&posCategoriesList.length===0){ c.innerHTML='<div style="text-align:center;padding:40px;"><i class="fas fa-spinner fa-spin" style="font-size:2rem;color:#2563EB;"></i><p>Chargement...</p></div>'; return; }
 var st=posCalculateTotal(),t=st-posDiscountMAD;
-var isMobile = window.innerWidth < 700;
+var isPCClassique = estModePCClassique();
+var isMobileLayout = !isPCClassique;
 var isPC = window.innerWidth >= 1024;
 
 if (isPC && !window._posToolsInitialized) {
@@ -1172,7 +1196,7 @@ if (isPC && !window._posToolsInitialized) {
 
 var stepActiveShadow = '0 4px 14px rgba(37, 99, 235, 0.4), 0 2px 4px rgba(37,99,235,0.2)';
 var stepInactiveShadow = '0 1px 2px rgba(0,0,0,0.03), 0 1px 3px rgba(0,0,0,0.02)';
-var stepSize = isMobile ? '14px' : '16px';
+var stepSize = isMobileLayout ? '14px' : '16px';
 
 var stepIndicator = '<div class="pos-steps-nav" style="display:flex;justify-content:center;gap:8px;padding:0;background:transparent;border:none;box-shadow:none;margin-bottom:8px;">' +
 '<div class="pos-step ' + (posStep === 1 ? 'active' : '') + '" onclick="posNaviguerEtape(1)" style="display:flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;cursor:pointer;font-weight:600;font-size:'+stepSize+';transition:all 0.2s ease;background:' + (posStep === 1 ? '#2563EB' : '#FFFFFF') + ';color:' + (posStep === 1 ? '#FFFFFF' : '#6F767E') + ';border:none;box-shadow:' + (posStep === 1 ? stepActiveShadow : stepInactiveShadow) + ';">' +
@@ -1213,7 +1237,7 @@ var grandTotal = posGetTotalAllCarts();
 multiCartBar += '<span style="font-size:12px;color:#9A9FA5;margin-left:auto;">Total: ' + grandTotal.toFixed(2) + ' MAD</span>';
 if (cartKeys.length > 1) multiCartBar += '<button onclick="posResetAllCarts()" style="background:#FF5B5B;color:#fff;border:none;border-radius:10px;padding:4px 10px;font-size:11px;cursor:pointer;">🗑️ Tout</button>';
 
-// ✅ NOUVEAU v14 : Tables & En ligne EN HAUT dans la barre multi-paniers
+// ✅ v14 : Tables & En ligne EN HAUT dans la barre multi-paniers
 if (!window.posIsClientMode) {
     multiCartBar += '<button id="posTablesBtn" onclick="posAfficherCommandesTables()" title="Commandes Tables" style="position:relative;background:linear-gradient(135deg,#3B82F6,#2563EB);color:#fff;border:none;border-radius:14px;padding:10px 18px;font-family:\'Plus Jakarta Sans\',\'Inter\',sans-serif;font-weight:800;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;box-shadow:0 6px 18px rgba(37,99,235,0.35);margin-left:6px;"><i class="fas fa-utensils" style="font-size:14px;"></i> Tables<span style="position:absolute;top:-8px;right:-8px;min-width:26px;height:26px;padding:0 7px;border-radius:999px;background:linear-gradient(135deg,#EF4444,#DC2626);color:#fff;font-size:14px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;border:2px solid #FFFFFF;box-shadow:0 4px 12px rgba(239,68,68,0.55);line-height:1;">' + posCommandesTablesCount + '</span></button>';
 
@@ -1224,54 +1248,52 @@ multiCartBar += '</div>';
 
 var productPanelDisplay = (posStep === 2) ? 'display:none;' : '';
 var mobileCartStyle = '';
-if (isMobile) mobileCartStyle = 'width:100% !important;max-width:100% !important;min-width:0 !important;margin:4px 0 !important;max-height:calc(100vh - 120px) !important;min-height:280px !important;flex:1 !important;overflow:hidden !important;display:flex !important;flex-direction:column !important;';
-var gridCols = isMobile ? 'repeat(2, 1fr)' : 'repeat(auto-fill, minmax(140px, 1fr))';
-var gridGap = isMobile ? '8px' : '14px';
-var gridPadding = isMobile ? '4px' : '0';
-var panelPadding = isMobile ? '8px' : '16px';
+if (isMobileLayout) mobileCartStyle = 'width:100% !important;max-width:100% !important;min-width:0 !important;margin:4px 0 !important;max-height:calc(100vh - 120px) !important;min-height:280px !important;flex:1 !important;overflow:hidden !important;display:flex !important;flex-direction:column !important;';
+var gridCols = isPCClassique ? 'repeat(auto-fill, minmax(140px, 1fr))' : 'repeat(2, 1fr)';
+var gridGap = isPCClassique ? '14px' : '8px';
+var gridPadding = isPCClassique ? '0' : '4px';
+var panelPadding = isPCClassique ? '16px' : '8px';
 
-// ✅ Bouton "Masquer/Afficher tout" SUPPRIMÉ définitivement
 var toggleToolsBtnHtml = '';
 
 var toolsDisplay = 'flex';
-var cartItemsMinHeight = isMobile ? '220px' : '280px';
+var cartItemsMinHeight = isMobileLayout ? '220px' : '280px';
 
-var h='<div class="pos-container' + (posStep===2 ? ' pos-container-full' : '') + '" style="display:flex;flex-direction:column;gap:'+(isMobile?'6px':'10px')+';height:auto;padding-bottom:'+(isMobile?'60px':'30px')+';padding-left:0;padding-right:0;">' +
+var h='<div class="pos-container' + (posStep===2 ? ' pos-container-full' : '') + '" style="display:flex;flex-direction:column;gap:'+(isMobileLayout?'6px':'10px')+';height:auto;padding-bottom:'+(isMobileLayout?'60px':'30px')+';padding-left:0;padding-right:0;">' +
 stepIndicator + multiCartBar +
 '<div class="pos-row" style="display:flex;flex-direction:column;gap:8px;width:100%;height:auto;">' +
-'<div class="pos-products-panel" style="' + productPanelDisplay + ' padding:'+panelPadding+'; width:100%; max-width:100%; margin:0; background:#FFFFFF; border-radius:14px; box-shadow:0 1px 3px rgba(0,0,0,0.06); border:none; display:flex; flex-direction:column; height:auto; overflow:visible; min-height:'+(isMobile?'300px':'350px')+'; max-height:'+(isMobile?'55vh':'80vh')+'; flex:8;">' +
+'<div class="pos-products-panel" style="' + productPanelDisplay + ' padding:'+panelPadding+'; width:100%; max-width:100%; margin:0; background:#FFFFFF; border-radius:14px; box-shadow:0 1px 3px rgba(0,0,0,0.06); border:none; display:flex; flex-direction:column; height:auto; overflow:visible; min-height:'+(isMobileLayout?'300px':'350px')+'; max-height:'+(isMobileLayout?'55vh':'80vh')+'; flex:8;">' +
 '<div style="display:flex;flex-direction:column;gap:4px;margin-bottom:6px;">' +
 toggleToolsBtnHtml +
-'<div id="posToolsContainer" class="visible" style="display:flex !important;flex-direction:column;gap:8px;margin-bottom:4px;padding:'+(isMobile?'0':'8px 12px')+';background:'+(isMobile?'transparent':'#F7F8FA')+';border-radius:12px;border:none;">' +
-// ✅ Barre outils : Recherche + Micro + Gemini uniquement (Tables/En ligne sont EN HAUT)
-'<div style="display:flex;align-items:center;gap:'+(isMobile?'6px':'8px')+';flex-wrap:nowrap;width:100%;">' +
-'<div style="flex:1;min-width:80px;display:flex;align-items:center;background:#FFFFFF;border:none;border-radius:10px;padding:2px 12px;position:relative;height:'+(isMobile?'38px':'40px')+';box-shadow:0 1px 3px rgba(0,0,0,0.06);">' +
-'<i class="fas fa-search" style="color:#9A9FA5;margin-right:6px;font-size:'+(isMobile?'13px':'15px')+';"></i>' +
-'<input type="text" id="posSearchInput" placeholder="🔍 Rechercher..." value="'+escapeHtml(posSearchQuery)+'" onkeyup="posSearchProducts(this.value); updateClearButtonVisibility();" oninput="updateClearButtonVisibility();" style="border:none;outline:none;padding:0;width:100%;background:transparent;font-size:'+(isMobile?'13px':'15px')+';padding-right:28px;color:#1A1D1F;">' +
-'<button id="posSearchClearBtn" onclick="clearPosSearch()" style="display:'+(posSearchQuery ? 'flex' : 'none')+';position:absolute;right:8px;background:none;border:none;cursor:pointer;padding:2px;color:#9A9FA5;font-size:'+(isMobile?'14px':'16px')+';align-items:center;justify-content:center;"><i class="fas fa-times-circle"></i></button>' +
+'<div id="posToolsContainer" class="visible" style="display:flex !important;flex-direction:column;gap:8px;margin-bottom:4px;padding:'+(isMobileLayout?'0':'8px 12px')+';background:'+(isMobileLayout?'transparent':'#F7F8FA')+';border-radius:12px;border:none;">' +
+'<div style="display:flex;align-items:center;gap:'+(isMobileLayout?'6px':'8px')+';flex-wrap:nowrap;width:100%;">' +
+'<div style="flex:1;min-width:80px;display:flex;align-items:center;background:#FFFFFF;border:none;border-radius:10px;padding:2px 12px;position:relative;height:'+(isMobileLayout?'38px':'40px')+';box-shadow:0 1px 3px rgba(0,0,0,0.06);">' +
+'<i class="fas fa-search" style="color:#9A9FA5;margin-right:6px;font-size:'+(isMobileLayout?'13px':'15px')+';"></i>' +
+'<input type="text" id="posSearchInput" placeholder="🔍 Rechercher..." value="'+escapeHtml(posSearchQuery)+'" onkeyup="posSearchProducts(this.value); updateClearButtonVisibility();" oninput="updateClearButtonVisibility();" style="border:none;outline:none;padding:0;width:100%;background:transparent;font-size:'+(isMobileLayout?'13px':'15px')+';padding-right:28px;color:#1A1D1F;">' +
+'<button id="posSearchClearBtn" onclick="clearPosSearch()" style="display:'+(posSearchQuery ? 'flex' : 'none')+';position:absolute;right:8px;background:none;border:none;cursor:pointer;padding:2px;color:#9A9FA5;font-size:'+(isMobileLayout?'14px':'16px')+';align-items:center;justify-content:center;"><i class="fas fa-times-circle"></i></button>' +
 '</div>' +
-'<button id="posMicBtn" title="Recherche vocale" style="background:#FFFFFF;border:none;border-radius:10px;width:'+(isMobile?'38px':'40px')+';height:'+(isMobile?'38px':'40px')+';cursor:pointer;font-size:'+(isMobile?'14px':'16px')+';display:flex;align-items:center;justify-content:center;color:#6F767E;box-shadow:0 1px 3px rgba(0,0,0,0.06);flex-shrink:0;" onclick="posToggleVoiceSearch()"><i class="fas fa-microphone"></i></button>' +
-'<button id="posGeminiBtn" title="Commande vocale Gemini (FR)" style="background:#8B5CF6;border:none;border-radius:10px;width:'+(isMobile?'38px':'40px')+';height:'+(isMobile?'38px':'40px')+';cursor:pointer;font-size:'+(isMobile?'14px':'16px')+';display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 2px 8px rgba(139,92,246,0.30);flex-shrink:0;" onclick="posOuvrirCommandeVocaleGemini()"><i class="fas fa-robot"></i></button>' +
+'<button id="posMicBtn" title="Recherche vocale" style="background:#FFFFFF;border:none;border-radius:10px;width:'+(isMobileLayout?'38px':'40px')+';height:'+(isMobileLayout?'38px':'40px')+';cursor:pointer;font-size:'+(isMobileLayout?'14px':'16px')+';display:flex;align-items:center;justify-content:center;color:#6F767E;box-shadow:0 1px 3px rgba(0,0,0,0.06);flex-shrink:0;" onclick="posToggleVoiceSearch()"><i class="fas fa-microphone"></i></button>' +
+'<button id="posGeminiBtn" title="Commande vocale Gemini (FR)" style="background:#8B5CF6;border:none;border-radius:10px;width:'+(isMobileLayout?'38px':'40px')+';height:'+(isMobileLayout?'38px':'40px')+';cursor:pointer;font-size:'+(isMobileLayout?'14px':'16px')+';display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 2px 8px rgba(139,92,246,0.30);flex-shrink:0;" onclick="posOuvrirCommandeVocaleGemini()"><i class="fas fa-robot"></i></button>' +
 '</div>' +
 '</div></div>' +
 '<div class="pos-products-grid" id="posProductGrid" style="grid-template-columns:'+gridCols+';gap:'+gridGap+';padding:'+gridPadding+';overflow-x:hidden;overflow-y:auto;flex-wrap:wrap;align-content:start;flex:1;contain:layout paint;content-visibility:auto;"></div>' +
 '</div>' +
-'<div class="pos-cart-panel" style="' + (isMobile ? mobileCartStyle : 'width:100%;background:#FFFFFF;border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,0.06);border:none;display:flex;flex-direction:column;margin-top:4px;max-height:calc(100vh - 140px);flex:2;min-height:380px;overflow:hidden;') + '">';
+'<div class="pos-cart-panel" style="' + (isMobileLayout ? mobileCartStyle : 'width:100%;background:#FFFFFF;border-radius:14px;box-shadow:0 1px 3px rgba(0,0,0,0.06);border:none;display:flex;flex-direction:column;margin-top:4px;max-height:calc(100vh - 140px);flex:2;min-height:380px;overflow:hidden;') + '">';
 
 if(posStep===1){
-h+='<div class="pos-cart-header" style="display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border:none;flex-shrink:0;background:#FFFFFF;position:sticky;top:0;z-index:2;"><h3 style="font-size:'+(isMobile?'16px':'1rem')+';cursor:pointer;margin:0;display:flex;align-items:center;gap:8px;color:#1A1D1F;" onclick="scrollToCart()"><i class="fas fa-shopping-cart" style="color:#2563EB;"></i> Panier <span class="pos-cart-badge" style="background:#2563EB;color:#fff;border-radius:999px;padding:2px 10px;font-size:'+(isMobile?'12px':'0.75rem')+';font-weight:700;">'+posCart.length+'</span></h3><button class="pos-clear-btn" onclick="posResetCart()" style="font-size:'+(isMobile?'12px':'0.8rem')+';background:transparent;color:#FF5B5B;border:none;border-radius:10px;padding:6px 12px;cursor:pointer;font-weight:600;"><i class="fas fa-trash-alt"></i> Vider</button></div>' +
+h+='<div class="pos-cart-header" style="display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border:none;flex-shrink:0;background:#FFFFFF;position:sticky;top:0;z-index:2;"><h3 style="font-size:'+(isMobileLayout?'16px':'1rem')+';cursor:pointer;margin:0;display:flex;align-items:center;gap:8px;color:#1A1D1F;" onclick="scrollToCart()"><i class="fas fa-shopping-cart" style="color:#2563EB;"></i> Panier <span class="pos-cart-badge" style="background:#2563EB;color:#fff;border-radius:999px;padding:2px 10px;font-size:'+(isMobileLayout?'12px':'0.75rem')+';font-weight:700;">'+posCart.length+'</span></h3><button class="pos-clear-btn" onclick="posResetCart()" style="font-size:'+(isMobileLayout?'12px':'0.8rem')+';background:transparent;color:#FF5B5B;border:none;border-radius:10px;padding:6px 12px;cursor:pointer;font-weight:600;"><i class="fas fa-trash-alt"></i> Vider</button></div>' +
 '<div class="pos-cart-items" style="flex:1 1 auto;overflow-y:auto;padding:8px 12px;min-height:'+cartItemsMinHeight+';max-height:none;">';
-if(posCart.length===0){ h+='<div class="pos-cart-empty" style="text-align:center;padding:20px;color:#9A9FA5;"><i class="fas fa-shopping-basket" style="font-size:'+(isMobile?'22px':'28px')+';"></i><p style="font-size:'+(isMobile?'12px':'0.8rem')+';margin-top:8px;">Panier vide</p></div>'; }
+if(posCart.length===0){ h+='<div class="pos-cart-empty" style="text-align:center;padding:20px;color:#9A9FA5;"><i class="fas fa-shopping-basket" style="font-size:'+(isMobileLayout?'22px':'28px')+';"></i><p style="font-size:'+(isMobileLayout?'12px':'0.8rem')+';margin-top:8px;">Panier vide</p></div>'; }
 else{
 for(var k=0;k<posCart.length;k++){
 var it=posCart[k], opts='';
 if(it.interdits&&it.interdits.length) opts+=' <span style="color:#FF5B5B;font-size:0.6rem;">🚫'+escapeHtml(it.interdits.join(','))+'</span>';
-var btnSize = isMobile ? '28px' : '26px';
-var btnFontSize = isMobile ? '0.7rem' : '0.65rem';
-var qtySize = isMobile ? '0.85rem' : '0.75rem';
-var nameSize = isMobile ? '13px' : '0.80rem';
-var priceSize = isMobile ? '11px' : '0.70rem';
-var totalSize = isMobile ? '14px' : '0.85rem';
+var btnSize = isMobileLayout ? '28px' : '26px';
+var btnFontSize = isMobileLayout ? '0.7rem' : '0.65rem';
+var qtySize = isMobileLayout ? '0.85rem' : '0.75rem';
+var nameSize = isMobileLayout ? '13px' : '0.80rem';
+var priceSize = isMobileLayout ? '11px' : '0.70rem';
+var totalSize = isMobileLayout ? '14px' : '0.85rem';
 h += '<div class="pos-cart-item" style="display:flex;flex-direction:column;padding:10px 8px;border-bottom:none;gap:6px;background:#FFFFFF;border-radius:10px;margin-bottom:4px;">' +
 '<div style="width:100%;font-size:'+nameSize+';font-weight:700;color:#1A1D1F;line-height:1.4;word-break:break-word;white-space:normal;">'+escapeHtml(it.nom)+opts+'</div>' +
 '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;">' +
@@ -1287,10 +1309,10 @@ h += '<div class="pos-cart-item" style="display:flex;flex-direction:column;paddi
 }
 }
 h+='</div>' +
-'<div style="padding:8px 12px;display:flex;gap:6px;align-items:center;flex-shrink:0;border:none;background:#FFFFFF;"><label style="font-size:'+(isMobile?'12px':'0.8rem')+';font-weight:600;color:#6F767E;">Remise:</label><input type="number" id="posDiscountMAD" value="'+posDiscountMAD+'" min="0" step="0.01" onchange="posUpdateDiscountMAD(this.value)" style="width:80px;padding:6px 10px;border:none;background:#F8FAFC;border-radius:10px;font-size:'+(isMobile?'13px':'0.85rem')+';color:#1A1D1F;"></div>' +
+'<div style="padding:8px 12px;display:flex;gap:6px;align-items:center;flex-shrink:0;border:none;background:#FFFFFF;"><label style="font-size:'+(isMobileLayout?'12px':'0.8rem')+';font-weight:600;color:#6F767E;">Remise:</label><input type="number" id="posDiscountMAD" value="'+posDiscountMAD+'" min="0" step="0.01" onchange="posUpdateDiscountMAD(this.value)" style="width:80px;padding:6px 10px;border:none;background:#F8FAFC;border-radius:10px;font-size:'+(isMobileLayout?'13px':'0.85rem')+';color:#1A1D1F;"></div>' +
 '<div class="pos-cart-footer" style="padding:0 12px 12px 12px;flex-shrink:0;background:#FFFFFF;position:sticky;bottom:0;z-index:2;">' +
-(posDiscountMAD>0?'<div style="display:flex;justify-content:space-between;font-size:'+(isMobile?'12px':'0.85rem')+';color:#6F767E;padding:4px 0;"><span>Sous-total</span><span>'+st.toFixed(2)+'</span></div><div style="display:flex;justify-content:space-between;color:#FF5B5B;font-size:'+(isMobile?'12px':'0.85rem')+';padding:4px 0;"><span>Remise</span><span>-'+posDiscountMAD.toFixed(2)+'</span></div>':'') +
-'<div class="pos-cart-total-row" style="display:flex;justify-content:space-between;font-size:'+(isMobile?'18px':'20px')+';font-weight:800;padding:14px 18px;border:none;background:#F7F8FA;border-radius:10px;margin:8px 0 12px 0;"><span style="color:#6F767E;">Total</span><span style="color:#1A1D1F;">'+t.toFixed(2)+' MAD</span></div>' +
+(posDiscountMAD>0?'<div style="display:flex;justify-content:space-between;font-size:'+(isMobileLayout?'12px':'0.85rem')+';color:#6F767E;padding:4px 0;"><span>Sous-total</span><span>'+st.toFixed(2)+'</span></div><div style="display:flex;justify-content:space-between;color:#FF5B5B;font-size:'+(isMobileLayout?'12px':'0.85rem')+';padding:4px 0;"><span>Remise</span><span>-'+posDiscountMAD.toFixed(2)+'</span></div>':'') +
+'<div class="pos-cart-total-row" style="display:flex;justify-content:space-between;font-size:'+(isMobileLayout?'18px':'20px')+';font-weight:800;padding:14px 18px;border:none;background:#F7F8FA;border-radius:10px;margin:8px 0 12px 0;"><span style="color:#6F767E;">Total</span><span style="color:#1A1D1F;">'+t.toFixed(2)+' MAD</span></div>' +
 '<button class="pos-validate-btn" onclick="posGoToStep2()" '+(posCart.length===0?'disabled':'') + '><i class="fas fa-check-circle"></i> Valider</button>' +
 '</div>';
 } else {
@@ -1298,10 +1320,10 @@ var canCredit=posCurrentClient&&posCurrentClient.id;
 var creditDisplay = '';
 if (posCurrentClient && posCurrentClient.id) creditDisplay = '<div id="clientCreditDisplay" style="font-size:20px;font-weight:700;padding:2px 0;text-align:right;"></div>';
 
-h+='<div class="pos-cart-header" style="padding:14px 18px;border:none;flex-shrink:0;background:#FFFFFF;"><h3 style="font-size:'+(isMobile?'16px':'1rem')+';margin:0;display:flex;align-items:center;gap:8px;color:#1A1D1F;"><i class="fas fa-credit-card" style="color:#2563EB;"></i> Paiement</h3></div>' +
+h+='<div class="pos-cart-header" style="padding:14px 18px;border:none;flex-shrink:0;background:#FFFFFF;"><h3 style="font-size:'+(isMobileLayout?'16px':'1rem')+';margin:0;display:flex;align-items:center;gap:8px;color:#1A1D1F;"><i class="fas fa-credit-card" style="color:#2563EB;"></i> Paiement</h3></div>' +
 '<div class="pos-payment-form" style="padding:14px 18px;flex:1;overflow-y:auto;max-height:400px;width:100%;max-width:600px;margin:0 auto;box-sizing:border-box;">' +
-'<div style="margin-bottom:8px;"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;"><label style="font-size:'+(isMobile?'12px':'0.8rem')+';font-weight:600;color:#6F767E;flex-shrink:0;">Client</label>' +
-'<button onclick="posAjouterNouveauClient()" style="background:#8B5CF6;color:#fff;border:none;border-radius:10px;padding:6px 12px;font-size:'+(isMobile?'11px':'0.75rem')+';font-weight:600;cursor:pointer;display:flex;align-items:center;gap:4px;flex-shrink:0;"><i class="fas fa-plus" style="font-size:'+(isMobile?'10px':'0.7rem')+';"></i> Nouveau</button></div>' +
+'<div style="margin-bottom:8px;"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;"><label style="font-size:'+(isMobileLayout?'12px':'0.8rem')+';font-weight:600;color:#6F767E;flex-shrink:0;">Client</label>' +
+'<button onclick="posAjouterNouveauClient()" style="background:#8B5CF6;color:#fff;border:none;border-radius:10px;padding:6px 12px;font-size:'+(isMobileLayout?'11px':'0.75rem')+';font-weight:600;cursor:pointer;display:flex;align-items:center;gap:4px;flex-shrink:0;"><i class="fas fa-plus" style="font-size:'+(isMobileLayout?'10px':'0.7rem')+';"></i> Nouveau</button></div>' +
 '<div style="position:relative;">' +
 '<div style="display:flex;align-items:center;background:#FFFFFF;border:none;border-radius:10px;padding:4px 10px;position:relative;box-shadow:0 1px 3px rgba(0,0,0,0.06);">' +
 '<input type="text" id="posClientSearchInput" placeholder="🔍 Cliquez et tapez..." onkeyup="posSearchClient(this.value)" onfocus="if(this.value)posSearchClient(this.value)" autocomplete="off" value="'+(posCurrentClient?escapeHtml(posCurrentClient.name):'')+'" style="border:none;outline:none;padding:6px 0;width:100%;background:transparent;font-size:16px !important;font-weight:700 !important;padding-right:24px;color:#1A1D1F;">' +
@@ -1310,19 +1332,19 @@ h+='<div class="pos-cart-header" style="padding:14px 18px;border:none;flex-shrin
 '<div id="posClientDropdown" style="display:none;position:absolute;top:100%;left:0;right:0;background:#fff;border:none;border-radius:0 0 10px 10px;max-height:150px;overflow-y:auto;z-index:50;box-shadow:0 8px 24px rgba(0,0,0,0.12);"></div>' +
 '</div>'+creditDisplay+'</div>' +
 '<div style="margin:8px 0;font-size:0.7rem;text-align:center;color:#9A9FA5;">— OU —</div>' +
-'<div style="margin-bottom:8px;"><label style="font-size:'+(isMobile?'12px':'0.8rem')+';font-weight:600;color:#6F767E;">Table</label><input type="text" id="posTableNum" value="'+escapeHtml(posCurrentTable)+'" onchange="posSetTable(this.value)" style="width:100%;padding:8px 10px;border:none;background:#F8FAFC;border-radius:10px;font-size:'+(isMobile?'14px':'0.9rem')+';color:#1A1D1F;"></div>' +
+'<div style="margin-bottom:8px;"><label style="font-size:'+(isMobileLayout?'12px':'0.8rem')+';font-weight:600;color:#6F767E;">Table</label><input type="text" id="posTableNum" value="'+escapeHtml(posCurrentTable)+'" onchange="posSetTable(this.value)" style="width:100%;padding:8px 10px;border:none;background:#F8FAFC;border-radius:10px;font-size:'+(isMobileLayout?'14px':'0.9rem')+';color:#1A1D1F;"></div>' +
 '<div style="margin-bottom:8px;"><div style="padding:10px 14px;background:#F7F8FA;border-radius:10px;border:none;">' +
-'<div style="font-size:'+(isMobile?'16px':'18px')+';font-weight:600;color:#6F767E;">Articles: '+posCart.length+'</div>' +
-(posDiscountMAD>0?'<div style="color:#FF5B5B;font-size:'+(isMobile?'14px':'16px')+';">Remise: -'+posDiscountMAD.toFixed(2)+'</div>':'') +
-'<div style="font-size:'+(isMobile?'18px':'20px')+';font-weight:800;color:#1A1D1F;margin-top:4px;">Total: '+t.toFixed(2)+' MAD</div></div></div>' +
-'<div style="margin-bottom:8px;"><label style="font-size:'+(isMobile?'12px':'0.8rem')+';font-weight:600;color:#6F767E;">Vendeur</label><input type="text" id="posVendeur" value="'+(window.currentUserData?escapeHtml(window.currentUserData.userData.prenom+' '+window.currentUserData.userData.nom):'')+'" style="width:100%;padding:8px 10px;border:none;background:#F8FAFC;border-radius:10px;font-size:'+(isMobile?'14px':'0.9rem')+';color:#1A1D1F;"></div>' +
+'<div style="font-size:'+(isMobileLayout?'16px':'18px')+';font-weight:600;color:#6F767E;">Articles: '+posCart.length+'</div>' +
+(posDiscountMAD>0?'<div style="color:#FF5B5B;font-size:'+(isMobileLayout?'14px':'16px')+';">Remise: -'+posDiscountMAD.toFixed(2)+'</div>':'') +
+'<div style="font-size:'+(isMobileLayout?'18px':'20px')+';font-weight:800;color:#1A1D1F;margin-top:4px;">Total: '+t.toFixed(2)+' MAD</div></div></div>' +
+'<div style="margin-bottom:8px;"><label style="font-size:'+(isMobileLayout?'12px':'0.8rem')+';font-weight:600;color:#6F767E;">Vendeur</label><input type="text" id="posVendeur" value="'+(window.currentUserData?escapeHtml(window.currentUserData.userData.prenom+' '+window.currentUserData.userData.nom):'')+'" style="width:100%;padding:8px 10px;border:none;background:#F8FAFC;border-radius:10px;font-size:'+(isMobileLayout?'14px':'0.9rem')+';color:#1A1D1F;"></div>' +
 '<div style="margin-bottom:8px;"><div style="display:flex;gap:6px;">' +
-'<button class="pos-payment-btn '+(posPaymentMethod==='espece'?'active':'')+'" onclick="posSetPaymentMethod(\'espece\')" style="font-size:'+(isMobile?'13px':'0.9rem')+' !important;font-weight:700 !important;padding:10px 14px;height:auto;min-height:40px;flex:1;"><i class="fas fa-money-bill-wave"></i> Espèces</button>' +
-'<button class="pos-payment-btn '+(posPaymentMethod==='credit'?'active':'')+'" onclick="posSetPaymentMethod(\'credit\')" id="posCreditBtn" '+(canCredit?'':'disabled')+' style="font-size:'+(isMobile?'13px':'0.9rem')+' !important;font-weight:700 !important;padding:10px 14px;height:auto;min-height:40px;flex:1;"><i class="fas fa-credit-card"></i> Crédit</button>' +
-'<button class="pos-payment-btn '+(posPaymentMethod==='partiel'?'active':'')+'" onclick="posSetPaymentMethod(\'partiel\')" id="posPartielBtn" '+(canCredit?'':'disabled')+' style="font-size:'+(isMobile?'13px':'0.9rem')+' !important;font-weight:700 !important;padding:10px 14px;height:auto;min-height:40px;flex:1;"><i class="fas fa-hand-holding-usd"></i> Partiel</button>' +
+'<button class="pos-payment-btn '+(posPaymentMethod==='espece'?'active':'')+'" onclick="posSetPaymentMethod(\'espece\')" style="font-size:'+(isMobileLayout?'13px':'0.9rem')+' !important;font-weight:700 !important;padding:10px 14px;height:auto;min-height:40px;flex:1;"><i class="fas fa-money-bill-wave"></i> Espèces</button>' +
+'<button class="pos-payment-btn '+(posPaymentMethod==='credit'?'active':'')+'" onclick="posSetPaymentMethod(\'credit\')" id="posCreditBtn" '+(canCredit?'':'disabled')+' style="font-size:'+(isMobileLayout?'13px':'0.9rem')+' !important;font-weight:700 !important;padding:10px 14px;height:auto;min-height:40px;flex:1;"><i class="fas fa-credit-card"></i> Crédit</button>' +
+'<button class="pos-payment-btn '+(posPaymentMethod==='partiel'?'active':'')+'" onclick="posSetPaymentMethod(\'partiel\')" id="posPartielBtn" '+(canCredit?'':'disabled')+' style="font-size:'+(isMobileLayout?'13px':'0.9rem')+' !important;font-weight:700 !important;padding:10px 14px;height:auto;min-height:40px;flex:1;"><i class="fas fa-hand-holding-usd"></i> Partiel</button>' +
 '</div></div>';
 if(posPaymentMethod==='espece'||posPaymentMethod==='partiel') {
-h+='<div style="margin-bottom:8px;"><label style="font-size:'+(isMobile?'12px':'0.8rem')+';font-weight:600;color:#6F767E;">Montant donné</label><input type="number" id="posAmountGiven" placeholder="0.00" value="'+(posAmountGiven>0?posAmountGiven:'')+'" onkeyup="posCalculateChange()" style="width:100%;padding:10px 14px;border:none;background:#F8FAFC;border-radius:10px;font-size:22px !important;font-weight:700 !important;color:#1A1D1F;"><div id="posChangeDisplay" style="font-size:20px;font-weight:700;padding:4px 0;"></div></div>';
+h+='<div style="margin-bottom:8px;"><label style="font-size:'+(isMobileLayout?'12px':'0.8rem')+';font-weight:600;color:#6F767E;">Montant donné</label><input type="number" id="posAmountGiven" placeholder="0.00" value="'+(posAmountGiven>0?posAmountGiven:'')+'" onkeyup="posCalculateChange()" style="width:100%;padding:10px 14px;border:none;background:#F8FAFC;border-radius:10px;font-size:22px !important;font-weight:700 !important;color:#1A1D1F;"><div id="posChangeDisplay" style="font-size:20px;font-weight:700;padding:4px 0;"></div></div>';
 }
 h+='<button class="pos-finalize-btn" onclick="posFinalizeSale()"><i class="fas fa-check-circle"></i> Finaliser</button>' +
 '</div>';
@@ -1893,8 +1915,9 @@ async function posConfirmerAjoutClient() {
     } catch(e) { alert('❌ Erreur lors de l\'ajout du client: ' + e.message); }
 }
 
+// 🆕 v15 : Corriger disposition — maintenant basé sur estModeMobile()
 function corrigerDispositionMobile() {
-if (window.innerWidth <= 700) {
+if (estModeMobile()) {
 var row = document.querySelector('.pos-row');
 var produits = document.querySelector('.pos-products-panel');
 var panier = document.querySelector('.pos-cart-panel');
@@ -1907,6 +1930,16 @@ panier.style.width = '100%'; panier.style.maxWidth = '100%'; panier.style.minWid
 panier.style.height = 'auto'; panier.style.minHeight = '280px'; panier.style.maxHeight = 'calc(100vh - 120px)';
 panier.style.position = 'static';
 }
+} else {
+// PC classique (paysage large) : remettre le layout côte à côte si besoin
+var row2 = document.querySelector('.pos-row');
+var produits2 = document.querySelector('.pos-products-panel');
+var panier2 = document.querySelector('.pos-cart-panel');
+if (row2 && produits2 && panier2) {
+row2.style.flexDirection = 'row';
+produits2.style.width = ''; produits2.style.maxWidth = ''; produits2.style.minWidth = '';
+panier2.style.width = ''; panier2.style.maxWidth = ''; panier2.style.minWidth = '';
+}
 }
 }
 
@@ -1914,6 +1947,22 @@ var ancienBuildFullPOS = window.buildFullPOS;
 window.buildFullPOS = function(c) { ancienBuildFullPOS(c); setTimeout(corrigerDispositionMobile, 100); };
 window.addEventListener('load', corrigerDispositionMobile);
 window.addEventListener('resize', corrigerDispositionMobile);
+
+// 🆕 v15 : Watch mode change (paysage ↔ portrait, largeur < 1024)
+var _lastPCMode = null;
+function watchModeChange() {
+    var currentMode = estModePCClassique();
+    if (currentMode !== _lastPCMode) {
+        _lastPCMode = currentMode;
+        if (typeof isOnPOSPage === 'function' && isOnPOSPage()) {
+            setTimeout(function() { renderPOS(); }, 150);
+        }
+    }
+}
+_lastPCMode = estModePCClassique();
+window.addEventListener('resize', watchModeChange);
+window.addEventListener('orientationchange', function() { setTimeout(watchModeChange, 250); });
+window.watchModeChange = watchModeChange;
 
 window.posCart=posCart; window.posStep=posStep; window.posProductsList=posProductsList; window.posAllClients=posAllClients; window.posCurrentClient=posCurrentClient; window.posCurrentTable=posCurrentTable; window.posDiscountMAD=posDiscountMAD; window.posAmountGiven=posAmountGiven; window.posPaymentMethod=posPaymentMethod; window.posResetCart=posResetCart; window.posAddToCartOrOpenOptions=posAddToCartOrOpenOptions; window.posSetPaymentMethod=posSetPaymentMethod; window.posCalculateTotal=posCalculateTotal; window.posFinalizeSale=posFinalizeSale; window.posGoToStep2=posGoToStep2; window.posGoToStep1=posGoToStep1; window.posSearchProducts=posSearchProducts; window.clearPosSearch=clearPosSearch; window.clearClientSearch=clearClientSearch; window.updateClearButtonVisibility=updateClearButtonVisibility; window.updateCartOnly=updateCartOnly; window.renderPOS=renderPOS; window.updatePaymentButtons=updatePaymentButtons; window.loadMoreProducts=loadMoreProducts; window.loadClientCredits=loadClientCredits; window.updateClientCreditDisplay=updateClientCreditDisplay; window.posCalculateChange=posCalculateChange; window.onProductAdded=window.onProductAdded||function(pid){};
 window.posNaviguerEtape = posNaviguerEtape;
@@ -2510,7 +2559,7 @@ window.posAddMultipleProductsToCart = posAddMultipleProductsToCart;
 })();
 
 // ============================================================
-// 🎨 STYLE 2026 MODERNE
+// 🎨 STYLE 2026 MODERNE + v15 ajustements catégories
 // ============================================================
 (function injectPos2026Modern() {
     var STYLE_ID = 'pos-2026-modern';
@@ -2585,11 +2634,41 @@ window.posAddMultipleProductsToCart = posAddMultipleProductsToCart;
     .pos-container #posGeminiBtn:hover { transform: translateY(-2px) !important; box-shadow: 0 12px 30px rgba(124,58,237,0.55) !important; }
     .pos-container #posTablesBtn, .pos-container #posEnLigneBtn { transition: all 0.22s cubic-bezier(0.4,0,0.2,1) !important; overflow: visible !important; }
     .pos-container #posTablesBtn:hover, .pos-container #posEnLigneBtn:hover { transform: translateY(-2px) !important; box-shadow: 0 12px 26px rgba(37,99,235,0.30) !important; }
-    .pos-container .pos-category-card { background: linear-gradient(160deg, #FFFFFF 0%, #F8FBFF 100%) !important; border-radius: 24px !important; border: 1px solid rgba(226,232,240,0.6) !important; box-shadow: 0 6px 18px rgba(15,23,42,0.06), 0 1px 3px rgba(37,99,235,0.05), inset 0 1px 0 rgba(255,255,255,0.95) !important; transition: all 0.30s cubic-bezier(0.4,0,0.2,1) !important; padding: 18px 14px !important; gap: 12px !important; }
+
+    /* 🆕 v15 : CATÉGORIES - Padding réduit + Gap réduit pour libérer de la place au nom */
+    .pos-container .pos-category-card {
+        background: linear-gradient(160deg, #FFFFFF 0%, #F8FBFF 100%) !important;
+        border-radius: 24px !important;
+        border: 1px solid rgba(226,232,240,0.6) !important;
+        box-shadow: 0 6px 18px rgba(15,23,42,0.06), 0 1px 3px rgba(37,99,235,0.05), inset 0 1px 0 rgba(255,255,255,0.95) !important;
+        transition: all 0.30s cubic-bezier(0.4,0,0.2,1) !important;
+        padding: 12px 10px !important;
+        gap: 6px !important;
+    }
     .pos-container .pos-category-card:hover { transform: translateY(-7px) !important; border-color: rgba(59,130,246,0.40) !important; box-shadow: 0 22px 48px rgba(37,99,235,0.24), 0 8px 18px rgba(37,99,235,0.14), inset 0 1px 0 rgba(255,255,255,0.95) !important; }
     .pos-container .pos-category-card.active { background: linear-gradient(135deg, #3B82F6 0%, #2563EB 55%, #1D4ED8 100%) !important; border-color: transparent !important; color: #FFFFFF !important; box-shadow: 0 18px 44px rgba(37,99,235,0.48), 0 6px 14px rgba(29,78,216,0.35), inset 0 1px 0 rgba(255,255,255,0.30) !important; }
     .pos-container .pos-category-card.active span { color: #FFFFFF !important; opacity: 0.95 !important; }
     .pos-container .pos-category-card.active i { color: #FFFFFF !important; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.20)) !important; }
+
+    /* 🆕 v15 : NOM catégorie sur 2 LIGNES MAX, JAMAIS COUPÉ */
+    .pos-container .pos-category-card > span:first-of-type {
+        white-space: normal !important;
+        overflow: visible !important;
+        text-overflow: clip !important;
+        display: -webkit-box !important;
+        -webkit-line-clamp: 2 !important;
+        -webkit-box-orient: vertical !important;
+        min-height: 2.6em !important;
+        line-height: 1.3 !important;
+        word-break: break-word !important;
+        hyphens: auto !important;
+    }
+
+    /* Image dans un cercle propre */
+    .pos-container .pos-category-card > div:first-child {
+        margin-bottom: 4px !important;
+    }
+
     .pos-container .pos-product-card { background: linear-gradient(160deg, #FFFFFF 0%, #F8FBFF 100%) !important; border-radius: 20px !important; border: 1px solid rgba(226,232,240,0.6) !important; box-shadow: 0 6px 18px rgba(15,23,42,0.06), 0 1px 3px rgba(37,99,235,0.05), inset 0 1px 0 rgba(255,255,255,0.95) !important; transition: all 0.30s cubic-bezier(0.4,0,0.2,1) !important; padding: 16px 12px !important; }
     .pos-container .pos-product-card:hover { transform: translateY(-6px) !important; border-color: rgba(59,130,246,0.40) !important; box-shadow: 0 20px 44px rgba(37,99,235,0.24), 0 8px 18px rgba(37,99,235,0.14), inset 0 1px 0 rgba(255,255,255,0.95) !important; }
     .pos-container .pos-product-card:active { transform: translateY(-1px) scale(0.98) !important; }
@@ -2637,9 +2716,10 @@ window.posAddMultipleProductsToCart = posAddMultipleProductsToCart;
     console.log('✨ [POS] Style 2026 MODERNE injecté');
 })();
 
-console.log('🚀 E-SOLUTION - POS V14 (Tables & En ligne EN HAUT)');
-console.log('✅ Tables & En ligne → dans la barre multi-paniers EN HAUT de la page');
-console.log('✅ Bouton "Masquer/Afficher tout" SUPPRIMÉ');
-console.log('✅ Notification rouge XXL (26×26, chiffre 14px gras)');
-console.log('✅ Cartes catégories plus hautes');
+console.log('🚀 E-SOLUTION - POS V15 (Cartes catégories hautes + détection mode PC classique)');
+console.log('✅ Cartes catégories : PC 270-320px, Mobile 140-165px');
+console.log('✅ Nom catégorie sur 2 lignes max (jamais coupé)');
+console.log('✅ Détection mode PC classique (paysage >=1024px) vs Mobile');
+console.log('✅ Re-render auto au resize / orientationchange');
+console.log('✅ Tables & En ligne EN HAUT');
 console.log('✅ Tous les correctifs v1→v9 conservés');
