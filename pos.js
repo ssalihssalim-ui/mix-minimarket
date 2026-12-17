@@ -38,6 +38,7 @@
 // 🆕 v9 : TRANSACTION FIRESTORE dans posFinalizeSale → bloque stock négatif
 // 🆕 v14 : Tables & En ligne EN HAUT de la page (barre multi-paniers)
 // 🆕 v15 : Cartes catégories plus hautes + nom 2 lignes + détection mode PC classique
+// 🆕 v16 : Tables & En ligne → icônes seules (sans texte)
 
 var posCart = [];
 var posStep = 1;
@@ -643,7 +644,6 @@ var totalProducts = f.length;
 var displayProducts = f.slice(0, posProductOffset + posProductBatchSize);
 posHasMoreProducts = (posProductOffset + posProductBatchSize) < totalProducts;
 
-// 🆕 v15 : Grille adaptative selon mode (PC classique vs Mobile)
 var isPCClassique = estModePCClassique();
 var gridCols = isPCClassique ? 'repeat(auto-fill, minmax(140px, 1fr))' : 'repeat(2, 1fr)';
 grid.style.gridTemplateColumns = gridCols;
@@ -716,10 +716,8 @@ updateClearButtonVisibility();
 }
 
 function afficherCategories(grid) {
-// 🆕 v15 : Détection mode PC classique (paysage large) vs Mobile
 var isPCClassique = estModePCClassique();
 
-// Grille adaptative
 var gridCols = isPCClassique ? 'repeat(5, 1fr)' : 'repeat(3, 1fr)';
 grid.style.gridTemplateColumns = gridCols;
 grid.style.overflowX = 'hidden';
@@ -740,15 +738,12 @@ if (ordreA !== ordreB) return ordreA - ordreB;
 return (a.nom || '').localeCompare(b.nom || '');
 });
 
-// 🆕 v15 : Hauteurs augmentées + nom 2 lignes + tailles adaptées
 var imgSize, cardMinHeight, cardMaxHeight, folderSize, nameSize, countSize;
 
 if (isPCClassique) {
-    // PC classique : cartes hautes (nom bien visible sur 2 lignes)
     imgSize='150px'; cardMinHeight='270px'; cardMaxHeight='320px';
     folderSize='70px'; nameSize='17px'; countSize='13px';
 } else {
-    // Mode Mobile : cartes plus hautes qu'avant pour nom lisible
     if (window.innerWidth < 400) {
         imgSize='55px'; cardMinHeight='115px'; cardMaxHeight='135px';
         folderSize='26px'; nameSize='10px'; countSize='9px';
@@ -770,7 +765,6 @@ var cardStyle = 'min-height:' + cardMinHeight + ';max-height:' + cardMaxHeight +
 
 var imgStyle = 'width:' + imgSize + ';height:' + imgSize + ';border-radius:50%;overflow:hidden;flex-shrink:0;background:#F7F8FA;display:flex;align-items:center;justify-content:center;margin-bottom:4px;border:none;';
 
-// 🆕 v15 : Nom sur 2 lignes max, JAMAIS coupé
 var nameStyle = 'font-size:' + nameSize + ';font-weight:700;text-align:center;overflow:visible;text-overflow:clip;white-space:normal;word-break:break-word;max-width:100%;color:#1A1D1F;margin-top:2px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:2.6em;';
 
 var countStyle = 'font-size:' + countSize + ';color:#9A9FA5;font-weight:500;display:block;margin-top:2px;';
@@ -1237,11 +1231,11 @@ var grandTotal = posGetTotalAllCarts();
 multiCartBar += '<span style="font-size:12px;color:#9A9FA5;margin-left:auto;">Total: ' + grandTotal.toFixed(2) + ' MAD</span>';
 if (cartKeys.length > 1) multiCartBar += '<button onclick="posResetAllCarts()" style="background:#FF5B5B;color:#fff;border:none;border-radius:10px;padding:4px 10px;font-size:11px;cursor:pointer;">🗑️ Tout</button>';
 
-// ✅ v14 : Tables & En ligne EN HAUT dans la barre multi-paniers
+// ✅ v16 : Tables & En ligne EN HAUT — ICÔNES SEULES (sans texte)
 if (!window.posIsClientMode) {
-    multiCartBar += '<button id="posTablesBtn" onclick="posAfficherCommandesTables()" title="Commandes Tables" style="position:relative;background:linear-gradient(135deg,#3B82F6,#2563EB);color:#fff;border:none;border-radius:14px;padding:10px 18px;font-family:\'Plus Jakarta Sans\',\'Inter\',sans-serif;font-weight:800;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;box-shadow:0 6px 18px rgba(37,99,235,0.35);margin-left:6px;"><i class="fas fa-utensils" style="font-size:14px;"></i> Tables<span style="position:absolute;top:-8px;right:-8px;min-width:26px;height:26px;padding:0 7px;border-radius:999px;background:linear-gradient(135deg,#EF4444,#DC2626);color:#fff;font-size:14px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;border:2px solid #FFFFFF;box-shadow:0 4px 12px rgba(239,68,68,0.55);line-height:1;">' + posCommandesTablesCount + '</span></button>';
+    multiCartBar += '<button id="posTablesBtn" onclick="posAfficherCommandesTables()" title="Commandes Tables" style="position:relative;background:linear-gradient(135deg,#3B82F6,#2563EB);color:#fff;border:none;border-radius:14px;width:44px;height:44px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(37,99,235,0.35);margin-left:6px;"><i class="fas fa-utensils" style="font-size:18px;"></i><span style="position:absolute;top:-8px;right:-8px;min-width:26px;height:26px;padding:0 7px;border-radius:999px;background:linear-gradient(135deg,#EF4444,#DC2626);color:#fff;font-size:14px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;border:2px solid #FFFFFF;box-shadow:0 4px 12px rgba(239,68,68,0.55);line-height:1;">' + posCommandesTablesCount + '</span></button>';
 
-    multiCartBar += '<button id="posEnLigneBtn" onclick="navigateTo(\'commandes\')" title="Commandes en ligne" style="position:relative;background:#FFFFFF;color:#1A1D1F;border:none;border-radius:14px;padding:10px 18px;font-family:\'Plus Jakarta Sans\',\'Inter\',sans-serif;font-weight:800;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;box-shadow:0 4px 14px rgba(15,23,42,0.08);margin-left:6px;"><i class="fas fa-globe" style="font-size:14px;color:#2563EB;"></i> En ligne<span style="position:absolute;top:-8px;right:-8px;min-width:26px;height:26px;padding:0 7px;border-radius:999px;background:linear-gradient(135deg,#EF4444,#DC2626);color:#fff;font-size:14px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;border:2px solid #FFFFFF;box-shadow:0 4px 12px rgba(239,68,68,0.55);line-height:1;">' + posCommandesEnLigneCount + '</span></button>';
+    multiCartBar += '<button id="posEnLigneBtn" onclick="navigateTo(\'commandes\')" title="Commandes en ligne" style="position:relative;background:#FFFFFF;color:#2563EB;border:none;border-radius:14px;width:44px;height:44px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(15,23,42,0.08);margin-left:6px;"><i class="fas fa-globe" style="font-size:18px;"></i><span style="position:absolute;top:-8px;right:-8px;min-width:26px;height:26px;padding:0 7px;border-radius:999px;background:linear-gradient(135deg,#EF4444,#DC2626);color:#fff;font-size:14px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;border:2px solid #FFFFFF;box-shadow:0 4px 12px rgba(239,68,68,0.55);line-height:1;">' + posCommandesEnLigneCount + '</span></button>';
 }
 
 multiCartBar += '</div>';
@@ -1915,7 +1909,6 @@ async function posConfirmerAjoutClient() {
     } catch(e) { alert('❌ Erreur lors de l\'ajout du client: ' + e.message); }
 }
 
-// 🆕 v15 : Corriger disposition — maintenant basé sur estModeMobile()
 function corrigerDispositionMobile() {
 if (estModeMobile()) {
 var row = document.querySelector('.pos-row');
@@ -1931,7 +1924,6 @@ panier.style.height = 'auto'; panier.style.minHeight = '280px'; panier.style.max
 panier.style.position = 'static';
 }
 } else {
-// PC classique (paysage large) : remettre le layout côte à côte si besoin
 var row2 = document.querySelector('.pos-row');
 var produits2 = document.querySelector('.pos-products-panel');
 var panier2 = document.querySelector('.pos-cart-panel');
@@ -1948,7 +1940,6 @@ window.buildFullPOS = function(c) { ancienBuildFullPOS(c); setTimeout(corrigerDi
 window.addEventListener('load', corrigerDispositionMobile);
 window.addEventListener('resize', corrigerDispositionMobile);
 
-// 🆕 v15 : Watch mode change (paysage ↔ portrait, largeur < 1024)
 var _lastPCMode = null;
 function watchModeChange() {
     var currentMode = estModePCClassique();
@@ -2635,7 +2626,6 @@ window.posAddMultipleProductsToCart = posAddMultipleProductsToCart;
     .pos-container #posTablesBtn, .pos-container #posEnLigneBtn { transition: all 0.22s cubic-bezier(0.4,0,0.2,1) !important; overflow: visible !important; }
     .pos-container #posTablesBtn:hover, .pos-container #posEnLigneBtn:hover { transform: translateY(-2px) !important; box-shadow: 0 12px 26px rgba(37,99,235,0.30) !important; }
 
-    /* 🆕 v15 : CATÉGORIES - Padding réduit + Gap réduit pour libérer de la place au nom */
     .pos-container .pos-category-card {
         background: linear-gradient(160deg, #FFFFFF 0%, #F8FBFF 100%) !important;
         border-radius: 24px !important;
@@ -2650,7 +2640,6 @@ window.posAddMultipleProductsToCart = posAddMultipleProductsToCart;
     .pos-container .pos-category-card.active span { color: #FFFFFF !important; opacity: 0.95 !important; }
     .pos-container .pos-category-card.active i { color: #FFFFFF !important; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.20)) !important; }
 
-    /* 🆕 v15 : NOM catégorie sur 2 LIGNES MAX, JAMAIS COUPÉ */
     .pos-container .pos-category-card > span:first-of-type {
         white-space: normal !important;
         overflow: visible !important;
@@ -2664,10 +2653,7 @@ window.posAddMultipleProductsToCart = posAddMultipleProductsToCart;
         hyphens: auto !important;
     }
 
-    /* Image dans un cercle propre */
-    .pos-container .pos-category-card > div:first-child {
-        margin-bottom: 4px !important;
-    }
+    .pos-container .pos-category-card > div:first-child { margin-bottom: 4px !important; }
 
     .pos-container .pos-product-card { background: linear-gradient(160deg, #FFFFFF 0%, #F8FBFF 100%) !important; border-radius: 20px !important; border: 1px solid rgba(226,232,240,0.6) !important; box-shadow: 0 6px 18px rgba(15,23,42,0.06), 0 1px 3px rgba(37,99,235,0.05), inset 0 1px 0 rgba(255,255,255,0.95) !important; transition: all 0.30s cubic-bezier(0.4,0,0.2,1) !important; padding: 16px 12px !important; }
     .pos-container .pos-product-card:hover { transform: translateY(-6px) !important; border-color: rgba(59,130,246,0.40) !important; box-shadow: 0 20px 44px rgba(37,99,235,0.24), 0 8px 18px rgba(37,99,235,0.14), inset 0 1px 0 rgba(255,255,255,0.95) !important; }
@@ -2716,10 +2702,10 @@ window.posAddMultipleProductsToCart = posAddMultipleProductsToCart;
     console.log('✨ [POS] Style 2026 MODERNE injecté');
 })();
 
-console.log('🚀 E-SOLUTION - POS V15 (Cartes catégories hautes + détection mode PC classique)');
-console.log('✅ Cartes catégories : PC 270-320px, Mobile 140-165px');
-console.log('✅ Nom catégorie sur 2 lignes max (jamais coupé)');
-console.log('✅ Détection mode PC classique (paysage >=1024px) vs Mobile');
+console.log('🚀 E-SOLUTION - POS V16 (Tables/En ligne icônes seules)');
+console.log('✅ Tables & En ligne : icônes SEULES (sans texte), pastille rouge 26×26');
+console.log('✅ Tables & En ligne EN HAUT dans la barre multi-paniers');
+console.log('✅ Cartes catégories hautes (PC 270-320px, Mobile 140-165px) + nom 2 lignes');
+console.log('✅ Détection mode PC classique vs Mobile');
 console.log('✅ Re-render auto au resize / orientationchange');
-console.log('✅ Tables & En ligne EN HAUT');
 console.log('✅ Tous les correctifs v1→v9 conservés');
