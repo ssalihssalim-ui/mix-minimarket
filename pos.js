@@ -2713,6 +2713,7 @@ window.posAddMultipleProductsToCart = posAddMultipleProductsToCart;
     console.log('✨ [POS] Style 2026 MODERNE injecté');
 })();
 
+
 // ============================================================
 // 🎯 v17 : FLOU PAGE POS QUAND MENU OUVERT (SAUF .pos-steps-nav)
 // ============================================================
@@ -2767,8 +2768,6 @@ window.posAddMultipleProductsToCart = posAddMultipleProductsToCart;
         document.body.appendChild(overlay);
     }
 
-    // 🔎 Détection : menu ouvert = un élément de navigation est visible
-    // (adapte ces sélecteurs selon TON app si besoin)
     var MENU_SELECTORS = [
         '#sidebar.open', '.sidebar.open', '.sidebar.active',
         '#menu.open', '.menu.open', '.menu.active',
