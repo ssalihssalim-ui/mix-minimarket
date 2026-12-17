@@ -36,7 +36,7 @@
 // 🆕 v7 : Profit produit incrémenté à chaque vente (vendues + ca + profit)
 // 🆕 v8 : COMMANDES TABLES → lecture Firestore + affichage modal + paiement direct
 // 🆕 v9 : TRANSACTION FIRESTORE dans posFinalizeSale → bloque stock négatif
-// 🆕 v11 : STYLE 2026 ULTRA PREMIUM (Notifications Tables/En ligne, Cart moderne, Btn Valider 3D)
+// 🆕 v12 : 3 ajustements (bouton toggle supprimé + btn Tables/En ligne icônes + notification XXL + cartes catégories plus hautes)
 
 var posCart = [];
 var posStep = 1;
@@ -351,17 +351,11 @@ preloadPosData();
 function posToggleTools() {
     posToolsVisible = !posToolsVisible;
     var toolsContainer = document.getElementById('posToolsContainer');
-    var toggleBtn = document.getElementById('posToggleToolsBtn');
     if (toolsContainer) {
         if (posToolsVisible) {
             toolsContainer.style.display = 'flex';
             toolsContainer.classList.add('visible');
         } else { toolsContainer.style.display = 'none'; toolsContainer.classList.remove('visible'); }
-    }
-    if (toggleBtn) {
-        toggleBtn.innerHTML = posToolsVisible ? '✕ Masquer tout' : '🔍 Afficher tout';
-        toggleBtn.style.background = posToolsVisible ? '#FF5B5B' : '#FFFFFF';
-        toggleBtn.style.color = posToolsVisible ? '#fff' : '#1A1D1F';
     }
     var searchInput = document.getElementById('posSearchInput');
     if (searchInput) { searchInput.style.display = posToolsVisible ? 'flex' : 'none'; if (posToolsVisible) setTimeout(function(){ searchInput.focus(); }, 100); }
@@ -736,11 +730,11 @@ return (a.nom || '').localeCompare(b.nom || '');
 
 var imgSize, cardMinHeight, cardMaxHeight, folderSize, nameSize, countSize;
 
-if (isPC) { imgSize='140px'; cardMinHeight='170px'; cardMaxHeight='210px'; folderSize='65px'; nameSize='16px'; countSize='12px'; }
-else if (isTablette) { imgSize='130px'; cardMinHeight='160px'; cardMaxHeight='190px'; folderSize='60px'; nameSize='13px'; countSize='10px'; }
-else { imgSize='65px'; cardMinHeight='90px'; cardMaxHeight='100px'; folderSize='30px'; nameSize='8px'; countSize='7px'; }
+if (isPC) { imgSize='140px'; cardMinHeight='210px'; cardMaxHeight='250px'; folderSize='65px'; nameSize='16px'; countSize='12px'; }
+else if (isTablette) { imgSize='130px'; cardMinHeight='200px'; cardMaxHeight='230px'; folderSize='60px'; nameSize='13px'; countSize='10px'; }
+else { imgSize='65px'; cardMinHeight='120px'; cardMaxHeight='140px'; folderSize='30px'; nameSize='11px'; countSize='9px'; }
 
-if (window.innerWidth < 400) { imgSize='50px'; cardMinHeight='75px'; cardMaxHeight='90px'; folderSize='24px'; nameSize='7px'; countSize='6px'; }
+if (window.innerWidth < 400) { imgSize='50px'; cardMinHeight='105px'; cardMaxHeight='120px'; folderSize='24px'; nameSize='10px'; countSize='8px'; }
 
 for (var i = 0; i < sortedCategories.length; i++) {
 var cat = sortedCategories[i];
@@ -1228,9 +1222,8 @@ var gridGap = isMobile ? '8px' : '14px';
 var gridPadding = isMobile ? '4px' : '0';
 var panelPadding = isMobile ? '8px' : '16px';
 
-var toggleToolsBtnHtml = isMobile
-    ? ''
-    : '<div style="display:flex;justify-content:center;align-items:center;margin-bottom:4px;"><button id="posToggleToolsBtn" onclick="posToggleTools()" style="background:#FFFFFF;color:#1A1D1F;border:none;border-radius:999px;padding:8px 20px;font-size:0.85rem;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:5px;margin:0 auto;box-shadow:0 1px 3px rgba(0,0,0,0.06);">' + (posToolsVisible ? '✕ Masquer tout' : '🔍 Afficher tout') + '</button></div>';
+// ✅ MODIFICATION 1 : bouton "Masquer/Afficher tout" SUPPRIMÉ
+var toggleToolsBtnHtml = '';
 
 var toolsDisplay = 'flex';
 var cartItemsMinHeight = isMobile ? '220px' : '280px';
@@ -1251,10 +1244,11 @@ toggleToolsBtnHtml +
 '<button id="posMicBtn" title="Recherche vocale" style="background:#FFFFFF;border:none;border-radius:10px;width:'+(isMobile?'38px':'40px')+';height:'+(isMobile?'38px':'40px')+';cursor:pointer;font-size:'+(isMobile?'14px':'16px')+';display:flex;align-items:center;justify-content:center;color:#6F767E;box-shadow:0 1px 3px rgba(0,0,0,0.06);" onclick="posToggleVoiceSearch()"><i class="fas fa-microphone"></i></button>' +
 '<button id="posGeminiBtn" title="Commande vocale Gemini (FR)" style="background:#8B5CF6;border:none;border-radius:10px;width:'+(isMobile?'38px':'40px')+';height:'+(isMobile?'38px':'40px')+';cursor:pointer;font-size:'+(isMobile?'14px':'16px')+';display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 2px 8px rgba(139,92,246,0.30);" onclick="posOuvrirCommandeVocaleGemini()"><i class="fas fa-robot"></i></button>' +
 '</div>' +
-'<div style="display:flex;gap:6px;width:100%;">' +
+// ✅ MODIFICATION 2 : Tables & En ligne → petits boutons icônes modernes avec notification XXL
+'<div style="display:flex;gap:10px;width:100%;">' +
 (window.posIsClientMode ? '' :
-'<button id="posTablesBtn" onclick="posAfficherCommandesTables()" style="background:#FFFFFF;border:none;border-radius:999px;padding:8px 16px;font-weight:600;font-size:13px;display:flex;align-items:center;gap:6px;color:#1A1D1F;cursor:pointer;flex:1;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,0.06);">🍽️ Tables <span style="background:#FF5B5B;color:#fff;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:700;">'+posCommandesTablesCount+'</span></button>' +
-'<button id="posEnLigneBtn" onclick="navigateTo(\'commandes\')" style="background:#FFFFFF;border:none;border-radius:999px;padding:8px 16px;font-weight:600;font-size:13px;display:flex;align-items:center;gap:6px;color:#1A1D1F;cursor:pointer;flex:1;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,0.06);">🌐 En ligne <span style="background:#FF5B5B;color:#fff;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:700;">'+posCommandesEnLigneCount+'</span></button>'
+'<button id="posTablesBtn" onclick="posAfficherCommandesTables()" title="Commandes Tables" style="position:relative;background:#FFFFFF;border:none;border-radius:14px;width:52px;height:52px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#2563EB;box-shadow:0 4px 14px rgba(37,99,235,0.18);flex-shrink:0;"><i class="fas fa-utensils" style="font-size:20px;"></i><span style="position:absolute;top:-8px;right:-8px;min-width:28px;height:28px;padding:0 7px;border-radius:999px;background:linear-gradient(135deg,#EF4444,#DC2626);color:#fff;font-size:14px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;border:2px solid #FFFFFF;box-shadow:0 4px 12px rgba(239,68,68,0.50);line-height:1;">'+posCommandesTablesCount+'</span></button>' +
+'<button id="posEnLigneBtn" onclick="navigateTo(\'commandes\')" title="Commandes en ligne" style="position:relative;background:#FFFFFF;border:none;border-radius:14px;width:52px;height:52px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#2563EB;box-shadow:0 4px 14px rgba(37,99,235,0.18);flex-shrink:0;"><i class="fas fa-globe" style="font-size:20px;"></i><span style="position:absolute;top:-8px;right:-8px;min-width:28px;height:28px;padding:0 7px;border-radius:999px;background:linear-gradient(135deg,#EF4444,#DC2626);color:#fff;font-size:14px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;border:2px solid #FFFFFF;box-shadow:0 4px 12px rgba(239,68,68,0.50);line-height:1;">'+posCommandesEnLigneCount+'</span></button>'
 ) +
 '</div>' +
 '</div></div>' +
@@ -1987,6 +1981,9 @@ function posAddMultipleProductsToCart(produitsList) {
 }
 window.posAddMultipleProductsToCart = posAddMultipleProductsToCart;
 
+// ============================================================
+// 🎨 STYLE ASTRONAUTE MINIMALISTE
+// ============================================================
 (function injectMinimalistStyle() {
     var STYLE_ID = 'pos-astronaut-styles';
     if (document.getElementById(STYLE_ID)) return;
@@ -2511,8 +2508,7 @@ window.posAddMultipleProductsToCart = posAddMultipleProductsToCart;
 })();
 
 // ============================================================
-// 🎨 STYLE 2026 ULTRA PREMIUM (Notifications + Cart + Valider)
-// ✅ Aucune modification structurelle
+// 🎨 STYLE 2026 MODERNE (boutons + folders + cart + espacements)
 // ============================================================
 (function injectPos2026Modern() {
     var STYLE_ID = 'pos-2026-modern';
@@ -2550,7 +2546,6 @@ window.posAddMultipleProductsToCart = posAddMultipleProductsToCart;
         --p-bg: #F0F6FF;
         --p-card: #FFFFFF;
         --p-line: #DBEAFE;
-
         font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
         color: var(--p-ink) !important;
         background:
@@ -2561,7 +2556,6 @@ window.posAddMultipleProductsToCart = posAddMultipleProductsToCart;
         gap: 22px !important;
         padding: 20px !important;
     }
-
     .pos-container .pos-row { gap: 22px !important; }
     .pos-container .pos-steps-nav { gap: 14px !important; margin-bottom: 16px !important; }
     .pos-container .pos-multi-carts-bar { gap: 12px !important; padding: 14px 18px !important; margin-bottom: 20px !important; }
@@ -2569,457 +2563,81 @@ window.posAddMultipleProductsToCart = posAddMultipleProductsToCart;
     .pos-container .pos-categories-grid { gap: 18px !important; padding: 4px !important; }
     .pos-container .pos-cart-items { gap: 12px !important; padding: 14px 16px !important; }
     .pos-container .pos-cart-item { padding: 16px 14px !important; margin-bottom: 0 !important; gap: 10px !important; border-radius: 16px !important; }
-
-    .pos-container .pos-step {
-        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
-        font-weight: 800 !important;
-        padding: 14px 28px !important;
-        border-radius: 999px !important;
-        transition: all 0.28s cubic-bezier(0.4,0,0.2,1) !important;
-        position: relative !important;
-    }
-    .pos-container .pos-step.active {
-        background: linear-gradient(135deg, #3B82F6 0%, #2563EB 50%, #1D4ED8 100%) !important;
-        color: #fff !important;
-        box-shadow: 0 10px 28px rgba(37,99,235,0.50), 0 2px 6px rgba(29,78,216,0.30), inset 0 1px 0 rgba(255,255,255,0.35) !important;
-        transform: translateY(-2px) !important;
-    }
-    .pos-container .pos-step:not(.active) {
-        background: rgba(255,255,255,0.92) !important;
-        color: var(--p-ink-3) !important;
-        box-shadow: 0 4px 12px rgba(15,23,42,0.06), inset 0 1px 0 rgba(255,255,255,0.95) !important;
-    }
-    .pos-container .pos-step:not(.active):hover {
-        background: #FFFFFF !important;
-        color: var(--p-blue) !important;
-        transform: translateY(-2px) !important;
-        box-shadow: 0 10px 24px rgba(37,99,235,0.18) !important;
-    }
-
-    .pos-container .pos-multi-carts-bar {
-        background: rgba(255,255,255,0.85) !important;
-        backdrop-filter: blur(22px) saturate(180%) !important;
-        -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
-        border-radius: 22px !important;
-        border: 1px solid rgba(255,255,255,0.8) !important;
-        box-shadow: 0 12px 32px rgba(37,99,235,0.10), inset 0 1px 0 rgba(255,255,255,0.95) !important;
-    }
-    .pos-container .pos-multi-carts-bar > div {
-        border-radius: 14px !important;
-        padding: 10px 16px !important;
-        transition: all 0.22s ease !important;
-        background: rgba(255,255,255,0.85) !important;
-        box-shadow: 0 2px 8px rgba(15,23,42,0.05), inset 0 1px 0 rgba(255,255,255,0.9) !important;
-    }
-    .pos-container .pos-multi-carts-bar > div:hover {
-        transform: translateY(-2px) !important;
-        box-shadow: 0 8px 20px rgba(37,99,235,0.20) !important;
-    }
-    .pos-container .pos-multi-carts-bar button {
-        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
-        font-weight: 800 !important;
-        transition: all 0.2s ease !important;
-    }
-    .pos-container .pos-multi-carts-bar button[onclick*="posCreateNewCart"] {
-        background: linear-gradient(135deg, #3B82F6 0%, #2563EB 50%, #1D4ED8 100%) !important;
-        box-shadow: 0 8px 22px rgba(37,99,235,0.45), inset 0 1px 0 rgba(255,255,255,0.30) !important;
-        padding: 12px 22px !important;
-        border-radius: 14px !important;
-    }
-    .pos-container .pos-multi-carts-bar button[onclick*="posCreateNewCart"]:hover:not(:disabled) {
-        transform: translateY(-2px) !important;
-        box-shadow: 0 12px 30px rgba(37,99,235,0.55) !important;
-    }
-
-    .pos-container .pos-products-panel,
-    .pos-container .pos-cart-panel {
-        background: rgba(255,255,255,0.94) !important;
-        backdrop-filter: blur(22px) saturate(180%) !important;
-        -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
-        border-radius: 28px !important;
-        box-shadow: 0 16px 40px rgba(15,23,42,0.08), 0 4px 12px rgba(37,99,235,0.06), inset 0 1px 0 rgba(255,255,255,0.95) !important;
-        border: 1px solid rgba(255,255,255,0.75) !important;
-        padding: 22px !important;
-    }
+    .pos-container .pos-step { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important; font-weight: 800 !important; padding: 14px 28px !important; border-radius: 999px !important; transition: all 0.28s cubic-bezier(0.4,0,0.2,1) !important; position: relative !important; }
+    .pos-container .pos-step.active { background: linear-gradient(135deg, #3B82F6 0%, #2563EB 50%, #1D4ED8 100%) !important; color: #fff !important; box-shadow: 0 10px 28px rgba(37,99,235,0.50), 0 2px 6px rgba(29,78,216,0.30), inset 0 1px 0 rgba(255,255,255,0.35) !important; transform: translateY(-2px) !important; }
+    .pos-container .pos-step:not(.active) { background: rgba(255,255,255,0.92) !important; color: var(--p-ink-3) !important; box-shadow: 0 4px 12px rgba(15,23,42,0.06), inset 0 1px 0 rgba(255,255,255,0.95) !important; }
+    .pos-container .pos-step:not(.active):hover { background: #FFFFFF !important; color: var(--p-blue) !important; transform: translateY(-2px) !important; box-shadow: 0 10px 24px rgba(37,99,235,0.18) !important; }
+    .pos-container .pos-multi-carts-bar { background: rgba(255,255,255,0.85) !important; backdrop-filter: blur(22px) saturate(180%) !important; -webkit-backdrop-filter: blur(22px) saturate(180%) !important; border-radius: 22px !important; border: 1px solid rgba(255,255,255,0.8) !important; box-shadow: 0 12px 32px rgba(37,99,235,0.10), inset 0 1px 0 rgba(255,255,255,0.95) !important; }
+    .pos-container .pos-multi-carts-bar > div { border-radius: 14px !important; padding: 10px 16px !important; transition: all 0.22s ease !important; background: rgba(255,255,255,0.85) !important; box-shadow: 0 2px 8px rgba(15,23,42,0.05), inset 0 1px 0 rgba(255,255,255,0.9) !important; }
+    .pos-container .pos-multi-carts-bar > div:hover { transform: translateY(-2px) !important; box-shadow: 0 8px 20px rgba(37,99,235,0.20) !important; }
+    .pos-container .pos-multi-carts-bar button { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important; font-weight: 800 !important; transition: all 0.2s ease !important; }
+    .pos-container .pos-multi-carts-bar button[onclick*="posCreateNewCart"] { background: linear-gradient(135deg, #3B82F6 0%, #2563EB 50%, #1D4ED8 100%) !important; box-shadow: 0 8px 22px rgba(37,99,235,0.45), inset 0 1px 0 rgba(255,255,255,0.30) !important; padding: 12px 22px !important; border-radius: 14px !important; }
+    .pos-container .pos-multi-carts-bar button[onclick*="posCreateNewCart"]:hover:not(:disabled) { transform: translateY(-2px) !important; box-shadow: 0 12px 30px rgba(37,99,235,0.55) !important; }
+    .pos-container .pos-products-panel, .pos-container .pos-cart-panel { background: rgba(255,255,255,0.94) !important; backdrop-filter: blur(22px) saturate(180%) !important; -webkit-backdrop-filter: blur(22px) saturate(180%) !important; border-radius: 28px !important; box-shadow: 0 16px 40px rgba(15,23,42,0.08), 0 4px 12px rgba(37,99,235,0.06), inset 0 1px 0 rgba(255,255,255,0.95) !important; border: 1px solid rgba(255,255,255,0.75) !important; padding: 22px !important; }
     .pos-container .pos-products-panel { padding: 22px 22px 14px 22px !important; }
-
-    .pos-container #posToolsContainer {
-        background: linear-gradient(135deg, rgba(239,246,255,0.95) 0%, rgba(219,234,254,0.70) 100%) !important;
-        border-radius: 20px !important;
-        padding: 14px 16px !important;
-        gap: 12px !important;
-        box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 4px 12px rgba(37,99,235,0.06) !important;
-        border: 1px solid rgba(191,219,254,0.5) !important;
-    }
-    .pos-container #posSearchInput {
-        font-family: 'Inter', sans-serif !important;
-        font-weight: 600 !important;
-        font-size: 15px !important;
-    }
-    .pos-container #posMicBtn {
-        background: #FFFFFF !important;
-        color: var(--p-blue) !important;
-        border-radius: 14px !important;
-        box-shadow: 0 4px 12px rgba(15,23,42,0.08), inset 0 1px 0 rgba(255,255,255,0.95) !important;
-        transition: all 0.22s ease !important;
-    }
-    .pos-container #posMicBtn:hover {
-        background: linear-gradient(135deg, #3B82F6, #2563EB) !important;
-        color: #fff !important;
-        transform: translateY(-2px) !important;
-        box-shadow: 0 8px 20px rgba(37,99,235,0.45) !important;
-    }
-    .pos-container #posGeminiBtn {
-        background: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 55%, #6D28D9 100%) !important;
-        border-radius: 14px !important;
-        box-shadow: 0 8px 22px rgba(124,58,237,0.45), inset 0 1px 0 rgba(255,255,255,0.30) !important;
-        transition: all 0.22s ease !important;
-    }
-    .pos-container #posGeminiBtn:hover {
-        transform: translateY(-2px) !important;
-        box-shadow: 0 12px 30px rgba(124,58,237,0.55) !important;
-    }
-
-    .pos-container #posTablesBtn,
-    .pos-container #posEnLigneBtn {
-        position: relative !important;
-        background: rgba(255,255,255,0.95) !important;
-        color: var(--p-ink) !important;
-        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
-        font-weight: 800 !important;
-        padding: 12px 22px !important;
-        border-radius: 999px !important;
-        box-shadow: 0 4px 14px rgba(15,23,42,0.08), inset 0 1px 0 rgba(255,255,255,0.95) !important;
-        border: 1px solid rgba(226,232,240,0.7) !important;
-        transition: all 0.22s cubic-bezier(0.4,0,0.2,1) !important;
-        overflow: visible !important;
-    }
-    .pos-container #posTablesBtn:hover,
-    .pos-container #posEnLigneBtn:hover {
-        background: linear-gradient(135deg, #EFF6FF, #DBEAFE) !important;
-        color: var(--p-blue-2) !important;
-        transform: translateY(-2px) !important;
-        box-shadow: 0 10px 24px rgba(37,99,235,0.22) !important;
-    }
-    .pos-container #posTablesBtn span,
-    .pos-container #posEnLigneBtn span {
-        position: absolute !important;
-        top: -8px !important;
-        right: -8px !important;
-        min-width: 24px !important;
-        height: 24px !important;
-        padding: 0 6px !important;
-        border-radius: 999px !important;
-        background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%) !important;
-        color: #fff !important;
-        font-family: 'Plus Jakarta Sans', sans-serif !important;
-        font-weight: 800 !important;
-        font-size: 12px !important;
-        display: inline-flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        border: 2px solid #FFFFFF !important;
-        box-shadow: 0 4px 12px rgba(239,68,68,0.55), 0 0 0 3px rgba(239,68,68,0.15) !important;
-        line-height: 1 !important;
-    }
-
-    .pos-container .pos-category-card {
-        background: linear-gradient(160deg, #FFFFFF 0%, #F8FBFF 100%) !important;
-        border-radius: 24px !important;
-        border: 1px solid rgba(226,232,240,0.6) !important;
-        box-shadow: 0 6px 18px rgba(15,23,42,0.06), 0 1px 3px rgba(37,99,235,0.05), inset 0 1px 0 rgba(255,255,255,0.95) !important;
-        transition: all 0.30s cubic-bezier(0.4,0,0.2,1) !important;
-        padding: 18px 14px !important;
-        gap: 12px !important;
-    }
-    .pos-container .pos-category-card:hover {
-        transform: translateY(-7px) !important;
-        border-color: rgba(59,130,246,0.40) !important;
-        box-shadow: 0 22px 48px rgba(37,99,235,0.24), 0 8px 18px rgba(37,99,235,0.14), inset 0 1px 0 rgba(255,255,255,0.95) !important;
-    }
-    .pos-container .pos-category-card.active {
-        background: linear-gradient(135deg, #3B82F6 0%, #2563EB 55%, #1D4ED8 100%) !important;
-        border-color: transparent !important;
-        color: #FFFFFF !important;
-        box-shadow: 0 18px 44px rgba(37,99,235,0.48), 0 6px 14px rgba(29,78,216,0.35), inset 0 1px 0 rgba(255,255,255,0.30) !important;
-    }
+    .pos-container #posToolsContainer { background: linear-gradient(135deg, rgba(239,246,255,0.95) 0%, rgba(219,234,254,0.70) 100%) !important; border-radius: 20px !important; padding: 14px 16px !important; gap: 12px !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 4px 12px rgba(37,99,235,0.06) !important; border: 1px solid rgba(191,219,254,0.5) !important; }
+    .pos-container #posSearchInput { font-family: 'Inter', sans-serif !important; font-weight: 600 !important; font-size: 15px !important; }
+    .pos-container #posMicBtn { background: #FFFFFF !important; color: var(--p-blue) !important; border-radius: 14px !important; box-shadow: 0 4px 12px rgba(15,23,42,0.08), inset 0 1px 0 rgba(255,255,255,0.95) !important; transition: all 0.22s ease !important; }
+    .pos-container #posMicBtn:hover { background: linear-gradient(135deg, #3B82F6, #2563EB) !important; color: #fff !important; transform: translateY(-2px) !important; box-shadow: 0 8px 20px rgba(37,99,235,0.45) !important; }
+    .pos-container #posGeminiBtn { background: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 55%, #6D28D9 100%) !important; border-radius: 14px !important; box-shadow: 0 8px 22px rgba(124,58,237,0.45), inset 0 1px 0 rgba(255,255,255,0.30) !important; transition: all 0.22s ease !important; }
+    .pos-container #posGeminiBtn:hover { transform: translateY(-2px) !important; box-shadow: 0 12px 30px rgba(124,58,237,0.55) !important; }
+    .pos-container #posTablesBtn, .pos-container #posEnLigneBtn { position: relative !important; background: rgba(255,255,255,0.95) !important; color: var(--p-ink) !important; font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important; font-weight: 800 !important; padding: 12px 22px !important; border-radius: 999px !important; box-shadow: 0 4px 14px rgba(15,23,42,0.08), inset 0 1px 0 rgba(255,255,255,0.95) !important; border: 1px solid rgba(226,232,240,0.7) !important; transition: all 0.22s cubic-bezier(0.4,0,0.2,1) !important; overflow: visible !important; }
+    .pos-container #posTablesBtn:hover, .pos-container #posEnLigneBtn:hover { background: linear-gradient(135deg, #EFF6FF, #DBEAFE) !important; color: var(--p-blue-2) !important; transform: translateY(-2px) !important; box-shadow: 0 10px 24px rgba(37,99,235,0.22) !important; }
+    .pos-container #posTablesBtn span, .pos-container #posEnLigneBtn span { position: absolute !important; top: -8px !important; right: -8px !important; min-width: 24px !important; height: 24px !important; padding: 0 6px !important; border-radius: 999px !important; background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%) !important; color: #fff !important; font-family: 'Plus Jakarta Sans', sans-serif !important; font-weight: 800 !important; font-size: 12px !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; border: 2px solid #FFFFFF !important; box-shadow: 0 4px 12px rgba(239,68,68,0.55), 0 0 0 3px rgba(239,68,68,0.15) !important; line-height: 1 !important; }
+    .pos-container .pos-category-card { background: linear-gradient(160deg, #FFFFFF 0%, #F8FBFF 100%) !important; border-radius: 24px !important; border: 1px solid rgba(226,232,240,0.6) !important; box-shadow: 0 6px 18px rgba(15,23,42,0.06), 0 1px 3px rgba(37,99,235,0.05), inset 0 1px 0 rgba(255,255,255,0.95) !important; transition: all 0.30s cubic-bezier(0.4,0,0.2,1) !important; padding: 18px 14px !important; gap: 12px !important; }
+    .pos-container .pos-category-card:hover { transform: translateY(-7px) !important; border-color: rgba(59,130,246,0.40) !important; box-shadow: 0 22px 48px rgba(37,99,235,0.24), 0 8px 18px rgba(37,99,235,0.14), inset 0 1px 0 rgba(255,255,255,0.95) !important; }
+    .pos-container .pos-category-card.active { background: linear-gradient(135deg, #3B82F6 0%, #2563EB 55%, #1D4ED8 100%) !important; border-color: transparent !important; color: #FFFFFF !important; box-shadow: 0 18px 44px rgba(37,99,235,0.48), 0 6px 14px rgba(29,78,216,0.35), inset 0 1px 0 rgba(255,255,255,0.30) !important; }
     .pos-container .pos-category-card.active span { color: #FFFFFF !important; opacity: 0.95 !important; }
     .pos-container .pos-category-card.active i { color: #FFFFFF !important; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.20)) !important; }
-
-    .pos-container .pos-product-card {
-        background: linear-gradient(160deg, #FFFFFF 0%, #F8FBFF 100%) !important;
-        border-radius: 20px !important;
-        border: 1px solid rgba(226,232,240,0.6) !important;
-        box-shadow: 0 6px 18px rgba(15,23,42,0.06), 0 1px 3px rgba(37,99,235,0.05), inset 0 1px 0 rgba(255,255,255,0.95) !important;
-        transition: all 0.30s cubic-bezier(0.4,0,0.2,1) !important;
-        padding: 16px 12px !important;
-    }
-    .pos-container .pos-product-card:hover {
-        transform: translateY(-6px) !important;
-        border-color: rgba(59,130,246,0.40) !important;
-        box-shadow: 0 20px 44px rgba(37,99,235,0.24), 0 8px 18px rgba(37,99,235,0.14), inset 0 1px 0 rgba(255,255,255,0.95) !important;
-    }
+    .pos-container .pos-product-card { background: linear-gradient(160deg, #FFFFFF 0%, #F8FBFF 100%) !important; border-radius: 20px !important; border: 1px solid rgba(226,232,240,0.6) !important; box-shadow: 0 6px 18px rgba(15,23,42,0.06), 0 1px 3px rgba(37,99,235,0.05), inset 0 1px 0 rgba(255,255,255,0.95) !important; transition: all 0.30s cubic-bezier(0.4,0,0.2,1) !important; padding: 16px 12px !important; }
+    .pos-container .pos-product-card:hover { transform: translateY(-6px) !important; border-color: rgba(59,130,246,0.40) !important; box-shadow: 0 20px 44px rgba(37,99,235,0.24), 0 8px 18px rgba(37,99,235,0.14), inset 0 1px 0 rgba(255,255,255,0.95) !important; }
     .pos-container .pos-product-card:active { transform: translateY(-1px) scale(0.98) !important; }
-    .pos-container .pos-product-img {
-        background: linear-gradient(135deg, #F8FAFC 0%, #EFF6FF 60%, #DBEAFE 100%) !important;
-        border-radius: 16px !important;
-        box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), 0 4px 12px rgba(37,99,235,0.12) !important;
-        transition: transform 0.30s ease !important;
-    }
+    .pos-container .pos-product-img { background: linear-gradient(135deg, #F8FAFC 0%, #EFF6FF 60%, #DBEAFE 100%) !important; border-radius: 16px !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), 0 4px 12px rgba(37,99,235,0.12) !important; transition: transform 0.30s ease !important; }
     .pos-container .pos-product-card:hover .pos-product-img { transform: scale(1.06) !important; }
-    .pos-container .pos-product-name {
-        font-family: 'Inter', sans-serif !important;
-        font-weight: 800 !important;
-        color: var(--p-ink) !important;
-        letter-spacing: -0.01em !important;
-    }
-    .pos-container .pos-product-price {
-        font-family: 'Manrope', 'Inter', sans-serif !important;
-        font-weight: 800 !important;
-        color: var(--p-blue) !important;
-        font-variant-numeric: tabular-nums !important;
-        letter-spacing: -0.02em !important;
-    }
-
+    .pos-container .pos-product-name { font-family: 'Inter', sans-serif !important; font-weight: 800 !important; color: var(--p-ink) !important; letter-spacing: -0.01em !important; }
+    .pos-container .pos-product-price { font-family: 'Manrope', 'Inter', sans-serif !important; font-weight: 800 !important; color: var(--p-blue) !important; font-variant-numeric: tabular-nums !important; letter-spacing: -0.02em !important; }
     .pos-container .pos-cart-header { padding: 6px 6px 18px 6px !important; background: transparent !important; }
-    .pos-container .pos-cart-header h3 {
-        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
-        font-weight: 800 !important;
-        font-size: 1.25rem !important;
-        color: var(--p-ink) !important;
-        gap: 12px !important;
-    }
-    .pos-container .pos-cart-badge {
-        background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%) !important;
-        color: #fff !important;
-        padding: 4px 14px !important;
-        box-shadow: 0 4px 12px rgba(37,99,235,0.48) !important;
-        font-size: 13px !important;
-    }
-    .pos-container .pos-cart-item {
-        background: linear-gradient(160deg, #FFFFFF 0%, #F8FBFF 100%) !important;
-        border-radius: 18px !important;
-        box-shadow: 0 4px 14px rgba(15,23,42,0.06), inset 0 1px 0 rgba(255,255,255,0.95) !important;
-        transition: all 0.22s ease !important;
-    }
-    .pos-container .pos-cart-item:hover {
-        box-shadow: 0 10px 26px rgba(37,99,235,0.18), inset 0 1px 0 rgba(255,255,255,0.95) !important;
-        transform: translateY(-2px) !important;
-    }
-    .pos-container .pos-cart-item > div:first-child {
-        font-family: 'Inter', sans-serif !important;
-        font-weight: 800 !important;
-        color: var(--p-ink) !important;
-        letter-spacing: -0.01em !important;
-    }
-    .pos-container .pos-cart-item span[style*="color:#2563EB"] {
-        font-family: 'Manrope', 'Inter', sans-serif !important;
-        font-variant-numeric: tabular-nums !important;
-        letter-spacing: -0.02em !important;
-        font-weight: 900 !important;
-    }
-
-    .pos-container .pos-qty-btn {
-        background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%) !important;
-        color: var(--p-blue-2) !important;
-        box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), 0 2px 6px rgba(37,99,235,0.14) !important;
-        transition: all 0.22s cubic-bezier(0.4,0,0.2,1) !important;
-        border-radius: 14px !important;
-        font-weight: 900 !important;
-    }
-    .pos-container .pos-qty-btn:hover {
-        background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%) !important;
-        color: #fff !important;
-        transform: scale(1.10) !important;
-        box-shadow: 0 8px 20px rgba(37,99,235,0.50) !important;
-    }
+    .pos-container .pos-cart-header h3 { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important; font-weight: 800 !important; font-size: 1.25rem !important; color: var(--p-ink) !important; gap: 12px !important; }
+    .pos-container .pos-cart-badge { background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%) !important; color: #fff !important; padding: 4px 14px !important; box-shadow: 0 4px 12px rgba(37,99,235,0.48) !important; font-size: 13px !important; }
+    .pos-container .pos-cart-item { background: linear-gradient(160deg, #FFFFFF 0%, #F8FBFF 100%) !important; border-radius: 18px !important; box-shadow: 0 4px 14px rgba(15,23,42,0.06), inset 0 1px 0 rgba(255,255,255,0.95) !important; transition: all 0.22s ease !important; }
+    .pos-container .pos-cart-item:hover { box-shadow: 0 10px 26px rgba(37,99,235,0.18), inset 0 1px 0 rgba(255,255,255,0.95) !important; transform: translateY(-2px) !important; }
+    .pos-container .pos-cart-item > div:first-child { font-family: 'Inter', sans-serif !important; font-weight: 800 !important; color: var(--p-ink) !important; letter-spacing: -0.01em !important; }
+    .pos-container .pos-cart-item span[style*="color:#2563EB"] { font-family: 'Manrope', 'Inter', sans-serif !important; font-variant-numeric: tabular-nums !important; letter-spacing: -0.02em !important; font-weight: 900 !important; }
+    .pos-container .pos-qty-btn { background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%) !important; color: var(--p-blue-2) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), 0 2px 6px rgba(37,99,235,0.14) !important; transition: all 0.22s cubic-bezier(0.4,0,0.2,1) !important; border-radius: 14px !important; font-weight: 900 !important; }
+    .pos-container .pos-qty-btn:hover { background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%) !important; color: #fff !important; transform: scale(1.10) !important; box-shadow: 0 8px 20px rgba(37,99,235,0.50) !important; }
     .pos-container .pos-qty-btn:active { transform: scale(0.92) !important; }
-    .pos-container .pos-qty-input {
-        background: linear-gradient(135deg, #F8FAFC 0%, #EFF6FF 100%) !important;
-        color: var(--p-ink) !important;
-        font-family: 'Manrope', 'Inter', sans-serif !important;
-        font-weight: 900 !important;
-        font-variant-numeric: tabular-nums !important;
-        border-radius: 14px !important;
-        box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), inset 0 -1px 0 rgba(15,23,42,0.04) !important;
-    }
-    .pos-container .pos-qty-input:focus {
-        background: #FFFFFF !important;
-        box-shadow: 0 0 0 3px rgba(37,99,235,0.20), 0 2px 8px rgba(37,99,235,0.18) !important;
-    }
-    .pos-container .pos-remove-btn {
-        background: linear-gradient(135deg, #FEF2F2 0%, #FEE2E2 100%) !important;
-        color: var(--p-red) !important;
-        box-shadow: 0 2px 6px rgba(239,68,68,0.18), inset 0 1px 0 rgba(255,255,255,0.70) !important;
-        transition: all 0.22s cubic-bezier(0.4,0,0.2,1) !important;
-        border-radius: 14px !important;
-    }
-    .pos-container .pos-remove-btn:hover {
-        background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%) !important;
-        color: #fff !important;
-        transform: scale(1.10) !important;
-        box-shadow: 0 8px 20px rgba(239,68,68,0.50) !important;
-    }
+    .pos-container .pos-qty-input { background: linear-gradient(135deg, #F8FAFC 0%, #EFF6FF 100%) !important; color: var(--p-ink) !important; font-family: 'Manrope', 'Inter', sans-serif !important; font-weight: 900 !important; font-variant-numeric: tabular-nums !important; border-radius: 14px !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), inset 0 -1px 0 rgba(15,23,42,0.04) !important; }
+    .pos-container .pos-qty-input:focus { background: #FFFFFF !important; box-shadow: 0 0 0 3px rgba(37,99,235,0.20), 0 2px 8px rgba(37,99,235,0.18) !important; }
+    .pos-container .pos-remove-btn { background: linear-gradient(135deg, #FEF2F2 0%, #FEE2E2 100%) !important; color: var(--p-red) !important; box-shadow: 0 2px 6px rgba(239,68,68,0.18), inset 0 1px 0 rgba(255,255,255,0.70) !important; transition: all 0.22s cubic-bezier(0.4,0,0.2,1) !important; border-radius: 14px !important; }
+    .pos-container .pos-remove-btn:hover { background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%) !important; color: #fff !important; transform: scale(1.10) !important; box-shadow: 0 8px 20px rgba(239,68,68,0.50) !important; }
     .pos-container .pos-remove-btn:active { transform: scale(0.92) !important; }
-
-    .pos-container .pos-cart-total-row {
-        background: linear-gradient(135deg, #3B82F6 0%, #2563EB 55%, #7C3AED 100%) !important;
-        border-radius: 22px !important;
-        padding: 22px 26px !important;
-        box-shadow: 0 14px 36px rgba(37,99,235,0.45), inset 0 1px 0 rgba(255,255,255,0.30) !important;
-        margin: 12px 0 16px 0 !important;
-    }
-    .pos-container .pos-cart-total-row span:first-child {
-        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
-        color: rgba(255,255,255,0.95) !important;
-        font-weight: 800 !important;
-        text-transform: uppercase !important;
-        letter-spacing: 0.10em !important;
-        font-size: 1rem !important;
-    }
-    .pos-container .pos-cart-total-row span:last-child {
-        font-family: 'Manrope', 'Inter', sans-serif !important;
-        color: #FFFFFF !important;
-        font-weight: 900 !important;
-        letter-spacing: -0.03em !important;
-        font-variant-numeric: tabular-nums !important;
-        font-size: 1.6rem !important;
-        text-shadow: 0 2px 8px rgba(0,0,0,0.18) !important;
-    }
-    .pos-container .pos-validate-btn,
-    .pos-container .pos-finalize-btn {
-        background: linear-gradient(135deg, #3B82F6 0%, #2563EB 30%, #06B6D4 65%, #7C3AED 100%) !important;
-        color: #fff !important;
-        border: none !important;
-        border-radius: 22px !important;
-        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
-        font-weight: 800 !important;
-        letter-spacing: 0.01em !important;
-        min-height: 72px !important;
-        padding: 20px 26px !important;
-        font-size: 1.35rem !important;
-        box-shadow: 0 16px 38px rgba(37,99,235,0.50), 0 6px 14px rgba(6,182,212,0.30), 0 4px 12px rgba(124,58,237,0.25), inset 0 1px 0 rgba(255,255,255,0.40) !important;
-        transition: all 0.28s cubic-bezier(0.4,0,0.2,1) !important;
-        position: relative !important;
-        overflow: hidden !important;
-    }
-    .pos-container .pos-validate-btn::before,
-    .pos-container .pos-finalize-btn::before {
-        content: '' !important;
-        position: absolute !important;
-        inset: 0 !important;
-        background: linear-gradient(135deg, transparent 0%, rgba(255,255,255,0.30) 50%, transparent 100%) !important;
-        transform: translateX(-100%) !important;
-        transition: transform 0.75s ease !important;
-    }
-    .pos-container .pos-validate-btn:hover:not(:disabled)::before,
-    .pos-container .pos-finalize-btn:hover:not(:disabled)::before { transform: translateX(100%) !important; }
-    .pos-container .pos-validate-btn:hover:not(:disabled),
-    .pos-container .pos-finalize-btn:hover:not(:disabled) {
-        transform: translateY(-3px) !important;
-        box-shadow: 0 22px 50px rgba(37,99,235,0.60), 0 8px 18px rgba(124,58,237,0.35), inset 0 1px 0 rgba(255,255,255,0.45) !important;
-    }
-    .pos-container .pos-validate-btn:active:not(:disabled),
-    .pos-container .pos-finalize-btn:active:not(:disabled) { transform: scale(0.98) !important; }
-    .pos-container .pos-validate-btn:disabled {
-        background: #E5E7EB !important;
-        color: #94A3B8 !important;
-        box-shadow: none !important;
-    }
-
-    .pos-container .pos-payment-btn {
-        background: linear-gradient(135deg, #F8FAFC 0%, #F1F5F9 100%) !important;
-        color: var(--p-ink-3) !important;
-        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
-        font-weight: 800 !important;
-        border-radius: 16px !important;
-        min-height: 58px !important;
-        box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), 0 2px 6px rgba(15,23,42,0.06) !important;
-        transition: all 0.22s cubic-bezier(0.4,0,0.2,1) !important;
-    }
-    .pos-container .pos-payment-btn:hover:not(:disabled) {
-        transform: translateY(-2px) !important;
-        background: #FFFFFF !important;
-        color: var(--p-ink) !important;
-        box-shadow: 0 8px 20px rgba(37,99,235,0.18) !important;
-    }
-    .pos-container .pos-payment-btn.active {
-        background: linear-gradient(135deg, #3B82F6 0%, #2563EB 60%, #1D4ED8 100%) !important;
-        color: #fff !important;
-        box-shadow: 0 10px 24px rgba(37,99,235,0.45), inset 0 1px 0 rgba(255,255,255,0.30) !important;
-    }
-    .pos-container #posCreditBtn.active {
-        background: linear-gradient(135deg, #F59E0B 0%, #D97706 60%, #B45309 100%) !important;
-        box-shadow: 0 10px 24px rgba(245,158,11,0.48), inset 0 1px 0 rgba(255,255,255,0.30) !important;
-    }
-    .pos-container #posPartielBtn.active {
-        background: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 60%, #6D28D9 100%) !important;
-        box-shadow: 0 10px 24px rgba(124,58,237,0.48), inset 0 1px 0 rgba(255,255,255,0.30) !important;
-    }
-
-    .pos-container .pos-payment-form input,
-    .pos-container .pos-payment-form select {
-        font-family: 'Inter', sans-serif !important;
-        color: var(--p-ink) !important;
-        background: linear-gradient(135deg, #F8FAFC 0%, #F1F5F9 100%) !important;
-        border-radius: 14px !important;
-        box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), inset 0 -1px 0 rgba(15,23,42,0.04) !important;
-        transition: all 0.22s ease !important;
-    }
-    .pos-container .pos-payment-form input:focus,
-    .pos-container .pos-payment-form select:focus {
-        background: #FFFFFF !important;
-        outline: none !important;
-        box-shadow: 0 0 0 3px rgba(37,99,235,0.20), 0 2px 8px rgba(37,99,235,0.15) !important;
-    }
-
-    .pos-container #posToggleToolsBtn {
-        background: rgba(255,255,255,0.92) !important;
-        color: var(--p-ink) !important;
-        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
-        font-weight: 800 !important;
-        box-shadow: 0 4px 12px rgba(15,23,42,0.08), inset 0 1px 0 rgba(255,255,255,0.95) !important;
-        transition: all 0.22s ease !important;
-    }
-    .pos-container #posToggleToolsBtn:hover {
-        background: #FFFFFF !important;
-        transform: translateY(-2px) !important;
-        box-shadow: 0 8px 20px rgba(37,99,235,0.18) !important;
-    }
-
-    .pos-container .pos-products-grid::-webkit-scrollbar,
-    .pos-container .pos-cart-items::-webkit-scrollbar,
-    .pos-container .pos-payment-form::-webkit-scrollbar {
-        width: 8px; height: 8px;
-    }
-    .pos-container .pos-products-grid::-webkit-scrollbar-thumb,
-    .pos-container .pos-cart-items::-webkit-scrollbar-thumb,
-    .pos-container .pos-payment-form::-webkit-scrollbar-thumb {
-        background: linear-gradient(135deg, #93C5FD 0%, #3B82F6 100%) !important;
-        border-radius: 999px !important;
-    }
-    .pos-container .pos-products-grid::-webkit-scrollbar-thumb:hover,
-    .pos-container .pos-cart-items::-webkit-scrollbar-thumb:hover {
-        background: linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%) !important;
-    }
-    .pos-container .pos-products-grid::-webkit-scrollbar-track,
-    .pos-container .pos-cart-items::-webkit-scrollbar-track {
-        background: transparent !important;
-    }
-
-    .pos-container button:focus-visible,
-    .pos-container input:focus-visible {
-        outline: 2px solid #3B82F6 !important;
-        outline-offset: 2px !important;
-    }
+    .pos-container .pos-cart-total-row { background: linear-gradient(135deg, #3B82F6 0%, #2563EB 55%, #7C3AED 100%) !important; border-radius: 22px !important; padding: 22px 26px !important; box-shadow: 0 14px 36px rgba(37,99,235,0.45), inset 0 1px 0 rgba(255,255,255,0.30) !important; margin: 12px 0 16px 0 !important; }
+    .pos-container .pos-cart-total-row span:first-child { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important; color: rgba(255,255,255,0.95) !important; font-weight: 800 !important; text-transform: uppercase !important; letter-spacing: 0.10em !important; font-size: 1rem !important; }
+    .pos-container .pos-cart-total-row span:last-child { font-family: 'Manrope', 'Inter', sans-serif !important; color: #FFFFFF !important; font-weight: 900 !important; letter-spacing: -0.03em !important; font-variant-numeric: tabular-nums !important; font-size: 1.6rem !important; text-shadow: 0 2px 8px rgba(0,0,0,0.18) !important; }
+    .pos-container .pos-validate-btn, .pos-container .pos-finalize-btn { background: linear-gradient(135deg, #3B82F6 0%, #2563EB 30%, #06B6D4 65%, #7C3AED 100%) !important; color: #fff !important; border: none !important; border-radius: 22px !important; font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important; font-weight: 800 !important; letter-spacing: 0.01em !important; min-height: 72px !important; padding: 20px 26px !important; font-size: 1.35rem !important; box-shadow: 0 16px 38px rgba(37,99,235,0.50), 0 6px 14px rgba(6,182,212,0.30), 0 4px 12px rgba(124,58,237,0.25), inset 0 1px 0 rgba(255,255,255,0.40) !important; transition: all 0.28s cubic-bezier(0.4,0,0.2,1) !important; position: relative !important; overflow: hidden !important; }
+    .pos-container .pos-validate-btn::before, .pos-container .pos-finalize-btn::before { content: '' !important; position: absolute !important; inset: 0 !important; background: linear-gradient(135deg, transparent 0%, rgba(255,255,255,0.30) 50%, transparent 100%) !important; transform: translateX(-100%) !important; transition: transform 0.75s ease !important; }
+    .pos-container .pos-validate-btn:hover:not(:disabled)::before, .pos-container .pos-finalize-btn:hover:not(:disabled)::before { transform: translateX(100%) !important; }
+    .pos-container .pos-validate-btn:hover:not(:disabled), .pos-container .pos-finalize-btn:hover:not(:disabled) { transform: translateY(-3px) !important; box-shadow: 0 22px 50px rgba(37,99,235,0.60), 0 8px 18px rgba(124,58,237,0.35), inset 0 1px 0 rgba(255,255,255,0.45) !important; }
+    .pos-container .pos-validate-btn:active:not(:disabled), .pos-container .pos-finalize-btn:active:not(:disabled) { transform: scale(0.98) !important; }
+    .pos-container .pos-validate-btn:disabled { background: #E5E7EB !important; color: #94A3B8 !important; box-shadow: none !important; }
+    .pos-container .pos-payment-btn { background: linear-gradient(135deg, #F8FAFC 0%, #F1F5F9 100%) !important; color: var(--p-ink-3) !important; font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important; font-weight: 800 !important; border-radius: 16px !important; min-height: 58px !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), 0 2px 6px rgba(15,23,42,0.06) !important; transition: all 0.22s cubic-bezier(0.4,0,0.2,1) !important; }
+    .pos-container .pos-payment-btn:hover:not(:disabled) { transform: translateY(-2px) !important; background: #FFFFFF !important; color: var(--p-ink) !important; box-shadow: 0 8px 20px rgba(37,99,235,0.18) !important; }
+    .pos-container .pos-payment-btn.active { background: linear-gradient(135deg, #3B82F6 0%, #2563EB 60%, #1D4ED8 100%) !important; color: #fff !important; box-shadow: 0 10px 24px rgba(37,99,235,0.45), inset 0 1px 0 rgba(255,255,255,0.30) !important; }
+    .pos-container #posCreditBtn.active { background: linear-gradient(135deg, #F59E0B 0%, #D97706 60%, #B45309 100%) !important; box-shadow: 0 10px 24px rgba(245,158,11,0.48), inset 0 1px 0 rgba(255,255,255,0.30) !important; }
+    .pos-container #posPartielBtn.active { background: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 60%, #6D28D9 100%) !important; box-shadow: 0 10px 24px rgba(124,58,237,0.48), inset 0 1px 0 rgba(255,255,255,0.30) !important; }
+    .pos-container .pos-payment-form input, .pos-container .pos-payment-form select { font-family: 'Inter', sans-serif !important; color: var(--p-ink) !important; background: linear-gradient(135deg, #F8FAFC 0%, #F1F5F9 100%) !important; border-radius: 14px !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), inset 0 -1px 0 rgba(15,23,42,0.04) !important; transition: all 0.22s ease !important; }
+    .pos-container .pos-payment-form input:focus, .pos-container .pos-payment-form select:focus { background: #FFFFFF !important; outline: none !important; box-shadow: 0 0 0 3px rgba(37,99,235,0.20), 0 2px 8px rgba(37,99,235,0.15) !important; }
+    .pos-container .pos-products-grid::-webkit-scrollbar, .pos-container .pos-cart-items::-webkit-scrollbar, .pos-container .pos-payment-form::-webkit-scrollbar { width: 8px; height: 8px; }
+    .pos-container .pos-products-grid::-webkit-scrollbar-thumb, .pos-container .pos-cart-items::-webkit-scrollbar-thumb, .pos-container .pos-payment-form::-webkit-scrollbar-thumb { background: linear-gradient(135deg, #93C5FD 0%, #3B82F6 100%) !important; border-radius: 999px !important; }
+    .pos-container .pos-products-grid::-webkit-scrollbar-thumb:hover, .pos-container .pos-cart-items::-webkit-scrollbar-thumb:hover { background: linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%) !important; }
+    .pos-container button:focus-visible, .pos-container input:focus-visible { outline: 2px solid #3B82F6 !important; outline-offset: 2px !important; }
     `;
     document.head.appendChild(s);
     console.log('✨ [POS] Style 2026 ULTRA PREMIUM injecté');
 })();
 
-console.log('🚀 E-SOLUTION - POS V11 (Style 2026 Ultra Premium + Logique V9 intacte)');
-console.log('✅ Commandes tables : lecture Firestore + affichage + encaissement');
-console.log('✅ Listener temps réel : nouvelles commandes détectées automatiquement');
-console.log('✅ posFinalizeSale : TRANSACTION FIRESTORE (bloque stock négatif)');
+console.log('🚀 E-SOLUTION - POS V12 (3 ajustements)');
+console.log('✅ Bouton "Masquer/Afficher tout" SUPPRIMÉ');
+console.log('✅ Tables & En ligne → petits boutons icônes + notification XXL');
+console.log('✅ Hauteur des cartes catégories augmentée');
 console.log('✅ Tous les correctifs v1→v9 conservés');
-console.log('🎨 Notifications Tables/En ligne + Cart moderne + Valider 3D');
