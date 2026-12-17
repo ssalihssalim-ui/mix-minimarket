@@ -35,7 +35,6 @@
 // 🆕 v6 : Bouton flèche ↑ remonte à 100% (top:0 forcé + smooth + scrolls internes)
 // 🆕 v7 : Profit produit incrémenté à chaque vente (vendues + ca + profit)
 // 🆕 v8 : COMMANDES TABLES → lecture Firestore + affichage modal + paiement direct
-// 🆕 v9 : TRANSACTION FIRESTORE dans posFinalizeSale → bloque stock négatif
 
 var posCart = [];
 var posStep = 1;
@@ -1449,13 +1448,6 @@ else cd.innerHTML='<div style="font-size:22px;font-weight:700;color:#FF5B5B;disp
 
 async function updateClientFidelityAsync(clientId, total, profitTotal) { try { return await forceUpdateClient(clientId, total, profitTotal); } catch(e) { return false; } }
 
-// ============================================================
-// 🆕 v9 : posFinalizeSale AVEC TRANSACTION FIRESTORE
-// ✅ Vérifie stock réel avant vente
-// ✅ Bloque si stock insuffisant
-// ✅ Plancher à 0 (Math.max)
-// ✅ Met à jour cache local après transaction
-// ============================================================
 async function posFinalizeSale(){
 if(posCart.length === 0){ alert('❌ Le panier est vide. Ajoutez des articles avant de finaliser.'); return; }
 if(isFinalizing) return;
@@ -1486,122 +1478,30 @@ profitTotal+=prof;
 return {id:it.id, nom:it.nom, quantite:it.quantite, prixVente:pvr, prixAchat:pa, prixPromo:pp, profit:prof, sauces:[], interdits:it.interdits||[], epice:it.epice||'Normal', sel:it.sel||'Normal', ingredientsExclus:it.ingredientsExclus||[], ingredientsUtilises:it.ingredientsAvecQuantite||[]};
 });
 var sd={factureNum:fn, items:itemsDetail, subtotal:st, discountMAD:posDiscountMAD, total:t, clientId:posCurrentClient ? posCurrentClient.id : null, clientName:posCurrentClient ? posCurrentClient.name : 'Passager', table:posCurrentTable || null, vendeur:vendeur, paymentMethod:posPaymentMethod, statutPaiement:statutPaiement, amountGiven:posAmountGiven, change:change, paid:paid, remainingAmount:remaining, profitTotal:profitTotal, createdAt:firebase.firestore.FieldValue.serverTimestamp()};
+var batch=db.batch(), ventesRef=db.collection('ventes').doc();
+batch.set(ventesRef,sd);
+if(!paid){ var creditsRef=db.collection('credits').doc(); batch.set(creditsRef,sd); }
+if(window.posCommandeId){ batch.update(db.collection('commandes').doc(window.posCommandeId), {statut:'payé', paidAt:firebase.firestore.FieldValue.serverTimestamp(), factureNum:fn}); delete window.posCommandeId; }
+if(window.posVenteId){ batch.update(db.collection('ventes').doc(window.posVenteId), {paid:true, statutPaiement:'payé', remainingAmount:0, paidAt:firebase.firestore.FieldValue.serverTimestamp()}); delete window.posVenteId; }
 
-// ✅ TRANSACTION FIRESTORE : vérifie stock réel + bloque si insuffisant + plancher à 0
-var venteId = null;
-var updatedProducts = [];
-await db.runTransaction(async function(transaction) {
-    // 1️⃣ Lire tous les produits du panier
-    var produitsData = [];
-    for(var i = 0; i < posCart.length; i++) {
-        var it = posCart[i];
-        if(!it.id || String(it.id).indexOf('custom-') === 0) continue;
-        var ref = db.collection('products').doc(it.id);
-        var doc = await transaction.get(ref);
-        if(!doc.exists) {
-            throw new Error('Produit introuvable : ' + it.nom);
-        }
-        produitsData.push({ doc: doc, it: it, ref: ref });
-    }
+for(var i=0;i<posCart.length;i++){
+    var it=posCart[i];
+    var profitLigne = (it.prixUnitaire - (it.prixAchat || 0)) * it.quantite;
+    batch.update(db.collection('products').doc(it.id), {
+        stock: firebase.firestore.FieldValue.increment(-it.quantite),
+        vendues: firebase.firestore.FieldValue.increment(it.quantite),
+        ca: firebase.firestore.FieldValue.increment(it.prixUnitaire * it.quantite),
+        profit: firebase.firestore.FieldValue.increment(profitLigne)
+    });
+}
 
-    // 2️⃣ Vérifier que TOUS les stocks sont suffisants
-    for(var j = 0; j < produitsData.length; j++) {
-        var pData = produitsData[j];
-        var stockReel = Number(pData.doc.data().stock) || 0;
-        var qteDemandee = Number(pData.it.quantite) || 0;
-        if(stockReel <= 0) {
-            throw new Error('❌ Rupture de stock : "' + pData.it.nom + '"');
-        }
-        if(qteDemandee > stockReel) {
-            throw new Error('⚠️ Stock insuffisant pour "' + pData.it.nom + '"\nStock disponible : ' + stockReel + '\nQuantité demandée : ' + qteDemandee);
-        }
-    }
-
-    // 3️⃣ Décrémenter avec plancher à 0 (double sécurité)
-    updatedProducts = [];
-    for(var k = 0; k < produitsData.length; k++) {
-        var pd = produitsData[k];
-        var d = pd.doc.data();
-        var stockReel = Number(d.stock) || 0;
-        var qte = Number(pd.it.quantite) || 0;
-        var nouveauStock = Math.max(0, stockReel - qte);
-        var profitLigne = ((pd.it.prixUnitaire || 0) - (pd.it.prixAchat || 0)) * qte;
-        var nouveauVendues = (Number(d.vendues) || 0) + qte;
-        var nouveauCA = (Number(d.ca) || 0) + (pd.it.prixUnitaire * qte);
-        var nouveauProfit = (Number(d.profit) || 0) + profitLigne;
-
-        transaction.update(pd.ref, {
-            stock: nouveauStock,
-            vendues: nouveauVendues,
-            ca: nouveauCA,
-            profit: nouveauProfit
-        });
-
-        updatedProducts.push({
-            id: pd.it.id,
-            stock: nouveauStock,
-            vendues: nouveauVendues,
-            ca: nouveauCA,
-            profit: nouveauProfit
-        });
-    }
-
-    // 4️⃣ Écrire la vente + crédit
-    var ventesRef = db.collection('ventes').doc();
-    venteId = ventesRef.id;
-    transaction.set(ventesRef, sd);
-
-    if(!paid) {
-        var creditsRef = db.collection('credits').doc();
-        transaction.set(creditsRef, sd);
-    }
-
-    if(window.posCommandeId) {
-        transaction.update(db.collection('commandes').doc(window.posCommandeId), {
-            statut:'payé',
-            paidAt: firebase.firestore.FieldValue.serverTimestamp(),
-            factureNum: fn
-        });
-    }
-    if(window.posVenteId) {
-        transaction.update(db.collection('ventes').doc(window.posVenteId), {
-            paid:true, statutPaiement:'payé', remainingAmount:0,
-            paidAt: firebase.firestore.FieldValue.serverTimestamp()
-        });
-    }
-});
-
-// ✅ Nettoyer les flags après transaction réussie
-if(window.posCommandeId) delete window.posCommandeId;
-if(window.posVenteId) delete window.posVenteId;
-
-// ✅ Mettre à jour le cache local (posProductsList + allProductsData)
-updatedProducts.forEach(function(r) {
-    var prod = posProductsList.find(function(x) { return x.id === r.id; });
-    if(prod) {
-        prod.stock = r.stock;
-        prod.vendues = r.vendues;
-        prod.ca = r.ca;
-        prod.profit = r.profit;
-        if (typeof CacheDB !== 'undefined' && CacheDB.set) {
-            CacheDB.set('products', r.id, prod).catch(function(){});
-        }
-    }
-    if(window.allProductsData) {
-        var prodAdmin = window.allProductsData.find(function(x) { return x.id === r.id; });
-        if(prodAdmin) {
-            prodAdmin.stock = r.stock;
-            prodAdmin.vendues = r.vendues;
-            prodAdmin.ca = r.ca;
-            prodAdmin.profit = r.profit;
-        }
-    }
-});
+await batch.commit();
 
 localStorage.removeItem('posSavedState');
 if(posCurrentClient && posCurrentClient.id && paid) { try { await forceUpdateClient(posCurrentClient.id, t, profitTotal); } catch(e) {} }
 if (posCurrentClient && posCurrentClient.id) clientCreditsCache[posCurrentClient.id] = undefined;
 
+var venteId = ventesRef.id;
 if (typeof window.sendWhatsApp === 'function') {
 var originalCloseModal = window.closeModal;
 window.closeModal = function() {
@@ -1627,9 +1527,7 @@ if(navigator.onLine) setTimeout(function(){ CacheDB.sync().catch(function(){}); 
 if (typeof CacheDB !== 'undefined' && CacheDB.saveCollection) {
 setTimeout(function() { CacheDB.saveCollection('ventes'); CacheDB.saveCollection('products'); CacheDB.saveCollection('clients'); CacheDB.saveCollection('credits'); }, 500);
 }
-}catch(e){
-    alert('❌ Vente bloquée\n\n' + e.message);
-}
+}catch(e){ alert('Erreur: '+e.message); }
 finally { isFinalizing=false; if(fb){ fb.disabled=false; fb.innerHTML='<i class="fas fa-check-circle"></i> Finaliser'; } }
 }
 
@@ -2534,8 +2432,7 @@ window.posAddMultipleProductsToCart = posAddMultipleProductsToCart;
     console.log('✅ [POS] Zone mobile agrandie');
 })();
 
-console.log('🚀 E-SOLUTION - POS V9 (Transaction Firestore)');
+console.log('🚀 E-SOLUTION - POS V8 (Tables intégrées)');
 console.log('✅ Commandes tables : lecture Firestore + affichage + encaissement');
 console.log('✅ Listener temps réel : nouvelles commandes détectées automatiquement');
-console.log('✅ posFinalizeSale : TRANSACTION FIRESTORE (bloque stock négatif)');
-console.log('✅ Tous les correctifs v1→v8 conservés');
+console.log('✅ Tous les correctifs v1→v7 conservés');
