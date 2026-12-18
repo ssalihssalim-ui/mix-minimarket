@@ -375,7 +375,6 @@ function posGetTotalAllCarts() {
     }
     return total;
 }
-
 async function preloadPosData() {
 if (typeof CacheDB === 'undefined') return;
 try {
@@ -751,7 +750,6 @@ html += '<div class="pos-category-card" data-cat-name="' + escapeHtml(cat.nom) +
 }
 grid.innerHTML = html;
 }
-
 function selectionnerCategorie(catName) {
 document.querySelectorAll('.pos-category-card').forEach(function(card) {
 card.classList.remove('active');
@@ -1025,7 +1023,6 @@ if(tr){ var st=posCalculateTotal(),t=st-posDiscountMAD; tr.textContent=t.toFixed
 var vb=document.querySelector('.pos-validate-btn');
 if(vb) { vb.disabled=posCart.length===0; }
 }
-
 function getNextFactureNum(){ factureCounter=parseInt(localStorage.getItem('factureCounter'))||0; factureCounter++; localStorage.setItem('factureCounter',factureCounter); return 'FACT-'+new Date().getFullYear()+'-'+String(factureCounter).padStart(5,'0'); }
 
 function renderPOS(){
@@ -1463,14 +1460,10 @@ console.log('✅ RÉORGANISATION DES NUMÉROS DE PANIERS (1 À ' + MAX_PANIERS +
 console.log('⚡ OPTIMISATIONS : cache recherche + content-visibility + batch 30 + debounce 80ms');
 
 // ==================== 🎨 BLOC STYLE 2026 (IMAGE DE RÉFÉRENCE) ====================
-// ✅ Aucune fonction, aucun ID, aucun sélecteur logique modifié
-// ✅ Uniquement ajout d'un <style> qui applique le design de la maquette
-// ✅ Préfixé .pos-container → n'affecte QUE le POS
 (function injectPosDesign2026() {
     var STYLE_ID = 'pos-design-2026';
     if (document.getElementById(STYLE_ID)) return;
 
-    // Google Fonts : Inter + Manrope + Plus Jakarta Sans
     if (!document.getElementById('pos-design-2026-fonts')) {
         var l1 = document.createElement('link');
         l1.rel = 'preconnect'; l1.href = 'https://fonts.googleapis.com';
@@ -1487,7 +1480,6 @@ console.log('⚡ OPTIMISATIONS : cache recherche + content-visibility + batch 30
     var s = document.createElement('style');
     s.id = STYLE_ID;
     s.textContent = `
-    /* ========== CONTENEUR POS — fond lumineux blanc/bleu clair ========== */
     .pos-container {
         --p-ink: #07122B;
         --p-ink-2: #1E293B;
@@ -1504,7 +1496,6 @@ console.log('⚡ OPTIMISATIONS : cache recherche + content-visibility + batch 30
         --p-bg: #F0F6FF;
         --p-card: #FFFFFF;
         --p-line: #DBEAFE;
-
         font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
         color: var(--p-ink) !important;
         background:
@@ -1518,8 +1509,6 @@ console.log('⚡ OPTIMISATIONS : cache recherche + content-visibility + batch 30
         min-height: calc(100vh - 40px) !important;
     }
     .pos-container .pos-row { gap: 16px !important; }
-
-    /* ========== ÉTAPES Panier / Paiement ========== */
     .pos-container .pos-steps-nav {
         gap: 14px !important;
         margin-bottom: 8px !important;
@@ -1557,8 +1546,6 @@ console.log('⚡ OPTIMISATIONS : cache recherche + content-visibility + batch 30
         color: #2563EB !important;
         box-shadow: inset 0 1px 3px rgba(15,23,42,0.08) !important;
     }
-
-    /* ========== BARRE MULTI-PANIERS ========== */
     .pos-container .pos-multi-carts-bar {
         gap: 10px !important;
         padding: 10px 14px !important;
@@ -1599,8 +1586,6 @@ console.log('⚡ OPTIMISATIONS : cache recherche + content-visibility + batch 30
         transform: translateY(-2px) !important;
         box-shadow: 0 10px 24px rgba(37,99,235,0.55) !important;
     }
-
-    /* ========== PANNEAUX GLASS ========== */
     .pos-container .pos-products-panel,
     .pos-container .pos-cart-panel {
         background: rgba(255,255,255,0.94) !important;
@@ -1611,8 +1596,6 @@ console.log('⚡ OPTIMISATIONS : cache recherche + content-visibility + batch 30
         border: none !important;
         padding: 18px !important;
     }
-
-    /* ========== BOUTON "Afficher tout" ========== */
     .pos-container #posToggleToolsBtn {
         background: #FFFFFF !important;
         color: #1E293B !important;
@@ -1630,8 +1613,6 @@ console.log('⚡ OPTIMISATIONS : cache recherche + content-visibility + batch 30
         transform: translateY(-1px) !important;
         box-shadow: 0 8px 18px rgba(37,99,235,0.18) !important;
     }
-
-    /* ========== TOOLS CONTAINER ========== */
     .pos-container #posToolsContainer {
         background: linear-gradient(135deg, rgba(239,246,255,0.95), rgba(219,234,254,0.70)) !important;
         border-radius: 18px !important;
@@ -1685,11 +1666,7 @@ console.log('⚡ OPTIMISATIONS : cache recherche + content-visibility + batch 30
         color: #FFFFFF !important;
         box-shadow: 0 3px 10px rgba(239,68,68,0.45) !important;
     }
-
-    /* ========== GRILLES ========== */
     .pos-container .pos-products-grid { gap: 14px !important; padding: 4px !important; background: transparent !important; }
-
-    /* ========== CARTES CATÉGORIES ========== */
     .pos-container .pos-category-card {
         background: linear-gradient(160deg, #FFFFFF 0%, #F8FBFF 100%) !important;
         border: none !important;
@@ -1708,8 +1685,6 @@ console.log('⚡ OPTIMISATIONS : cache recherche + content-visibility + batch 30
         box-shadow: 0 16px 38px rgba(37,99,235,0.45), 0 6px 14px rgba(29,78,216,0.30), inset 0 1px 0 rgba(255,255,255,0.30) !important;
     }
     .pos-container .pos-category-card.active span { color: #FFFFFF !important; opacity: 0.95 !important; }
-
-    /* ========== CARTES PRODUITS ========== */
     .pos-container .pos-product-card {
         background: linear-gradient(160deg, #FFFFFF 0%, #F8FBFF 100%) !important;
         border: none !important;
@@ -1735,8 +1710,6 @@ console.log('⚡ OPTIMISATIONS : cache recherche + content-visibility + batch 30
         font-variant-numeric: tabular-nums !important;
         letter-spacing: -0.02em !important;
     }
-
-    /* ========== PANIER ========== */
     .pos-container .pos-cart-header {
         background: transparent !important;
         border: none !important;
@@ -1747,9 +1720,7 @@ console.log('⚡ OPTIMISATIONS : cache recherche + content-visibility + batch 30
         color: var(--p-ink) !important;
         gap: 8px !important;
     }
-    .pos-container .pos-cart-header h3 i {
-        color: #2563EB !important;
-    }
+    .pos-container .pos-cart-header h3 i { color: #2563EB !important; }
     .pos-container .pos-cart-badge {
         background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%) !important;
         color: #FFFFFF !important;
@@ -1779,8 +1750,6 @@ console.log('⚡ OPTIMISATIONS : cache recherche + content-visibility + batch 30
         color: var(--p-blue) !important;
         font-weight: 900 !important;
     }
-
-    /* ========== BOUTONS +/-/🗑 ========== */
     .pos-container .pos-qty-btn {
         background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%) !important;
         color: #1D4ED8 !important;
@@ -1810,8 +1779,6 @@ console.log('⚡ OPTIMISATIONS : cache recherche + content-visibility + batch 30
         transform: scale(1.10) !important;
         box-shadow: 0 8px 20px rgba(239,68,68,0.50) !important;
     }
-
-    /* ========== TOTAL + VALIDER ========== */
     .pos-container .pos-cart-total-row {
         background: linear-gradient(135deg, #3B82F6 0%, #2563EB 55%, #7C3AED 100%) !important;
         color: #FFFFFF !important;
@@ -1863,8 +1830,6 @@ console.log('⚡ OPTIMISATIONS : cache recherche + content-visibility + batch 30
         color: #94A3B8 !important;
         box-shadow: none !important;
     }
-
-    /* ========== PAIEMENT ========== */
     .pos-container .pos-payment-btn {
         background: linear-gradient(135deg, #F8FAFC 0%, #F1F5F9 100%) !important;
         color: #475569 !important;
@@ -1910,8 +1875,6 @@ console.log('⚡ OPTIMISATIONS : cache recherche + content-visibility + batch 30
         outline: none !important;
         box-shadow: 0 0 0 3px rgba(37,99,235,0.20), 0 2px 8px rgba(37,99,235,0.15) !important;
     }
-
-    /* ========== SCROLLBARS ========== */
     .pos-container .pos-products-grid::-webkit-scrollbar,
     .pos-container .pos-cart-items::-webkit-scrollbar,
     .pos-container .pos-payment-form::-webkit-scrollbar { width: 8px; height: 8px; }
@@ -1921,8 +1884,6 @@ console.log('⚡ OPTIMISATIONS : cache recherche + content-visibility + batch 30
         background: linear-gradient(135deg, #93C5FD 0%, #3B82F6 100%) !important;
         border-radius: 999px !important;
     }
-
-    /* ========== FOCUS ACCESSIBILITÉ ========== */
     .pos-container button:focus-visible,
     .pos-container input:focus-visible {
         outline: 2px solid #3B82F6 !important;
