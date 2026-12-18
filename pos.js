@@ -1,26 +1,5 @@
 // ==================== POS.JS - E-SOLUTION (VERSION COMPLÈTE AVEC MODE CATÉGORIES) ====================
-// Point de vente complet avec mode catégories
-// ✅ Nom produit peut sauter à la ligne
-// ✅ Image taille fixe et conteneur agrandi
-// ✅ Pas de scroll horizontal
-// ✅ Panier 20% - Produits 80% en hauteur
-// ✅ Espace en dessous du bouton Valider
-// ✅ Clic sur "Panier" scroll vers le bas
-// ✅ Bouton flèche ↑ scroll vers le haut
-// ✅ Vente impossible si panier vide
-// ✅ Retour automatique à l'étape 1 après finalisation
-// ✅ CA et Profit client mis à jour (FORCE UPDATE)
-// ✅ Bouton "Afficher tout" corrigé
-// ✅ Affichage crédit client cliquable - REDIRECTION VERS PAGE CRÉDITS AVEC SAUVEGARDE D'ÉTAT
-// ✅ MULTI-PANIERS : Chaque panier sauvegarde son propre client, table, paiement, remise, montant donné
-// ✅ LIMITE À 5 PANIERS MAXIMUM
-// ✅ AFFICHAGE CORRECT DES PRODUITS ET NAVIGATION FLUIDE ENTRE PANIERS
-// ✅ SUPPRESSION IMMÉDIATE DES PANIERS AVEC RE-RENDU COMPLET
-// ✅ RÉORGANISATION DES NUMÉROS DE PANIERS (1 À 5)
-// ✅ BARRE CATÉGORIES SLIDE SUPPRIMÉE DÉFINITIVEMENT
-// ✅ BOUTONS TABLES/EN LIGNE MASQUÉS POUR LE CLIENT
-// ⚡ OPTIMISATIONS : cache recherche + content-visibility + batch 30 + debounce 80ms
-// 🆕 v18 : BLOC STYLE 2026 (design image de référence) ajouté en fin de fichier — LOGIQUE INTACTE
+// 🆕 v19 : Bouton "Afficher tout" supprimé + Tables/En ligne dans la barre steps + badges agrandis
 
 var posCart = [];
 var posStep = 1;
@@ -36,7 +15,7 @@ var posAllClients = [];
 var posFilteredClients = [];
 var posCurrentProductId = null;
 var posSearchQuery = '';
-var posToolsVisible = false;
+var posToolsVisible = true;
 
 var productNameIndex = {};
 var productIndexBuilt = false;
@@ -87,82 +66,33 @@ try {
 console.log('🔥 FORCE UPDATE CLIENT:', clientId);
 console.log(' - CA à ajouter:', total);
 console.log(' - Profit à ajouter:', profitTotal);
-
-if (!clientId) {
-console.warn('⚠️ Client ID manquant');
-return false;
-}
-
+if (!clientId) { console.warn('⚠️ Client ID manquant'); return false; }
 const docRef = db.collection('clients').doc(clientId);
 const doc = await docRef.get();
-
-if (!doc.exists) {
-console.error('❌ Client non trouvé:', clientId);
-return false;
-}
-
+if (!doc.exists) { console.error('❌ Client non trouvé:', clientId); return false; }
 const data = doc.data();
 const ancienCA = data.ca || 0;
 const ancienProfit = data.profit || 0;
 const nouveauCA = ancienCA + total;
 const nouveauProfit = ancienProfit + profitTotal;
-
 console.log(' - Ancien CA:', ancienCA, '→ Nouveau CA:', nouveauCA);
 console.log(' - Ancien Profit:', ancienProfit, '→ Nouveau Profit:', nouveauProfit);
-
-await docRef.update({
-ca: nouveauCA,
-profit: nouveauProfit,
-updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-});
+await docRef.update({ ca: nouveauCA, profit: nouveauProfit, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
 console.log('✅ Firestore mis à jour');
-
-const updatedData = {
-...data,
-ca: nouveauCA,
-profit: nouveauProfit,
-updatedAt: new Date()
-};
+const updatedData = { ...data, ca: nouveauCA, profit: nouveauProfit, updatedAt: new Date() };
 await CacheDB.set('clients', clientId, updatedData);
 console.log('✅ Cache mis à jour');
-
 const clientIndex = posAllClients.findIndex(c => c.id === clientId);
-if (clientIndex !== -1) {
-posAllClients[clientIndex].ca = nouveauCA;
-posAllClients[clientIndex].profit = nouveauProfit;
-console.log('✅ posAllClients mis à jour');
-}
-
+if (clientIndex !== -1) { posAllClients[clientIndex].ca = nouveauCA; posAllClients[clientIndex].profit = nouveauProfit; }
 const filteredIndex = posFilteredClients.findIndex(c => c.id === clientId);
-if (filteredIndex !== -1) {
-posFilteredClients[filteredIndex].ca = nouveauCA;
-posFilteredClients[filteredIndex].profit = nouveauProfit;
-}
-
-if (posCurrentClient && posCurrentClient.id === clientId) {
-posCurrentClient.ca = nouveauCA;
-posCurrentClient.profit = nouveauProfit;
-console.log('✅ posCurrentClient mis à jour');
-}
-
+if (filteredIndex !== -1) { posFilteredClients[filteredIndex].ca = nouveauCA; posFilteredClients[filteredIndex].profit = nouveauProfit; }
+if (posCurrentClient && posCurrentClient.id === clientId) { posCurrentClient.ca = nouveauCA; posCurrentClient.profit = nouveauProfit; }
 if (window.allClientsData) {
 const adminIndex = window.allClientsData.findIndex(c => c.id === clientId);
-if (adminIndex !== -1) {
-window.allClientsData[adminIndex].ca = nouveauCA;
-window.allClientsData[adminIndex].profit = nouveauProfit;
-console.log('✅ window.allClientsData mis à jour');
+if (adminIndex !== -1) { window.allClientsData[adminIndex].ca = nouveauCA; window.allClientsData[adminIndex].profit = nouveauProfit; }
 }
-}
-
-console.log('✅ Client mis à jour avec succès !');
-console.log('📊 NOUVELLES VALEURS - CA:', nouveauCA, 'Profit:', nouveauProfit);
-
 return true;
-
-} catch(e) {
-console.error('❌ Erreur forceUpdateClient:', e);
-return false;
-}
+} catch(e) { console.error('❌ Erreur forceUpdateClient:', e); return false; }
 }
 
 function escapeHtml(str) { if(!str) return ''; return str.replace(/[&<>]/g,function(m){ if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m; }); }
@@ -173,12 +103,7 @@ function fastSearch(query) { if(!query) return posProductsList; buildProductInde
 function posEnrichirItemsAvecPrixAchat(items){ return items.map(function(item){ var produit=posProductsList.find(function(p){ return p.id===item.id; }); var prixAchat=(produit&&produit.prixAchat!=null)?produit.prixAchat:(item.prixAchat||0); return Object.assign({},item,{prixAchat:prixAchat}); }); }
 function isOnPOSPage(){ var pt=document.getElementById('pageTitle')?.textContent||''; return pt==='POS'||pt==='Dashboard'; }
 
-function setStaticBackButtonVisibility(visible) {
-var btn = document.getElementById('posStaticBackBtn');
-if (btn) {
-btn.style.display = visible ? 'block' : 'none';
-}
-}
+function setStaticBackButtonVisibility(visible) { var btn = document.getElementById('posStaticBackBtn'); if (btn) { btn.style.display = visible ? 'block' : 'none'; } }
 
 // ==================== MULTI-PANIERS ====================
 
@@ -375,6 +300,7 @@ function posGetTotalAllCarts() {
     }
     return total;
 }
+
 async function preloadPosData() {
 if (typeof CacheDB === 'undefined') return;
 try {
@@ -386,30 +312,12 @@ CacheDB.getAll('clients'), CacheDB.getAll('stock')
 }
 preloadPosData();
 
+/* 🆕 v19 : Bouton "Afficher tout / Masquer tout" SUPPRIMÉ.
+   La barre recherche + micro + Tables + En ligne restent affichés en permanence. */
 function posToggleTools() {
-    posToolsVisible = !posToolsVisible;
+    posToolsVisible = true;
     var toolsContainer = document.getElementById('posToolsContainer');
-    var toggleBtn = document.getElementById('posToggleToolsBtn');
-    if (toolsContainer) {
-        if (posToolsVisible) { toolsContainer.style.display = 'flex'; toolsContainer.classList.add('visible'); }
-        else { toolsContainer.style.display = 'none'; toolsContainer.classList.remove('visible'); }
-    }
-    if (toggleBtn) {
-        toggleBtn.innerHTML = posToolsVisible ? '✕ Masquer tout' : '🔍 Afficher tout';
-        toggleBtn.style.background = posToolsVisible ? '#ef4444' : '#14B8A6';
-    }
-    var searchInput = document.getElementById('posSearchInput');
-    if (searchInput) { searchInput.style.display = posToolsVisible ? 'flex' : 'none'; if (posToolsVisible) setTimeout(function(){ searchInput.focus(); }, 100); }
-    var micBtn = document.getElementById('posMicBtn'); if (micBtn) micBtn.style.display = posToolsVisible ? 'flex' : 'none';
-    var tablesBtn = document.getElementById('posTablesBtn'); if (tablesBtn) tablesBtn.style.display = posToolsVisible ? 'inline-flex' : 'none';
-    var enligneBtn = document.getElementById('posEnLigneBtn'); if (enligneBtn) enligneBtn.style.display = posToolsVisible ? 'inline-flex' : 'none';
-    if (!posToolsVisible) {
-        posViewMode = 'categories'; posSelectedCategoryForView = null;
-        posSelectedCategory = 'all'; posSearchQuery = ''; posProductOffset = 0;
-        var si = document.getElementById('posSearchInput'); if (si) si.value = '';
-        var cb = document.getElementById('posSearchClearBtn'); if (cb) cb.style.display = 'none';
-        if (isOnPOSPage()) filterProductGrid();
-    }
+    if (toolsContainer) toolsContainer.style.display = 'flex';
 }
 
 function applyDynamicContentScroll() {
@@ -498,7 +406,7 @@ posAmountGiven = restoredState.amountGiven || 0;
 }
 
 posCommandesFilterText=''; posCommandesSortField='createdAt'; posCommandesSortOrder='desc';
-posSearchQuery=''; productIndexBuilt=false; posProductOffset=0; posToolsVisible=false;
+posSearchQuery=''; productIndexBuilt=false; posProductOffset=0; posToolsVisible=true;
 posCategoriesList=[]; posProductsList=[]; posAllClients=[]; posFilteredClients=[];
 c.innerHTML='<div style="text-align:center;padding:60px;"><i class="fas fa-spinner fa-spin" style="font-size:2.5rem;color:#14B8A6;"></i><p style="margin-top:15px;color:#64748b;">Chargement du POS...</p></div>';
 setStaticBackButtonVisibility(false);
@@ -750,6 +658,7 @@ html += '<div class="pos-category-card" data-cat-name="' + escapeHtml(cat.nom) +
 }
 grid.innerHTML = html;
 }
+
 function selectionnerCategorie(catName) {
 document.querySelectorAll('.pos-category-card').forEach(function(card) {
 card.classList.remove('active');
@@ -1023,6 +932,8 @@ if(tr){ var st=posCalculateTotal(),t=st-posDiscountMAD; tr.textContent=t.toFixed
 var vb=document.querySelector('.pos-validate-btn');
 if(vb) { vb.disabled=posCart.length===0; }
 }
+
+
 function getNextFactureNum(){ factureCounter=parseInt(localStorage.getItem('factureCounter'))||0; factureCounter++; localStorage.setItem('factureCounter',factureCounter); return 'FACT-'+new Date().getFullYear()+'-'+String(factureCounter).padStart(5,'0'); }
 
 function renderPOS(){
@@ -1043,28 +954,46 @@ return;
 buildFullPOS(c);
 }
 
+/* ============================================================
+   🆕 v19 : buildFullPOS
+   - ❌ Bouton "Afficher tout" SUPPRIMÉ
+   - ✅ Tables + En ligne DANS la barre pos-steps-nav
+   - ✅ Badges de notification agrandis (26x26, 14px, halo blanc)
+   ============================================================ */
 function buildFullPOS(c){
 if(posProductsList.length===0&&posCategoriesList.length===0){ c.innerHTML='<div style="text-align:center;padding:40px;"><i class="fas fa-spinner fa-spin" style="font-size:2rem;color:#14B8A6;"></i><p>Chargement...</p></div>'; return; }
 var st=posCalculateTotal(),t=st-posDiscountMAD;
 var isMobile = window.innerWidth < 700;
 
-var stepSize = isMobile ? '16px' : '18px';
-var stepNumberSize = isMobile ? '16px' : '18px';
-var stepNumberSize2 = isMobile ? '22px' : '26px';
-var stepGap = isMobile ? '8px' : '12px';
+/* ===== BARRE STEPS + TABLES + EN LIGNE ===== */
+var stepIndicator = '<div class="pos-steps-nav" style="display:flex;align-items:center;justify-content:center;gap:'+(isMobile?'8px':'14px')+';margin-bottom:6px;padding:6px 14px;background:rgba(255,255,255,0.85);backdrop-filter:blur(20px);border-radius:18px;box-shadow:0 8px 22px rgba(37,99,235,0.10),inset 0 1px 0 rgba(255,255,255,0.9);cursor:default;flex-wrap:wrap;">' +
+'<div class="pos-step ' + (posStep === 1 ? 'active' : '') + '" style="display:flex;align-items:center;gap:6px;font-size:'+(isMobile?'13px':'15px')+';font-weight:700;color:' + (posStep === 1 ? '#fff' : '#475569') + ';cursor:pointer;" onclick="posNaviguerEtape(1)">' +
+'<span class="step-number" style="display:inline-flex;align-items:center;justify-content:center;width:'+(isMobile?'24px':'28px')+';height:'+(isMobile?'24px':'28px')+';border-radius:50%;background:' + (posStep === 1 ? 'rgba(255,255,255,0.25)' : '#DBEAFE') + ';color:' + (posStep === 1 ? '#fff' : '#2563EB') + ';font-size:'+(isMobile?'13px':'15px')+';font-weight:800;">1</span>' +
+'<span>Panier</span></div>' +
+'<span style="width:24px;height:2px;background:#CBD5E1;border-radius:2px;"></span>' +
+'<div class="pos-step ' + (posStep === 2 ? 'active' : '') + '" style="display:flex;align-items:center;gap:6px;font-size:'+(isMobile?'13px':'15px')+';font-weight:700;color:' + (posStep === 2 ? '#fff' : '#475569') + ';cursor:pointer;" onclick="posNaviguerEtape(2)">' +
+'<span class="step-number" style="display:inline-flex;align-items:center;justify-content:center;width:'+(isMobile?'24px':'28px')+';height:'+(isMobile?'24px':'28px')+';border-radius:50%;background:' + (posStep === 2 ? 'rgba(255,255,255,0.25)' : '#DBEAFE') + ';color:' + (posStep === 2 ? '#fff' : '#2563EB') + ';font-size:'+(isMobile?'13px':'15px')+';font-weight:800;">2</span>' +
+'<span>Paiement</span></div>';
 
-var stepIndicator = '<div class="pos-steps-nav" style="display:flex; justify-content:center; gap:'+stepGap+'; margin-bottom:4px; padding:4px 10px; background:var(--bg-page); border-radius:var(--radius); cursor:default;">' +
-'<div class="pos-step ' + (posStep === 1 ? 'active' : '') + '" style="display:flex; align-items:center; gap:4px; font-size:'+stepSize+'; font-weight:600; color:' + (posStep === 1 ? 'var(--black)' : 'var(--text-muted)') + '; cursor:pointer;" onclick="posNaviguerEtape(1)">' +
-'<span class="step-number" style="display:inline-flex; align-items:center; justify-content:center; width:'+stepNumberSize2+'; height:'+stepNumberSize2+'; border-radius:50%; background:' + (posStep === 1 ? 'var(--black)' : 'var(--gray-200)') + '; color:' + (posStep === 1 ? 'var(--white)' : 'var(--text-muted)') + '; font-size:'+stepNumberSize+'; font-weight:700;">1</span>' +
-'<span style="font-size:'+stepSize+'; font-weight:600;">Panier</span></div>' +
-'<div class="pos-step ' + (posStep === 2 ? 'active' : '') + '" style="display:flex; align-items:center; gap:4px; font-size:'+stepSize+'; font-weight:600; color:' + (posStep === 2 ? 'var(--black)' : 'var(--text-muted)') + '; cursor:pointer;" onclick="posNaviguerEtape(2)">' +
-'<span class="step-number" style="display:inline-flex; align-items:center; justify-content:center; width:'+stepNumberSize2+'; height:'+stepNumberSize2+'; border-radius:50%; background:' + (posStep === 2 ? 'var(--black)' : 'var(--gray-200)') + '; color:' + (posStep === 2 ? 'var(--white)' : 'var(--text-muted)') + '; font-size:'+stepNumberSize+'; font-weight:700;">2</span>' +
-'<span style="font-size:'+stepSize+'; font-weight:600;">Paiement</span></div></div>';
+/* ===== BOUTONS TABLES / EN LIGNE DANS LA BARRE STEPS ===== */
+if (!window.posIsClientMode) {
+stepIndicator += '<div style="flex:1;"></div>' +
+'<button id="posTablesBtn" onclick="posAfficherCommandesTables()" title="Commandes Tables" style="position:relative;display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#3B82F6,#2563EB);color:#fff;border:none;border-radius:14px;padding:8px 18px;font-weight:700;font-size:'+(isMobile?'12px':'13px')+';cursor:pointer;box-shadow:0 6px 18px rgba(37,99,235,0.45);">' +
+'<i class="fas fa-utensils"></i><span>Tables</span>' +
+'<span style="position:absolute;top:-8px;right:-8px;min-width:26px;height:26px;padding:0 7px;border-radius:13px;background:linear-gradient(135deg,#EF4444,#DC2626);color:#fff;font-size:14px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(239,68,68,0.6),0 0 0 3px #fff;">'+posCommandesTablesCount+'</span>' +
+'</button>' +
+'<button id="posEnLigneBtn" onclick="navigateTo(\'commandes\')" title="Commandes En ligne" style="position:relative;display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#3B82F6,#06B6D4);color:#fff;border:none;border-radius:14px;padding:8px 18px;font-weight:700;font-size:'+(isMobile?'12px':'13px')+';cursor:pointer;box-shadow:0 6px 18px rgba(6,182,212,0.45);">' +
+'<i class="fas fa-globe"></i><span>En ligne</span>' +
+'<span style="position:absolute;top:-8px;right:-8px;min-width:26px;height:26px;padding:0 7px;border-radius:13px;background:linear-gradient(135deg,#EF4444,#DC2626);color:#fff;font-size:14px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(239,68,68,0.6),0 0 0 3px #fff;">'+posCommandesEnLigneCount+'</span>' +
+'</button>';
+}
+stepIndicator += '</div>';
 
-var multiCartBar = '<div class="pos-multi-carts-bar" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:4px 8px;background:var(--bg-card);border-radius:8px;border:1px solid var(--border);margin-bottom:4px;">';
+/* ===== BARRE MULTI-PANIERS ===== */
+var multiCartBar = '<div class="pos-multi-carts-bar" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;background:rgba(255,255,255,0.9);backdrop-filter:blur(18px);border-radius:16px;box-shadow:0 6px 18px rgba(37,99,235,0.08);margin-bottom:6px;">';
 var cartCount = Object.keys(posMultiCarts).length;
 var isMax = cartCount >= MAX_PANIERS;
-multiCartBar += '<button onclick="posCreateNewCart()" style="background:' + (isMax ? '#94a3b8' : '#14B8A6') + ';color:#fff;border:none;border-radius:6px;padding:4px 12px;font-size:12px;font-weight:600;cursor:' + (isMax ? 'not-allowed' : 'pointer') + ';display:flex;align-items:center;gap:4px;opacity:' + (isMax ? '0.6' : '1') + ';" ' + (isMax ? 'disabled' : '') + '><i class="fas fa-plus"></i> Nouveau</button>';
+multiCartBar += '<button onclick="posCreateNewCart()" style="background:linear-gradient(135deg,#3B82F6,#2563EB 60%,#1D4ED8);color:#fff;border:none;border-radius:12px;padding:8px 16px;font-size:13px;font-weight:800;cursor:' + (isMax ? 'not-allowed' : 'pointer') + ';display:flex;align-items:center;gap:6px;box-shadow:0 6px 18px rgba(37,99,235,0.45);opacity:' + (isMax ? '0.6' : '1') + ';" ' + (isMax ? 'disabled' : '') + '><i class="fas fa-plus"></i> Nouveau panier</button>';
 
 var cartKeys = Object.keys(posMultiCarts);
 for (var k = 0; k < cartKeys.length; k++) {
@@ -1077,118 +1006,110 @@ for (var itm = 0; itm < items.length; itm++) total += (items[itm].prixUnitaire |
 var clientName = '';
 if (posMultiPaniersData[cid] && posMultiPaniersData[cid].client) clientName = posMultiPaniersData[cid].client.name || '';
 var displayName = clientName ? clientName.substring(0, 12) : '';
-var bgColor = isActive ? '#f0fdf4' : 'var(--bg-page)';
-var borderColor = isActive ? '#14B8A6' : 'var(--border)';
-var textColor = isActive ? '#14B8A6' : 'var(--text-primary)';
-var fontWeight = isActive ? '700' : '500';
-multiCartBar += '<div style="display:flex;align-items:center;gap:2px;border:2px solid ' + borderColor + ';border-radius:6px;background:' + bgColor + ';padding:2px 8px;">';
-multiCartBar += '<button onclick="posSwitchToCart(\'' + cid + '\')" style="background:none;border:none;cursor:pointer;font-weight:' + fontWeight + ';font-size:12px;color:' + textColor + ';padding:2px 4px;">' + cid + ' (' + count + ')</button>';
-if (displayName) multiCartBar += '<span style="font-size:9px;color:#94a3b8;max-width:50px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escapeHtml(displayName) + '</span>';
-if (count > 0) multiCartBar += '<span style="font-size:9px;color:#94a3b8;">' + total.toFixed(0) + ' MAD</span>';
-if (cartKeys.length > 1) multiCartBar += '<button onclick="posDeleteCart(\'' + cid + '\')" style="background:none;border:none;color:#ef4444;cursor:pointer;font-size:12px;padding:0 4px;font-weight:700;">✕</button>';
+var bgColor = isActive ? 'linear-gradient(135deg,#3B82F6,#2563EB)' : 'rgba(255,255,255,0.9)';
+var textColor = isActive ? '#fff' : '#1E293B';
+multiCartBar += '<div style="display:flex;align-items:center;gap:6px;border:none;border-radius:14px;background:' + bgColor + ';padding:6px 12px;box-shadow:0 3px 10px rgba(37,99,235,0.15);' + (isActive?'box-shadow:0 8px 20px rgba(37,99,235,0.45);':'') + '">';
+multiCartBar += '<button onclick="posSwitchToCart(\'' + cid + '\')" style="background:none;border:none;cursor:pointer;font-weight:800;font-size:13px;color:' + textColor + ';padding:0;">' + cid + ' (' + count + ')</button>';
+if (displayName) multiCartBar += '<span style="font-size:10px;color:'+(isActive?'rgba(255,255,255,0.8)':'#94a3b8')+';max-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escapeHtml(displayName) + '</span>';
+if (count > 0) multiCartBar += '<span style="font-size:11px;font-weight:700;color:'+(isActive?'#fff':'#2563EB')+';">' + total.toFixed(0) + ' MAD</span>';
+if (cartKeys.length > 1) multiCartBar += '<button onclick="posDeleteCart(\'' + cid + '\')" style="background:none;border:none;color:'+(isActive?'#fff':'#ef4444')+';cursor:pointer;font-size:14px;padding:0 2px;font-weight:900;">✕</button>';
 multiCartBar += '</div>';
 }
 var grandTotal = posGetTotalAllCarts();
-multiCartBar += '<span style="font-size:11px;color:#94a3b8;margin-left:auto;">Total: ' + grandTotal.toFixed(2) + ' MAD</span>';
-if (cartKeys.length > 1) multiCartBar += '<button onclick="posResetAllCarts()" style="background:#ef4444;color:#fff;border:none;border-radius:6px;padding:2px 8px;font-size:10px;cursor:pointer;">🗑️ Tout</button>';
+multiCartBar += '<span style="font-size:12px;color:#64748b;margin-left:auto;font-weight:700;">Total: ' + grandTotal.toFixed(2) + ' MAD</span>';
+if (cartKeys.length > 1) multiCartBar += '<button onclick="posResetAllCarts()" style="background:linear-gradient(135deg,#EF4444,#DC2626);color:#fff;border:none;border-radius:10px;padding:6px 10px;font-size:11px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(239,68,68,0.4);">🗑️ Tout</button>';
 multiCartBar += '</div>';
 
+/* ===== PANNEAU PRODUITS ===== */
 var productPanelDisplay = (posStep === 2) ? 'display:none;' : '';
 var mobileCartStyle = '';
 if (isMobile) mobileCartStyle = 'width:100% !important;max-height:35vh !important;min-height:150px !important;margin-top:4px !important;flex:1 !important;';
-var gridCols = isMobile ? 'repeat(5, 1fr)' : 'repeat(auto-fill, minmax(110px, 1fr))';
-var gridGap = isMobile ? '4px' : '8px';
-var gridPadding = isMobile ? '2px' : '4px';
-var panelPadding = isMobile ? '8px' : '12px';
+var gridCols = isMobile ? 'repeat(3, 1fr)' : 'repeat(auto-fill, minmax(140px, 1fr))';
+var gridGap = isMobile ? '6px' : '12px';
+var gridPadding = isMobile ? '4px' : '6px';
+var panelPadding = isMobile ? '10px' : '16px';
 
-var h='<div class="pos-container' + (posStep===2 ? ' pos-container-full' : '') + '" style="display:flex;flex-direction:column;gap:6px;height:auto;padding-bottom:30px;">' +
+var h='<div class="pos-container' + (posStep===2 ? ' pos-container-full' : '') + '" style="display:flex;flex-direction:column;gap:10px;height:auto;padding-bottom:30px;">' +
 stepIndicator + multiCartBar +
-'<div class="pos-row" style="display:flex;flex-direction:column;gap:8px;width:100%;height:auto;">' +
-'<div class="pos-products-panel" style="' + productPanelDisplay + ' padding:'+panelPadding+'; width:100%; background:var(--bg-card); border-radius:var(--radius-xl); box-shadow:var(--shadow-xs); border:1px solid var(--border); display:flex; flex-direction:column; height:auto; overflow:visible; min-height:350px; max-height:80vh; flex:8;">' +
-'<div style="display:flex;flex-direction:column;gap:4px;margin-bottom:6px;">' +
-'<div style="display:flex;justify-content:center;align-items:center;margin-bottom:2px;">' +
-'<button id="posToggleToolsBtn" onclick="posToggleTools()" style="background:#14B8A6;color:#fff;border:none;border-radius:6px;padding:5px 20px;font-size:0.75rem;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:5px;margin:0 auto;">🔍 Afficher tout</button>' +
+'<div class="pos-row" style="display:flex;flex-direction:column;gap:10px;width:100%;height:auto;">' +
+'<div class="pos-products-panel" style="' + productPanelDisplay + 'padding:'+panelPadding+';width:100%;background:rgba(255,255,255,0.94);backdrop-filter:blur(22px);border-radius:24px;box-shadow:0 14px 36px rgba(15,23,42,0.08),inset 0 1px 0 rgba(255,255,255,0.95);display:flex;flex-direction:column;height:auto;overflow:visible;min-height:350px;max-height:80vh;flex:8;">' +
+
+/* ✅ v19 : Bouton "Afficher tout" SUPPRIMÉ — barre recherche directement visible */
+'<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px;">' +
+'<div id="posToolsContainer" style="display:flex;flex-direction:column;gap:8px;margin-bottom:2px;padding:10px 12px;background:linear-gradient(135deg,rgba(239,246,255,0.95),rgba(219,234,254,0.7));border-radius:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.9),0 4px 12px rgba(37,99,235,0.06);">' +
+'<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
+'<div style="flex:1;min-width:140px;display:flex;align-items:center;background:#fff;border:none;border-radius:999px;padding:2px 14px;position:relative;height:'+(isMobile?'38px':'44px')+';box-shadow:0 4px 12px rgba(15,23,42,0.08),inset 0 1px 0 rgba(255,255,255,0.95);">' +
+'<i class="fas fa-search" style="color:#94A3B8;margin-right:8px;font-size:'+(isMobile?'14px':'16px')+';"></i>' +
+'<input type="text" id="posSearchInput" placeholder="Rechercher un produit..." value="'+escapeHtml(posSearchQuery)+'" onkeyup="posSearchProducts(this.value); updateClearButtonVisibility();" oninput="updateClearButtonVisibility();" style="border:none;outline:none;padding:0;width:100%;background:transparent;font-size:'+(isMobile?'14px':'15px')+';font-weight:600;padding-right:28px;height:'+(isMobile?'38px':'44px')+';color:#07122B;">' +
+'<button id="posSearchClearBtn" onclick="clearPosSearch()" style="display:'+(posSearchQuery ? 'flex' : 'none')+';position:absolute;right:10px;background:none;border:none;cursor:pointer;padding:2px;color:#94A3B8;font-size:'+(isMobile?'15px':'17px')+';align-items:center;justify-content:center;"><i class="fas fa-times-circle"></i></button>' +
 '</div>' +
-'<div id="posToolsContainer" style="display:none;flex-direction:column;gap:4px;margin-bottom:4px;padding:5px 8px;background:var(--bg-page);border-radius:6px;border:1px solid var(--border);">' +
-'<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
-'<div style="flex:1;min-width:120px;display:flex;align-items:center;background:var(--bg-page);border:2px solid var(--border);border-radius:40px;padding:2px 12px;position:relative;height:'+(isMobile?'34px':'38px')+';transition:var(--transition);">' +
-'<i class="fas fa-search" style="color:var(--text-muted);margin-right:6px;font-size:'+(isMobile?'13px':'15px')+';"></i>' +
-'<input type="text" id="posSearchInput" placeholder="🔍 Rechercher un produit..." value="'+escapeHtml(posSearchQuery)+'" onkeyup="posSearchProducts(this.value); updateClearButtonVisibility();" oninput="updateClearButtonVisibility();" style="border:none;outline:none;padding:0;width:100%;background:transparent;font-size:'+(isMobile?'13px':'15px')+';padding-right:28px;height:'+(isMobile?'34px':'38px')+';color:var(--text-primary);">' +
-'<button id="posSearchClearBtn" onclick="clearPosSearch()" style="display:'+(posSearchQuery ? 'flex' : 'none')+';position:absolute;right:8px;background:none;border:none;cursor:pointer;padding:2px;color:var(--text-muted);font-size:'+(isMobile?'14px':'16px')+';align-items:center;justify-content:center;"><i class="fas fa-times-circle"></i></button>' +
-'</div>' +
-'<button id="posMicBtn" title="Recherche vocale" style="background:var(--bg-page);border:2px solid var(--border);border-radius:50%;width:'+(isMobile?'36px':'40px')+';height:'+(isMobile?'36px':'40px')+';cursor:pointer;font-size:'+(isMobile?'14px':'16px')+';display:flex;align-items:center;justify-content:center;color:var(--text-primary);transition:var(--transition);" onclick="posToggleVoiceSearch()"><i class="fas fa-microphone"></i></button>' +
-'<div style="display:flex;gap:6px;margin-left:auto;">' +
-(window.posIsClientMode ? '' :
-'<button id="posTablesBtn" onclick="posAfficherCommandesTables()" style="background:var(--bg-page);border:2px solid var(--border);border-radius:40px;padding:6px 14px;font-weight:600;font-size:'+(isMobile?'11px':'13px')+';display:flex;align-items:center;gap:6px;color:var(--text-primary);cursor:pointer;transition:var(--transition);">🍽️ Tables <span style="background:#ef4444;color:#fff;border-radius:20px;padding:0 8px;font-size:'+(isMobile?'9px':'11px')+';font-weight:700;">'+posCommandesTablesCount+'</span></button>' +
-'<button id="posEnLigneBtn" onclick="navigateTo(\'commandes\')" style="background:var(--bg-page);border:2px solid var(--border);border-radius:40px;padding:6px 14px;font-weight:600;font-size:'+(isMobile?'11px':'13px')+';display:flex;align-items:center;gap:6px;color:var(--text-primary);cursor:pointer;transition:var(--transition);">🌐 En ligne <span style="background:#ef4444;color:#fff;border-radius:20px;padding:0 8px;font-size:'+(isMobile?'9px':'11px')+';font-weight:700;">'+posCommandesEnLigneCount+'</span></button>'
-) +
-'</div>' +
+'<button id="posMicBtn" title="Recherche vocale" style="background:#fff;border:none;border-radius:50%;width:'+(isMobile?'40px':'44px')+';height:'+(isMobile?'40px':'44px')+';cursor:pointer;font-size:'+(isMobile?'16px':'18px')+';display:flex;align-items:center;justify-content:center;color:#2563EB;box-shadow:0 4px 12px rgba(15,23,42,0.08);" onclick="posToggleVoiceSearch()"><i class="fas fa-microphone"></i></button>' +
 '</div>' +
 '</div>' +
 '</div>' +
 '<div class="pos-products-grid" id="posProductGrid" style="grid-template-columns:'+gridCols+';gap:'+gridGap+';padding:'+gridPadding+';overflow-x:hidden;overflow-y:auto;flex-wrap:wrap;align-content:start;flex:1;contain:layout paint;content-visibility:auto;"></div>' +
 '</div>' +
-'<div class="pos-cart-panel" style="' + (isMobile ? mobileCartStyle : 'width:100%;background:var(--bg-card);border-radius:var(--radius-xl);box-shadow:var(--shadow-xs);border:1px solid var(--border);display:flex;flex-direction:column;margin-top:4px;max-height:35vh;flex:2;min-height:120px;') + '">';
+'<div class="pos-cart-panel" style="' + (isMobile ? mobileCartStyle : 'width:100%;background:rgba(255,255,255,0.94);backdrop-filter:blur(22px);border-radius:24px;box-shadow:0 14px 36px rgba(15,23,42,0.08);display:flex;flex-direction:column;margin-top:6px;max-height:35vh;flex:2;min-height:120px;') + '">';
 
 if(posStep===1){
-h+='<div class="pos-cart-header" style="display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-bottom:1px solid var(--border);flex-shrink:0;"><h3 style="font-size:'+(isMobile?'18px':'0.9rem')+';cursor:pointer;" onclick="document.querySelector(\'.pos-cart-panel\').scrollIntoView({behavior:\'smooth\',block:\'start\'})"><i class="fas fa-shopping-cart"></i> Panier <span class="pos-cart-badge" style="background:#14B8A6;color:#fff;border-radius:50%;padding:1px 6px;font-size:'+(isMobile?'12px':'0.6rem')+';">'+posCart.length+'</span></h3><button class="pos-clear-btn" onclick="posResetCart()" style="font-size:'+(isMobile?'12px':'0.7rem')+';background:#ef4444;color:#fff;border:none;border-radius:4px;padding:'+(isMobile?'3px 8px':'4px 10px')+';cursor:pointer;"><i class="fas fa-trash-alt"></i> Vider</button></div><div class="pos-cart-items" style="flex:1;overflow-y:auto;padding:4px 8px;min-height:60px;max-height:180px;">';
-if(posCart.length===0){ h+='<div class="pos-cart-empty" style="text-align:center;padding:15px 8px;color:#94a3b8;"><i class="fas fa-shopping-basket" style="font-size:'+(isMobile?'22px':'28px')+';"></i><p style="font-size:'+(isMobile?'12px':'0.8rem')+';">Panier vide</p></div>'; }
+h+='<div class="pos-cart-header" style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:1px solid #DBEAFE;flex-shrink:0;"><h3 style="font-size:'+(isMobile?'18px':'20px')+';cursor:pointer;display:flex;align-items:center;gap:8px;font-weight:800;color:#07122B;" onclick="document.querySelector(\'.pos-cart-panel\').scrollIntoView({behavior:\'smooth\',block:\'start\'})"><i class="fas fa-shopping-cart" style="color:#2563EB;"></i> Panier <span class="pos-cart-badge" style="background:linear-gradient(135deg,#3B82F6,#2563EB);color:#fff;border-radius:50%;padding:2px 8px;font-size:'+(isMobile?'12px':'13px')+';font-weight:800;box-shadow:0 4px 12px rgba(37,99,235,0.45);">'+posCart.length+'</span></h3><button class="pos-clear-btn" onclick="posResetCart()" style="font-size:'+(isMobile?'12px':'13px')+';background:linear-gradient(135deg,#EF4444,#DC2626);color:#fff;border:none;border-radius:10px;padding:'+(isMobile?'5px 10px':'6px 14px')+';cursor:pointer;font-weight:700;display:flex;align-items:center;gap:6px;box-shadow:0 4px 12px rgba(239,68,68,0.4);"><i class="fas fa-trash-alt"></i> Vider</button></div><div class="pos-cart-items" style="flex:1;overflow-y:auto;padding:8px;min-height:60px;max-height:180px;">';
+if(posCart.length===0){ h+='<div class="pos-cart-empty" style="text-align:center;padding:15px 8px;color:#94a3b8;"><i class="fas fa-shopping-basket" style="font-size:'+(isMobile?'24px':'30px')+';"></i><p style="font-size:'+(isMobile?'13px':'0.9rem')+';">Panier vide</p></div>'; }
 else{
 for(var k=0;k<posCart.length;k++){
 var it=posCart[k], opts='';
-if(it.interdits&&it.interdits.length) opts+=' <span style="color:#ef4444;font-size:0.4rem;">🚫'+escapeHtml(it.interdits.join(','))+'</span>';
-if(it.epice&&it.epice!=='Normal') opts+=' <span style="color:#d97706;font-size:0.4rem;">🌶️'+escapeHtml(it.epice)+'</span>';
-if(it.sel&&it.sel!=='Normal') opts+=' <span style="color:#4f46e5;font-size:0.4rem;">🧂'+escapeHtml(it.sel)+'</span>';
-var btnSize = isMobile ? '28px' : '22px';
-var fontSize = isMobile ? '0.6rem' : '0.5rem';
-var qtySize = isMobile ? '0.8rem' : '0.65rem';
-var nameSize = isMobile ? '13px' : '0.7rem';
-var priceSize = isMobile ? '0.5rem' : '0.5rem';
-var totalSize = isMobile ? '14px' : '0.65rem';
-h+='<div class="pos-cart-item" style="display:flex;align-items:center;justify-content:space-between;padding:4px 2px;border-bottom:1px solid var(--border);gap:4px;">' +
-'<div class="pos-cart-item-info" style="flex:1;min-width:0;display:flex;flex-direction:column;">' +
-'<span class="pos-cart-item-name" style="font-size:'+nameSize+';font-weight:600;display:block;word-break:break-word;white-space:normal;line-height:1.3;">'+escapeHtml(it.nom)+opts+'</span>' +
-'<span class="pos-cart-item-price" style="font-size:'+priceSize+';color:var(--text-secondary);">'+it.prixUnitaire.toFixed(2)+' MAD</span>' +
+if(it.interdits&&it.interdits.length) opts+=' <span style="color:#ef4444;font-size:0.55rem;">🚫'+escapeHtml(it.interdits.join(','))+'</span>';
+if(it.epice&&it.epice!=='Normal') opts+=' <span style="color:#d97706;font-size:0.55rem;">🌶️'+escapeHtml(it.epice)+'</span>';
+if(it.sel&&it.sel!=='Normal') opts+=' <span style="color:#4f46e5;font-size:0.55rem;">🧂'+escapeHtml(it.sel)+'</span>';
+var btnSize = isMobile ? '30px' : '28px';
+var fontSize = isMobile ? '0.65rem' : '0.7rem';
+var qtySize = isMobile ? '0.9rem' : '0.95rem';
+var nameSize = isMobile ? '14px' : '14px';
+var priceSize = isMobile ? '12px' : '13px';
+var totalSize = isMobile ? '15px' : '16px';
+h+='<div class="pos-cart-item" style="display:flex;align-items:center;justify-content:space-between;padding:10px;border:none;border-radius:14px;gap:8px;margin-bottom:6px;background:linear-gradient(160deg,#FFFFFF 0%,#F8FBFF 100%);box-shadow:0 2px 8px rgba(15,23,42,0.05),inset 0 1px 0 rgba(255,255,255,0.95);">' +
+'<div class="pos-cart-item-info" style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;">' +
+'<span class="pos-cart-item-name" style="font-size:'+nameSize+';font-weight:800;display:block;word-break:break-word;white-space:normal;line-height:1.3;color:#07122B;">'+escapeHtml(it.nom)+opts+'</span>' +
+'<span class="pos-cart-item-price" style="font-size:'+priceSize+';color:#2563EB;font-weight:700;">'+it.prixUnitaire.toFixed(2)+' MAD</span>' +
 '</div>' +
-'<div class="pos-cart-item-actions" style="display:flex;align-items:center;gap:3px;flex-shrink:0;">' +
-'<button class="pos-qty-btn" onclick="posUpdateQty('+k+',-1)" style="width:'+btnSize+';height:'+btnSize+';border-radius:50%;border:2px solid var(--border);background:var(--white);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:'+fontSize+';transition:all 0.2s;box-shadow:0 1px 3px rgba(0,0,0,0.05);"><i class="fas fa-minus"></i></button>' +
-'<span class="pos-qty-value" style="font-size:'+qtySize+';font-weight:700;min-width:20px;text-align:center;">'+it.quantite+'</span>' +
-'<button class="pos-qty-btn" onclick="posUpdateQty('+k+',1)" style="width:'+btnSize+';height:'+btnSize+';border-radius:50%;border:2px solid var(--border);background:var(--white);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:'+fontSize+';transition:all 0.2s;box-shadow:0 1px 3px rgba(0,0,0,0.05);"><i class="fas fa-plus"></i></button>' +
-'<button class="pos-remove-btn" onclick="posRemoveItem('+k+')" style="background:none;border:none;color:#ef4444;cursor:pointer;padding:2px;font-size:0.8rem;transition:all 0.2s;"><i class="fas fa-times"></i></button>' +
+'<div class="pos-cart-item-actions" style="display:flex;align-items:center;gap:4px;flex-shrink:0;">' +
+'<button class="pos-qty-btn" onclick="posUpdateQty('+k+',-1)" style="width:'+btnSize+';height:'+btnSize+';border-radius:50%;border:none;background:linear-gradient(135deg,#EFF6FF,#DBEAFE);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:'+fontSize+';color:#1D4ED8;box-shadow:inset 0 1px 0 rgba(255,255,255,0.85),0 2px 6px rgba(37,99,235,0.14);"><i class="fas fa-minus"></i></button>' +
+'<span class="pos-qty-value" style="font-size:'+qtySize+';font-weight:800;min-width:22px;text-align:center;color:#07122B;">'+it.quantite+'</span>' +
+'<button class="pos-qty-btn" onclick="posUpdateQty('+k+',1)" style="width:'+btnSize+';height:'+btnSize+';border-radius:50%;border:none;background:linear-gradient(135deg,#EFF6FF,#DBEAFE);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:'+fontSize+';color:#1D4ED8;box-shadow:inset 0 1px 0 rgba(255,255,255,0.85),0 2px 6px rgba(37,99,235,0.14);"><i class="fas fa-plus"></i></button>' +
+'<button class="pos-remove-btn" onclick="posRemoveItem('+k+')" style="border:none;color:#ef4444;cursor:pointer;padding:6px;font-size:15px;border-radius:10px;background:linear-gradient(135deg,#FEF2F2,#FEE2E2);box-shadow:0 2px 6px rgba(239,68,68,0.18);"><i class="fas fa-times"></i></button>' +
 '</div>' +
-'<span class="pos-cart-item-total" style="font-size:'+totalSize+';font-weight:700;min-width:50px;text-align:right;flex-shrink:0;">'+(it.prixUnitaire*it.quantite).toFixed(2)+' MAD</span>' +
+'<span class="pos-cart-item-total" style="font-size:'+totalSize+';font-weight:900;min-width:60px;text-align:right;flex-shrink:0;color:#2563EB;">'+(it.prixUnitaire*it.quantite).toFixed(2)+' MAD</span>' +
 '</div>';
 }
 }
-h+='</div><div style="padding:2px 0;display:flex;gap:3px;align-items:center;flex-shrink:0;"><label style="font-size:'+(isMobile?'12px':'0.7rem')+';">Remise:</label><input type="number" id="posDiscountMAD" value="'+posDiscountMAD+'" min="0" step="0.01" onchange="posUpdateDiscountMAD(this.value)" style="width:50px;padding:2px;border:2px solid #e2e8f0;border-radius:4px;font-size:'+(isMobile?'12px':'0.7rem')+';"></div><div class="pos-cart-footer" style="padding:2px 0;flex-shrink:0;">'+(posDiscountMAD>0?'<div style="display:flex;justify-content:space-between;font-size:'+(isMobile?'12px':'0.8rem')+';"><span>Sous-total</span><span>'+st.toFixed(2)+'</span></div><div style="display:flex;justify-content:space-between;color:#ef4444;font-size:'+(isMobile?'12px':'0.8rem')+';"><span>Remise</span><span>-'+posDiscountMAD.toFixed(2)+'</span></div>':'')+'<div class="pos-cart-total-row" style="display:flex;justify-content:space-between;font-size:'+(isMobile?'18px':'20px')+';font-weight:700;padding:3px 0;border-top:2px solid var(--border);"><span>Total</span><span>'+t.toFixed(2)+' MAD</span></div>' +
-'<button class="pos-validate-btn" onclick="posGoToStep2()" '+(posCart.length===0?'disabled':'')+' style="width:100%;padding:10px;background:#14B8A6;color:#fff;border:none;border-radius:8px;font-size:18px;font-weight:700;height:40px;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:4px;margin-bottom:12px;"><i class="fas fa-check-circle"></i> Valider</button>' +
-'<button onclick="document.querySelector(\'.pos-steps-nav\').scrollIntoView({behavior:\'smooth\',block:\'start\'})" style="position:fixed;bottom:20px;right:20px;width:70px;height:70px;border-radius:50%;background:#14B8A6;color:#fff;border:none;font-size:28px;cursor:pointer;box-shadow:0 4px 15px rgba(0,0,0,0.25);z-index:9999;display:flex;align-items:center;justify-content:center;"><i class="fas fa-arrow-up"></i></button>' +
+h+='</div><div style="padding:4px 8px;display:flex;gap:6px;align-items:center;flex-shrink:0;"><label style="font-size:'+(isMobile?'13px':'14px')+';font-weight:700;">Remise:</label><input type="number" id="posDiscountMAD" value="'+posDiscountMAD+'" min="0" step="0.01" onchange="posUpdateDiscountMAD(this.value)" style="width:70px;padding:6px;border:none;border-radius:10px;font-size:'+(isMobile?'13px':'14px')+';background:#F8FAFC;box-shadow:inset 0 1px 0 rgba(255,255,255,0.85);"></div><div class="pos-cart-footer" style="padding:4px 0;flex-shrink:0;">'+(posDiscountMAD>0?'<div style="display:flex;justify-content:space-between;font-size:'+(isMobile?'13px':'14px')+';padding:2px 8px;"><span>Sous-total</span><span>'+st.toFixed(2)+'</span></div><div style="display:flex;justify-content:space-between;color:#ef4444;font-size:'+(isMobile?'13px':'14px')+';padding:2px 8px;"><span>Remise</span><span>-'+posDiscountMAD.toFixed(2)+'</span></div>':'')+'<div class="pos-cart-total-row" style="display:flex;justify-content:space-between;font-size:'+(isMobile?'20px':'22px')+';font-weight:900;padding:16px 22px;border:none;border-radius:18px;background:linear-gradient(135deg,#3B82F6 0%,#2563EB 55%,#7C3AED 100%);color:#fff;box-shadow:0 14px 32px rgba(37,99,235,0.45);"><span style="text-transform:uppercase;letter-spacing:0.1em;font-weight:800;">Total</span><span style="font-weight:900;letter-spacing:-0.03em;">'+t.toFixed(2)+' MAD</span></div>' +
+'<button class="pos-validate-btn" onclick="posGoToStep2()" '+(posCart.length===0?'disabled':'')+' style="width:100%;padding:16px;background:linear-gradient(135deg,#3B82F6 0%,#2563EB 30%,#06B6D4 65%,#7C3AED 100%);color:#fff;border:none;border-radius:18px;font-size:18px;font-weight:800;height:56px;cursor:pointer;transition:all 0.28s cubic-bezier(0.4,0,0.2,1);display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:14px;box-shadow:0 16px 38px rgba(37,99,235,0.50),0 6px 14px rgba(6,182,212,0.30),0 4px 12px rgba(124,58,237,0.25);"><i class="fas fa-check-circle"></i> Valider</button>' +
+'<button onclick="document.querySelector(\'.pos-steps-nav\').scrollIntoView({behavior:\'smooth\',block:\'start\'})" style="position:fixed;bottom:20px;right:20px;width:70px;height:70px;border-radius:50%;background:linear-gradient(135deg,#3B82F6,#2563EB);color:#fff;border:none;font-size:28px;cursor:pointer;box-shadow:0 4px 15px rgba(0,0,0,0.25);z-index:9999;display:flex;align-items:center;justify-content:center;"><i class="fas fa-arrow-up"></i></button>' +
 '</div>';
 } else {
 var canCredit=posCurrentClient&&posCurrentClient.id;
 var creditDisplay = '';
 if (posCurrentClient && posCurrentClient.id) creditDisplay = '<div id="clientCreditDisplay" style="font-size:20px;font-weight:700;padding:2px 0;text-align:right;"></div>';
-h+='<div class="pos-cart-header" style="padding:6px 10px;border-bottom:1px solid var(--border);flex-shrink:0;"><h3 style="font-size:'+(isMobile?'16px':'0.85rem')+';"><i class="fas fa-credit-card"></i> Paiement</h3></div><div class="pos-payment-form" style="padding:6px 10px;flex:1;overflow-y:auto;max-height:400px;"><div style="margin-bottom:3px;">' +
-'<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;"><label style="font-size:'+(isMobile?'12px':'0.7rem')+';font-weight:600;flex-shrink:0;">Client</label>' +
-'<button onclick="posAjouterNouveauClient()" style="background:#8B5CF6;color:#fff;border:none;border-radius:6px;padding:4px 12px;font-size:'+(isMobile?'11px':'0.7rem')+';font-weight:600;cursor:pointer;display:flex;align-items:center;gap:4px;flex-shrink:0;"><i class="fas fa-plus"></i> Nouveau</button></div>' +
+h+='<div class="pos-cart-header" style="padding:8px 12px;border-bottom:1px solid #DBEAFE;flex-shrink:0;"><h3 style="font-size:'+(isMobile?'16px':'18px')+';display:flex;align-items:center;gap:8px;font-weight:800;"><i class="fas fa-credit-card" style="color:#2563EB;"></i> Paiement</h3></div><div class="pos-payment-form" style="padding:8px 12px;flex:1;overflow-y:auto;max-height:400px;"><div style="margin-bottom:6px;">' +
+'<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;"><label style="font-size:'+(isMobile?'13px':'14px')+';font-weight:700;flex-shrink:0;">Client</label>' +
+'<button onclick="posAjouterNouveauClient()" style="background:linear-gradient(135deg,#8B5CF6,#7C3AED);color:#fff;border:none;border-radius:10px;padding:6px 14px;font-size:'+(isMobile?'12px':'13px')+';font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;flex-shrink:0;box-shadow:0 4px 12px rgba(124,58,237,0.4);"><i class="fas fa-plus"></i> Nouveau</button></div>' +
 '<div style="position:relative;">' +
-'<div style="display:flex;align-items:center;background:#fff;border:2px solid #e2e8f0;border-radius:6px;padding:2px 8px;position:relative;">' +
-'<input type="text" id="posClientSearchInput" placeholder="🔍 Cliquez et tapez..." onkeyup="posSearchClient(this.value)" onfocus="if(this.value)posSearchClient(this.value)" autocomplete="off" value="'+(posCurrentClient?escapeHtml(posCurrentClient.name):'')+'" style="border:none;outline:none;padding:4px 0;width:100%;background:transparent;font-size:18px !important;font-weight:700 !important;padding-right:24px;">' +
-'<button id="posClientClearBtn" onclick="clearClientSearch()" style="display:'+((posCurrentClient && posCurrentClient.name) ? 'flex' : 'none')+';position:absolute;right:4px;background:none;border:none;cursor:pointer;padding:2px;color:#94a3b8;font-size:1rem;"><i class="fas fa-times-circle"></i></button>' +
+'<div style="display:flex;align-items:center;background:#fff;border:none;border-radius:12px;padding:4px 10px;position:relative;box-shadow:0 4px 12px rgba(15,23,42,0.08),inset 0 1px 0 rgba(255,255,255,0.95);">' +
+'<input type="text" id="posClientSearchInput" placeholder="🔍 Cliquez et tapez..." onkeyup="posSearchClient(this.value)" onfocus="if(this.value)posSearchClient(this.value)" autocomplete="off" value="'+(posCurrentClient?escapeHtml(posCurrentClient.name):'')+'" style="border:none;outline:none;padding:6px 0;width:100%;background:transparent;font-size:18px !important;font-weight:700 !important;padding-right:24px;">' +
+'<button id="posClientClearBtn" onclick="clearClientSearch()" style="display:'+((posCurrentClient && posCurrentClient.name) ? 'flex' : 'none')+';position:absolute;right:6px;background:none;border:none;cursor:pointer;padding:2px;color:#94a3b8;font-size:1rem;"><i class="fas fa-times-circle"></i></button>' +
 '</div>' +
-'<div id="posClientDropdown" style="display:none;position:absolute;top:100%;left:0;right:0;background:#fff;border:2px solid #e2e8f0;border-radius:0 0 6px 6px;max-height:150px;overflow-y:auto;z-index:50;"></div>' +
-'</div>'+creditDisplay+'</div><div style="margin:2px 0;font-size:0.5rem;text-align:center;">— OU —</div><div style="margin-bottom:3px;"><label style="font-size:'+(isMobile?'12px':'0.7rem')+';font-weight:600;">Table</label><input type="text" id="posTableNum" value="'+escapeHtml(posCurrentTable)+'" onchange="posSetTable(this.value)" style="width:100%;padding:4px;border:2px solid #e2e8f0;border-radius:4px;font-size:'+(isMobile?'14px':'0.85rem')+';"></div><div style="margin-bottom:3px;"><div style="padding:4px;background:#f8fafc;border-radius:4px;"><div style="font-size:'+(isMobile?'18px':'20px')+';font-weight:600;">Articles: '+posCart.length+'</div>' +
-(posDiscountMAD>0?'<div style="color:#ef4444;font-size:'+(isMobile?'16px':'18px')+';">Remise: -'+posDiscountMAD.toFixed(2)+'</div>':'') +
-'<div style="font-size:'+(isMobile?'18px':'20px')+';font-weight:700;">Total: '+t.toFixed(2)+' MAD</div></div></div><div style="margin-bottom:3px;"><label style="font-size:'+(isMobile?'12px':'0.7rem')+';font-weight:600;">Vendeur</label><input type="text" id="posVendeur" value="'+(window.currentUserData?escapeHtml(window.currentUserData.userData.prenom+' '+window.currentUserData.userData.nom):'')+'" style="width:100%;padding:4px;border:2px solid #e2e8f0;border-radius:4px;font-size:'+(isMobile?'14px':'0.85rem')+';"></div><div style="margin-bottom:3px;"><div style="display:flex;gap:3px;">' +
-'<button class="pos-payment-btn '+(posPaymentMethod==='espece'?'active':'')+'" onclick="posSetPaymentMethod(\'espece\')" style="font-size:'+(isMobile?'14px':'0.9rem')+' !important;font-weight:700 !important;padding:6px 10px;height:auto;min-height:36px;"><i class="fas fa-money-bill-wave"></i> Espèces</button>' +
-'<button class="pos-payment-btn '+(posPaymentMethod==='credit'?'active':'')+'" onclick="posSetPaymentMethod(\'credit\')" id="posCreditBtn" '+(canCredit?'':'disabled style="opacity:0.4;"')+' style="font-size:'+(isMobile?'14px':'0.9rem')+' !important;font-weight:700 !important;padding:6px 10px;height:auto;min-height:36px;"><i class="fas fa-credit-card"></i> Crédit</button>' +
-'<button class="pos-payment-btn '+(posPaymentMethod==='partiel'?'active':'')+'" onclick="posSetPaymentMethod(\'partiel\')" id="posPartielBtn" '+(canCredit?'':'disabled style="opacity:0.4;"')+' style="font-size:'+(isMobile?'14px':'0.9rem')+' !important;font-weight:700 !important;padding:6px 10px;height:auto;min-height:36px;"><i class="fas fa-hand-holding-usd"></i> Partiel</button>' +
+'<div id="posClientDropdown" style="display:none;position:absolute;top:100%;left:0;right:0;background:#fff;border:2px solid #e2e8f0;border-radius:0 0 12px 12px;max-height:150px;overflow-y:auto;z-index:50;"></div>' +
+'</div>'+creditDisplay+'</div><div style="margin:6px 0;font-size:0.7rem;text-align:center;color:#94a3b8;font-weight:700;">— OU —</div><div style="margin-bottom:8px;"><label style="font-size:'+(isMobile?'13px':'14px')+';font-weight:700;">Table</label><input type="text" id="posTableNum" value="'+escapeHtml(posCurrentTable)+'" onchange="posSetTable(this.value)" style="width:100%;padding:8px 12px;border:none;border-radius:12px;font-size:'+(isMobile?'15px':'16px')+';font-weight:600;background:#F8FAFC;box-shadow:inset 0 1px 0 rgba(255,255,255,0.85);"></div><div style="margin-bottom:8px;"><div style="padding:12px;background:linear-gradient(135deg,#EFF6FF,#DBEAFE);border-radius:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.9);"><div style="font-size:'+(isMobile?'18px':'20px')+';font-weight:700;color:#07122B;">Articles: '+posCart.length+'</div>' +
+(posDiscountMAD>0?'<div style="color:#ef4444;font-size:'+(isMobile?'16px':'18px')+';font-weight:700;">Remise: -'+posDiscountMAD.toFixed(2)+'</div>':'') +
+'<div style="font-size:'+(isMobile?'18px':'20px')+';font-weight:900;color:#2563EB;">Total: '+t.toFixed(2)+' MAD</div></div></div><div style="margin-bottom:8px;"><label style="font-size:'+(isMobile?'13px':'14px')+';font-weight:700;">Vendeur</label><input type="text" id="posVendeur" value="'+(window.currentUserData?escapeHtml(window.currentUserData.userData.prenom+' '+window.currentUserData.userData.nom):'')+'" style="width:100%;padding:8px 12px;border:none;border-radius:12px;font-size:'+(isMobile?'15px':'16px')+';font-weight:600;background:#F8FAFC;box-shadow:inset 0 1px 0 rgba(255,255,255,0.85);"></div><div style="margin-bottom:8px;"><div style="display:flex;gap:6px;">' +
+'<button class="pos-payment-btn '+(posPaymentMethod==='espece'?'active':'')+'" onclick="posSetPaymentMethod(\'espece\')" style="font-size:'+(isMobile?'14px':'15px')+' !important;font-weight:800 !important;padding:10px 12px;height:auto;min-height:44px;border:none;border-radius:14px;"><i class="fas fa-money-bill-wave"></i> Espèces</button>' +
+'<button class="pos-payment-btn '+(posPaymentMethod==='credit'?'active':'')+'" onclick="posSetPaymentMethod(\'credit\')" id="posCreditBtn" '+(canCredit?'':'disabled style="opacity:0.4;"')+' style="font-size:'+(isMobile?'14px':'15px')+' !important;font-weight:800 !important;padding:10px 12px;height:auto;min-height:44px;border:none;border-radius:14px;"><i class="fas fa-credit-card"></i> Crédit</button>' +
+'<button class="pos-payment-btn '+(posPaymentMethod==='partiel'?'active':'')+'" onclick="posSetPaymentMethod(\'partiel\')" id="posPartielBtn" '+(canCredit?'':'disabled style="opacity:0.4;"')+' style="font-size:'+(isMobile?'14px':'15px')+' !important;font-weight:800 !important;padding:10px 12px;height:auto;min-height:44px;border:none;border-radius:14px;"><i class="fas fa-hand-holding-usd"></i> Partiel</button>' +
 '</div></div>';
 if(posPaymentMethod==='espece'||posPaymentMethod==='partiel') {
-h+='<div style="margin-bottom:3px;"><label style="font-size:'+(isMobile?'12px':'0.7rem')+';font-weight:600;">Montant donné</label><input type="number" id="posAmountGiven" placeholder="0.00" value="'+(posAmountGiven>0?posAmountGiven:'')+'" onkeyup="posCalculateChange()" style="width:100%;padding:6px;border:2px solid #e2e8f0;border-radius:4px;font-size:24px !important;font-weight:700 !important;"><div id="posChangeDisplay" style="font-size:22px;font-weight:700;padding:2px 0;margin-right:6px;"></div></div>';
+h+='<div style="margin-bottom:8px;"><label style="font-size:'+(isMobile?'13px':'14px')+';font-weight:700;">Montant donné</label><input type="number" id="posAmountGiven" placeholder="0.00" value="'+(posAmountGiven>0?posAmountGiven:'')+'" onkeyup="posCalculateChange()" style="width:100%;padding:10px;border:none;border-radius:12px;font-size:24px !important;font-weight:800 !important;background:#F8FAFC;box-shadow:inset 0 1px 0 rgba(255,255,255,0.85);"><div id="posChangeDisplay" style="font-size:22px;font-weight:800;padding:4px 0;margin-right:6px;"></div></div>';
 }
-h+='<button class="pos-finalize-btn" onclick="posFinalizeSale()" style="width:100%;padding:8px;margin-top:4px;background:#14B8A6;color:#fff;border:none;border-radius:8px;font-size:16px !important;font-weight:700 !important;min-height:40px;margin-bottom:12px;"><i class="fas fa-check-circle"></i> Finaliser</button>' +
-'<button onclick="document.querySelector(\'.pos-steps-nav\').scrollIntoView({behavior:\'smooth\',block:\'start\'})" style="position:fixed;bottom:20px;right:20px;width:70px;height:70px;border-radius:50%;background:#14B8A6;color:#fff;border:none;font-size:28px;cursor:pointer;box-shadow:0 4px 15px rgba(0,0,0,0.25);z-index:9999;display:flex;align-items:center;justify-content:center;"><i class="fas fa-arrow-up"></i></button>' +
+h+='<button class="pos-finalize-btn" onclick="posFinalizeSale()" style="width:100%;padding:16px;margin-top:6px;background:linear-gradient(135deg,#3B82F6 0%,#2563EB 30%,#06B6D4 65%,#7C3AED 100%);color:#fff;border:none;border-radius:18px;font-size:18px !important;font-weight:800 !important;min-height:56px;margin-bottom:14px;box-shadow:0 16px 38px rgba(37,99,235,0.50),0 6px 14px rgba(6,182,212,0.30),0 4px 12px rgba(124,58,237,0.25);"><i class="fas fa-check-circle"></i> Finaliser</button>' +
+'<button onclick="document.querySelector(\'.pos-steps-nav\').scrollIntoView({behavior:\'smooth\',block:\'start\'})" style="position:fixed;bottom:20px;right:20px;width:70px;height:70px;border-radius:50%;background:linear-gradient(135deg,#3B82F6,#2563EB);color:#fff;border:none;font-size:28px;cursor:pointer;box-shadow:0 4px 15px rgba(0,0,0,0.25);z-index:9999;display:flex;align-items:center;justify-content:center;"><i class="fas fa-arrow-up"></i></button>' +
 '</div>';
 }
 h+='</div></div></div></div>'; c.innerHTML=h;
@@ -1200,12 +1121,7 @@ posViewMode = 'categories';
 posSelectedCategoryForView = null;
 filterProductGrid();
 var toolsContainer = document.getElementById('posToolsContainer');
-var toggleBtn = document.getElementById('posToggleToolsBtn');
-if (toolsContainer) { toolsContainer.style.display = posToolsVisible ? 'flex' : 'none'; }
-if (toggleBtn) {
-toggleBtn.innerHTML = posToolsVisible ? '✕ Masquer tout' : '🔍 Afficher tout';
-toggleBtn.style.background = posToolsVisible ? '#ef4444' : '#14B8A6';
-}
+if (toolsContainer) { toolsContainer.style.display = 'flex'; }
 }
 if(posStep===2) {
 setTimeout(function() {
@@ -1260,8 +1176,8 @@ var st=posCalculateTotal(); var t=st-posDiscountMAD;
 posAmountGiven=parseFloat(ai.value)||0;
 var c=posAmountGiven-t;
 if(posAmountGiven>0) {
-if(c>=0) cd.innerHTML='<div style="font-size:24px;font-weight:700;color:#16a34a;display:flex;align-items:center;justify-content:flex-start;"><span>✅ Rendu</span><span style="margin-left:12px;margin-right:12px;">'+c.toFixed(2)+' MAD</span></div>';
-else cd.innerHTML='<div style="font-size:24px;font-weight:700;color:#ef4444;display:flex;align-items:center;justify-content:flex-start;"><span>❌ Manquant</span><span style="margin-left:12px;margin-right:12px;">'+Math.abs(c).toFixed(2)+' MAD</span></div>';
+if(c>=0) cd.innerHTML='<div style="font-size:24px;font-weight:800;color:#16a34a;display:flex;align-items:center;justify-content:flex-start;"><span>✅ Rendu</span><span style="margin-left:12px;margin-right:12px;">'+c.toFixed(2)+' MAD</span></div>';
+else cd.innerHTML='<div style="font-size:24px;font-weight:800;color:#ef4444;display:flex;align-items:center;justify-content:flex-start;"><span>❌ Manquant</span><span style="margin-left:12px;margin-right:12px;">'+Math.abs(c).toFixed(2)+' MAD</span></div>';
 } else cd.innerHTML='';
 }
 
@@ -1444,22 +1360,12 @@ window.posChargerToutesDonneesPaniers = posChargerToutesDonneesPaniers;
 window.posAjouterNouveauClient = posAjouterNouveauClient;
 window.posConfirmerAjoutClient = posConfirmerAjoutClient;
 
-console.log('🚀 E-SOLUTION - POS chargé avec corrections');
-console.log('✅ forceUpdateClient disponible');
-console.log('✅ Bouton "Afficher tout" corrigé');
-console.log('✅ Correction mobile panier en bas');
-console.log('✅ Crédit client cliquable - REDIRECTION VERS PAGE CRÉDITS AVEC SAUVEGARDE D\'ÉTAT');
-console.log('✅ Catégories actives : texte noir sur fond blanc');
-console.log('✅ Multi-paniers activé - ' + Object.keys(posMultiCarts).length + ' panier(s) disponible(s)');
-console.log('✅ Chaque panier sauvegarde son propre client, table, paiement, remise, montant donné');
-console.log('✅ Ajout rapide de client avec bouton "Nouveau" dans la section paiement');
-console.log('✅ LIMITE À ' + MAX_PANIERS + ' PANIERS MAXIMUM');
-console.log('✅ NAVIGATION FLUIDE ENTRE PANIERS AVEC RE-RENDU COMPLET');
-console.log('✅ SUPPRESSION IMMÉDIATE DES PANIERS AVEC RE-RENDU COMPLET');
-console.log('✅ RÉORGANISATION DES NUMÉROS DE PANIERS (1 À ' + MAX_PANIERS + ')');
-console.log('⚡ OPTIMISATIONS : cache recherche + content-visibility + batch 30 + debounce 80ms');
+console.log('🚀 E-SOLUTION - POS chargé (v19)');
+console.log('✅ Bouton "Afficher tout" SUPPRIMÉ');
+console.log('✅ Tables / En ligne DANS la barre steps + badges agrandis');
+console.log('✅ Design 2026 complet');
 
-// ==================== 🎨 BLOC STYLE 2026 (IMAGE DE RÉFÉRENCE) ====================
+// ==================== 🎨 BLOC STYLE 2026 ====================
 (function injectPosDesign2026() {
     var STYLE_ID = 'pos-design-2026';
     if (document.getElementById(STYLE_ID)) return;
@@ -1512,7 +1418,7 @@ console.log('⚡ OPTIMISATIONS : cache recherche + content-visibility + batch 30
     .pos-container .pos-steps-nav {
         gap: 14px !important;
         margin-bottom: 8px !important;
-        padding: 6px 12px !important;
+        padding: 8px 14px !important;
         background: rgba(255,255,255,0.85) !important;
         backdrop-filter: blur(20px) saturate(180%) !important;
         -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
@@ -1596,23 +1502,6 @@ console.log('⚡ OPTIMISATIONS : cache recherche + content-visibility + batch 30
         border: none !important;
         padding: 18px !important;
     }
-    .pos-container #posToggleToolsBtn {
-        background: #FFFFFF !important;
-        color: #1E293B !important;
-        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
-        font-weight: 700 !important;
-        border: none !important;
-        border-radius: 999px !important;
-        padding: 8px 20px !important;
-        box-shadow: 0 4px 12px rgba(15,23,42,0.08), inset 0 1px 0 rgba(255,255,255,0.95) !important;
-        transition: all 0.2s ease !important;
-    }
-    .pos-container #posToggleToolsBtn:hover {
-        background: linear-gradient(135deg, #EFF6FF, #DBEAFE) !important;
-        color: #2563EB !important;
-        transform: translateY(-1px) !important;
-        box-shadow: 0 8px 18px rgba(37,99,235,0.18) !important;
-    }
     .pos-container #posToolsContainer {
         background: linear-gradient(135deg, rgba(239,246,255,0.95), rgba(219,234,254,0.70)) !important;
         border-radius: 18px !important;
@@ -1642,29 +1531,6 @@ console.log('⚡ OPTIMISATIONS : cache recherche + content-visibility + batch 30
         color: #FFFFFF !important;
         transform: translateY(-2px) !important;
         box-shadow: 0 8px 20px rgba(37,99,235,0.45) !important;
-    }
-    .pos-container #posTablesBtn,
-    .pos-container #posEnLigneBtn {
-        background: #FFFFFF !important;
-        color: #1E293B !important;
-        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
-        font-weight: 700 !important;
-        border: none !important;
-        box-shadow: 0 4px 12px rgba(15,23,42,0.08), inset 0 1px 0 rgba(255,255,255,0.95) !important;
-        transition: all 0.22s ease !important;
-    }
-    .pos-container #posTablesBtn:hover,
-    .pos-container #posEnLigneBtn:hover {
-        background: linear-gradient(135deg, #EFF6FF, #DBEAFE) !important;
-        color: #2563EB !important;
-        transform: translateY(-2px) !important;
-        box-shadow: 0 8px 18px rgba(37,99,235,0.18) !important;
-    }
-    .pos-container #posTablesBtn span,
-    .pos-container #posEnLigneBtn span {
-        background: linear-gradient(135deg, #EF4444, #DC2626) !important;
-        color: #FFFFFF !important;
-        box-shadow: 0 3px 10px rgba(239,68,68,0.45) !important;
     }
     .pos-container .pos-products-grid { gap: 14px !important; padding: 4px !important; background: transparent !important; }
     .pos-container .pos-category-card {
@@ -1710,10 +1576,7 @@ console.log('⚡ OPTIMISATIONS : cache recherche + content-visibility + batch 30
         font-variant-numeric: tabular-nums !important;
         letter-spacing: -0.02em !important;
     }
-    .pos-container .pos-cart-header {
-        background: transparent !important;
-        border: none !important;
-    }
+    .pos-container .pos-cart-header { background: transparent !important; border: none !important; }
     .pos-container .pos-cart-header h3 {
         font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
         font-weight: 800 !important;
@@ -1891,5 +1754,5 @@ console.log('⚡ OPTIMISATIONS : cache recherche + content-visibility + batch 30
     }
     `;
     document.head.appendChild(s);
-    console.log('🎨 [POS] Design 2026 (image de référence) injecté — logique 100% intacte');
+    console.log('🎨 [POS] Design 2026 injecté — logique 100% intacte');
 })();
