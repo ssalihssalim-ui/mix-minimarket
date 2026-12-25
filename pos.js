@@ -658,7 +658,6 @@ html += '<div class="pos-category-card" data-cat-name="' + escapeHtml(cat.nom) +
 }
 grid.innerHTML = html;
 }
-
 function selectionnerCategorie(catName) {
 document.querySelectorAll('.pos-category-card').forEach(function(card) {
 card.classList.remove('active');
@@ -1255,7 +1254,6 @@ setTimeout(function() { CacheDB.saveCollection('ventes'); CacheDB.saveCollection
 }catch(e){ alert('Erreur: '+e.message); }
 finally { isFinalizing=false; if(fb){ fb.disabled=false; fb.innerHTML='<i class="fas fa-check-circle"></i> Finaliser'; } }
 }
-
 function posResetCart() {
 posCart = []; window.posCart = posCart;
 posMultiCarts[posCurrentCartId] = [];
