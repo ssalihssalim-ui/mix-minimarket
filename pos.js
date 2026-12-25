@@ -1,5 +1,5 @@
 // ==================== POS.JS - E-SOLUTION (VERSION COMPLÈTE AVEC MODE CATÉGORIES) ====================
-// 🆕 v19 : Bouton "Afficher tout" supprimé + Tables/En ligne dans la barre steps + badges agrandis
+// 🆕 v20 : Boutons Tables / En ligne toujours sur une ligne (responsive tous écrans)
 
 var posCart = [];
 var posStep = 1;
@@ -312,8 +312,6 @@ CacheDB.getAll('clients'), CacheDB.getAll('stock')
 }
 preloadPosData();
 
-/* 🆕 v19 : Bouton "Afficher tout / Masquer tout" SUPPRIMÉ.
-   La barre recherche + micro + Tables + En ligne restent affichés en permanence. */
 function posToggleTools() {
     posToolsVisible = true;
     var toolsContainer = document.getElementById('posToolsContainer');
@@ -658,6 +656,7 @@ html += '<div class="pos-category-card" data-cat-name="' + escapeHtml(cat.nom) +
 }
 grid.innerHTML = html;
 }
+
 function selectionnerCategorie(catName) {
 document.querySelectorAll('.pos-category-card').forEach(function(card) {
 card.classList.remove('active');
@@ -954,39 +953,41 @@ buildFullPOS(c);
 }
 
 /* ============================================================
-   🆕 v19 : buildFullPOS
-   - ❌ Bouton "Afficher tout" SUPPRIMÉ
-   - ✅ Tables + En ligne DANS la barre pos-steps-nav
-   - ✅ Badges de notification agrandis (26x26, 14px, halo blanc)
+   🆕 v20 : buildFullPOS
+   - ✅ Boutons Tables / En ligne dans une barre dédiée SOUS les steps
+   - ✅ Toujours sur UNE SEULE LIGNE (flex: 1 1 0, nowrap) — tous écrans
+   - ✅ Badges agrandis + halo blanc
    ============================================================ */
 function buildFullPOS(c){
 if(posProductsList.length===0&&posCategoriesList.length===0){ c.innerHTML='<div style="text-align:center;padding:40px;"><i class="fas fa-spinner fa-spin" style="font-size:2rem;color:#14B8A6;"></i><p>Chargement...</p></div>'; return; }
 var st=posCalculateTotal(),t=st-posDiscountMAD;
 var isMobile = window.innerWidth < 700;
 
-/* ===== BARRE STEPS + TABLES + EN LIGNE ===== */
-var stepIndicator = '<div class="pos-steps-nav" style="display:flex;align-items:center;justify-content:center;gap:'+(isMobile?'8px':'14px')+';margin-bottom:6px;padding:6px 14px;background:rgba(255,255,255,0.85);backdrop-filter:blur(20px);border-radius:18px;box-shadow:0 8px 22px rgba(37,99,235,0.10),inset 0 1px 0 rgba(255,255,255,0.9);cursor:default;flex-wrap:wrap;">' +
-'<div class="pos-step ' + (posStep === 1 ? 'active' : '') + '" style="display:flex;align-items:center;gap:6px;font-size:'+(isMobile?'13px':'15px')+';font-weight:700;color:' + (posStep === 1 ? '#fff' : '#475569') + ';cursor:pointer;" onclick="posNaviguerEtape(1)">' +
+/* ===== BARRE STEPS (compacte, sans les boutons Tables/En ligne) ===== */
+var stepIndicator = '<div class="pos-steps-nav" style="display:flex;align-items:center;justify-content:center;gap:'+(isMobile?'8px':'14px')+';margin-bottom:6px;padding:'+(isMobile?'6px 10px':'6px 14px')+';background:rgba(255,255,255,0.85);backdrop-filter:blur(20px);border-radius:18px;box-shadow:0 8px 22px rgba(37,99,235,0.10),inset 0 1px 0 rgba(255,255,255,0.9);cursor:default;flex-wrap:wrap;">' +
+'<div class="pos-step ' + (posStep === 1 ? 'active' : '') + '" style="display:flex;align-items:center;gap:6px;font-size:'+(isMobile?'13px':'15px')+';font-weight:700;color:' + (posStep === 1 ? '#fff' : '#475569') + ';cursor:pointer;flex-shrink:0;" onclick="posNaviguerEtape(1)">' +
 '<span class="step-number" style="display:inline-flex;align-items:center;justify-content:center;width:'+(isMobile?'24px':'28px')+';height:'+(isMobile?'24px':'28px')+';border-radius:50%;background:' + (posStep === 1 ? 'rgba(255,255,255,0.25)' : '#DBEAFE') + ';color:' + (posStep === 1 ? '#fff' : '#2563EB') + ';font-size:'+(isMobile?'13px':'15px')+';font-weight:800;">1</span>' +
 '<span>Panier</span></div>' +
-'<span style="width:24px;height:2px;background:#CBD5E1;border-radius:2px;"></span>' +
-'<div class="pos-step ' + (posStep === 2 ? 'active' : '') + '" style="display:flex;align-items:center;gap:6px;font-size:'+(isMobile?'13px':'15px')+';font-weight:700;color:' + (posStep === 2 ? '#fff' : '#475569') + ';cursor:pointer;" onclick="posNaviguerEtape(2)">' +
+'<span style="width:24px;height:2px;background:#CBD5E1;border-radius:2px;flex-shrink:0;"></span>' +
+'<div class="pos-step ' + (posStep === 2 ? 'active' : '') + '" style="display:flex;align-items:center;gap:6px;font-size:'+(isMobile?'13px':'15px')+';font-weight:700;color:' + (posStep === 2 ? '#fff' : '#475569') + ';cursor:pointer;flex-shrink:0;" onclick="posNaviguerEtape(2)">' +
 '<span class="step-number" style="display:inline-flex;align-items:center;justify-content:center;width:'+(isMobile?'24px':'28px')+';height:'+(isMobile?'24px':'28px')+';border-radius:50%;background:' + (posStep === 2 ? 'rgba(255,255,255,0.25)' : '#DBEAFE') + ';color:' + (posStep === 2 ? '#fff' : '#2563EB') + ';font-size:'+(isMobile?'13px':'15px')+';font-weight:800;">2</span>' +
-'<span>Paiement</span></div>';
+'<span>Paiement</span></div>' +
+'</div>';
 
-/* ===== BOUTONS TABLES / EN LIGNE DANS LA BARRE STEPS ===== */
+/* ===== BARRE DÉDIÉE TABLES / EN LIGNE — TOUJOURS SUR UNE LIGNE ===== */
+var tablesBar = '';
 if (!window.posIsClientMode) {
-stepIndicator += '<div style="flex:1;"></div>' +
-'<button id="posTablesBtn" onclick="posAfficherCommandesTables()" title="Commandes Tables" style="position:relative;display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#3B82F6,#2563EB);color:#fff;border:none;border-radius:14px;padding:8px 18px;font-weight:700;font-size:'+(isMobile?'12px':'13px')+';cursor:pointer;box-shadow:0 6px 18px rgba(37,99,235,0.45);">' +
-'<i class="fas fa-utensils"></i><span>Tables</span>' +
-'<span style="position:absolute;top:-8px;right:-8px;min-width:26px;height:26px;padding:0 7px;border-radius:13px;background:linear-gradient(135deg,#EF4444,#DC2626);color:#fff;font-size:14px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(239,68,68,0.6),0 0 0 3px #fff;">'+posCommandesTablesCount+'</span>' +
+tablesBar = '<div class="pos-tables-enligne-bar" style="display:flex;flex-wrap:nowrap;gap:8px;margin-bottom:6px;padding:0 2px;width:100%;">' +
+'<button id="posTablesBtn" onclick="posAfficherCommandesTables()" title="Commandes Tables" style="position:relative;flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;background:linear-gradient(135deg,#3B82F6,#2563EB);color:#fff;border:none;border-radius:14px;padding:'+(isMobile?'11px 6px':'10px 16px')+';font-weight:800;font-size:'+(isMobile?'12px':'13px')+';cursor:pointer;box-shadow:0 6px 18px rgba(37,99,235,0.45);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' +
+'<i class="fas fa-utensils" style="font-size:'+(isMobile?'13px':'14px')+';flex-shrink:0;"></i><span style="overflow:hidden;text-overflow:ellipsis;">Tables</span>' +
+'<span style="position:absolute;top:-6px;right:-4px;min-width:'+(isMobile?'22px':'26px')+';height:'+(isMobile?'22px':'26px')+';padding:0 '+(isMobile?'5px':'7px')+';border-radius:13px;background:linear-gradient(135deg,#EF4444,#DC2626);color:#fff;font-size:'+(isMobile?'12px':'14px')+';font-weight:900;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(239,68,68,0.6),0 0 0 2px #fff;">'+posCommandesTablesCount+'</span>' +
 '</button>' +
-'<button id="posEnLigneBtn" onclick="navigateTo(\'commandes\')" title="Commandes En ligne" style="position:relative;display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#3B82F6,#06B6D4);color:#fff;border:none;border-radius:14px;padding:8px 18px;font-weight:700;font-size:'+(isMobile?'12px':'13px')+';cursor:pointer;box-shadow:0 6px 18px rgba(6,182,212,0.45);">' +
-'<i class="fas fa-globe"></i><span>En ligne</span>' +
-'<span style="position:absolute;top:-8px;right:-8px;min-width:26px;height:26px;padding:0 7px;border-radius:13px;background:linear-gradient(135deg,#EF4444,#DC2626);color:#fff;font-size:14px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(239,68,68,0.6),0 0 0 3px #fff;">'+posCommandesEnLigneCount+'</span>' +
-'</button>';
+'<button id="posEnLigneBtn" onclick="navigateTo(\'commandes\')" title="Commandes En ligne" style="position:relative;flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;background:linear-gradient(135deg,#3B82F6,#06B6D4);color:#fff;border:none;border-radius:14px;padding:'+(isMobile?'11px 6px':'10px 16px')+';font-weight:800;font-size:'+(isMobile?'12px':'13px')+';cursor:pointer;box-shadow:0 6px 18px rgba(6,182,212,0.45);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' +
+'<i class="fas fa-globe" style="font-size:'+(isMobile?'13px':'14px')+';flex-shrink:0;"></i><span style="overflow:hidden;text-overflow:ellipsis;">En ligne</span>' +
+'<span style="position:absolute;top:-6px;right:-4px;min-width:'+(isMobile?'22px':'26px')+';height:'+(isMobile?'22px':'26px')+';padding:0 '+(isMobile?'5px':'7px')+';border-radius:13px;background:linear-gradient(135deg,#EF4444,#DC2626);color:#fff;font-size:'+(isMobile?'12px':'14px')+';font-weight:900;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(239,68,68,0.6),0 0 0 2px #fff;">'+posCommandesEnLigneCount+'</span>' +
+'</button>' +
+'</div>';
 }
-stepIndicator += '</div>';
 
 /* ===== BARRE MULTI-PANIERS ===== */
 var multiCartBar = '<div class="pos-multi-carts-bar" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;background:rgba(255,255,255,0.9);backdrop-filter:blur(18px);border-radius:16px;box-shadow:0 6px 18px rgba(37,99,235,0.08);margin-bottom:6px;">';
@@ -1029,11 +1030,10 @@ var gridPadding = isMobile ? '4px' : '6px';
 var panelPadding = isMobile ? '10px' : '16px';
 
 var h='<div class="pos-container' + (posStep===2 ? ' pos-container-full' : '') + '" style="display:flex;flex-direction:column;gap:10px;height:auto;padding-bottom:30px;">' +
-stepIndicator + multiCartBar +
+stepIndicator + tablesBar + multiCartBar +
 '<div class="pos-row" style="display:flex;flex-direction:column;gap:10px;width:100%;height:auto;">' +
 '<div class="pos-products-panel" style="' + productPanelDisplay + 'padding:'+panelPadding+';width:100%;background:rgba(255,255,255,0.94);backdrop-filter:blur(22px);border-radius:24px;box-shadow:0 14px 36px rgba(15,23,42,0.08),inset 0 1px 0 rgba(255,255,255,0.95);display:flex;flex-direction:column;height:auto;overflow:visible;min-height:350px;max-height:80vh;flex:8;">' +
 
-/* ✅ v19 : Bouton "Afficher tout" SUPPRIMÉ — barre recherche directement visible */
 '<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px;">' +
 '<div id="posToolsContainer" style="display:flex;flex-direction:column;gap:8px;margin-bottom:2px;padding:10px 12px;background:linear-gradient(135deg,rgba(239,246,255,0.95),rgba(219,234,254,0.7));border-radius:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.9),0 4px 12px rgba(37,99,235,0.06);">' +
 '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
@@ -1254,6 +1254,8 @@ setTimeout(function() { CacheDB.saveCollection('ventes'); CacheDB.saveCollection
 }catch(e){ alert('Erreur: '+e.message); }
 finally { isFinalizing=false; if(fb){ fb.disabled=false; fb.innerHTML='<i class="fas fa-check-circle"></i> Finaliser'; } }
 }
+
+
 function posResetCart() {
 posCart = []; window.posCart = posCart;
 posMultiCarts[posCurrentCartId] = [];
@@ -1358,9 +1360,8 @@ window.posChargerToutesDonneesPaniers = posChargerToutesDonneesPaniers;
 window.posAjouterNouveauClient = posAjouterNouveauClient;
 window.posConfirmerAjoutClient = posConfirmerAjoutClient;
 
-console.log('🚀 E-SOLUTION - POS chargé (v19)');
-console.log('✅ Bouton "Afficher tout" SUPPRIMÉ');
-console.log('✅ Tables / En ligne DANS la barre steps + badges agrandis');
+console.log('🚀 E-SOLUTION - POS chargé (v20)');
+console.log('✅ Boutons Tables / En ligne — toujours sur une ligne');
 console.log('✅ Design 2026 complet');
 
 // ==================== 🎨 BLOC STYLE 2026 ====================
