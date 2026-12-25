@@ -1,5 +1,5 @@
 // ==================== POS.JS - E-SOLUTION (VERSION COMPLÈTE AVEC MODE CATÉGORIES) ====================
-// 🆕 v22 : Boutons Tables/En ligne = icônes compactes à droite + badge visible ; steps nav plus haute
+// 🆕 v24 : Header masqué sur page POS + conteneur unique steps/icônes + badges visibles
 
 var posCart = [];
 var posStep = 1;
@@ -655,7 +655,6 @@ html += '<div class="pos-category-card" data-cat-name="' + escapeHtml(cat.nom) +
 }
 }
 grid.innerHTML = html;
-}
 
 function selectionnerCategorie(catName) {
 document.querySelectorAll('.pos-category-card').forEach(function(card) {
@@ -953,40 +952,43 @@ buildFullPOS(c);
 }
 
 /* ============================================================
-   🆕 v22 : buildFullPOS
-   - ✅ Boutons Tables / En ligne = icônes compactes à DROITE, sans texte
-   - ✅ Badge numérique bien visible (pastille rouge, halo blanc, ombre)
-   - ✅ Barre steps conteneur unique arrondi, hauteur légèrement augmentée
+   🆕 v24 : buildFullPOS
+   - ✅ Header masqué sur page POS (via patch à la fin du fichier)
+   - ✅ Conteneur UNIQUE pos-top-bar : steps (gauche) + icônes Tables/En ligne (droite)
+   - ✅ Une seule ligne responsive, badges visibles
    ============================================================ */
 function buildFullPOS(c){
 if(posProductsList.length===0&&posCategoriesList.length===0){ c.innerHTML='<div style="text-align:center;padding:40px;"><i class="fas fa-spinner fa-spin" style="font-size:2rem;color:#14B8A6;"></i><p>Chargement...</p></div>'; return; }
 var st=posCalculateTotal(),t=st-posDiscountMAD;
 var isMobile = window.innerWidth < 700;
 
-/* ===== BOUTONS ICÔNES TABLES / EN LIGNE — À DROITE, SANS TEXTE ===== */
-var tablesBar = '';
-if (!window.posIsClientMode) {
-tablesBar = '<div class="pos-tables-enligne-bar" style="display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-bottom:6px;padding:0 2px;width:100%;">' +
-'<button id="posTablesBtn" onclick="posAfficherCommandesTables()" title="Commandes Tables" style="position:relative;width:'+(isMobile?'44px':'48px')+';height:'+(isMobile?'44px':'48px')+';display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#3B82F6,#2563EB);color:#fff;border:none;border-radius:14px;cursor:pointer;box-shadow:0 6px 18px rgba(37,99,235,0.45);overflow:visible;flex-shrink:0;">' +
-'<i class="fas fa-utensils" style="font-size:'+(isMobile?'17px':'19px')+';"></i>' +
-'<span style="position:absolute;top:-7px;right:-7px;min-width:'+(isMobile?'22px':'24px')+';height:'+(isMobile?'22px':'24px')+';padding:0 6px;border-radius:999px;background:linear-gradient(135deg,#EF4444,#DC2626);color:#fff;font-size:'+(isMobile?'12px':'13px')+';font-weight:900;line-height:1;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(239,68,68,0.55),0 0 0 2px #fff;pointer-events:none;">'+posCommandesTablesCount+'</span>' +
-'</button>' +
-'<button id="posEnLigneBtn" onclick="navigateTo(\'commandes\')" title="Commandes En ligne" style="position:relative;width:'+(isMobile?'44px':'48px')+';height:'+(isMobile?'44px':'48px')+';display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#3B82F6,#06B6D4);color:#fff;border:none;border-radius:14px;cursor:pointer;box-shadow:0 6px 18px rgba(6,182,212,0.45);overflow:visible;flex-shrink:0;">' +
-'<i class="fas fa-globe" style="font-size:'+(isMobile?'17px':'19px')+';"></i>' +
-'<span style="position:absolute;top:-7px;right:-7px;min-width:'+(isMobile?'22px':'24px')+';height:'+(isMobile?'22px':'24px')+';padding:0 6px;border-radius:999px;background:linear-gradient(135deg,#EF4444,#DC2626);color:#fff;font-size:'+(isMobile?'12px':'13px')+';font-weight:900;line-height:1;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(239,68,68,0.55),0 0 0 2px #fff;pointer-events:none;">'+posCommandesEnLigneCount+'</span>' +
-'</button>' +
-'</div>';
-}
+/* ===== CONTENEUR UNIQUE : STEPS (gauche) + ICÔNES TABLES/EN LIGNE (droite) ===== */
+var topBar = '<div class="pos-top-bar" style="display:flex;align-items:center;gap:'+(isMobile?'8px':'12px')+';margin-bottom:6px;padding:'+(isMobile?'8px 10px':'10px 14px')+';background:rgba(255,255,255,0.85);backdrop-filter:blur(20px);border-radius:999px;box-shadow:0 8px 22px rgba(37,99,235,0.10),inset 0 1px 0 rgba(255,255,255,0.9);flex-wrap:nowrap;width:100%;box-sizing:border-box;overflow:hidden;min-height:'+(isMobile?'58px':'64px')+';">' +
 
-/* ===== BARRE STEPS — CONTENEUR UNIQUE, HAUTEUR AUGMENTÉE ===== */
-var stepIndicator = '<div class="pos-steps-nav" style="display:flex;align-items:center;justify-content:center;gap:'+(isMobile?'6px':'10px')+';margin-bottom:6px;padding:'+(isMobile?'10px 10px':'12px 14px')+';background:rgba(255,255,255,0.85);backdrop-filter:blur(20px);border-radius:999px;box-shadow:0 8px 22px rgba(37,99,235,0.10),inset 0 1px 0 rgba(255,255,255,0.9);cursor:default;flex-wrap:nowrap;width:100%;box-sizing:border-box;overflow:hidden;min-height:'+(isMobile?'56px':'62px')+';">' +
-'<div class="pos-step ' + (posStep === 1 ? 'active' : '') + '" style="flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:'+(isMobile?'5px':'8px')+';font-size:'+(isMobile?'12px':'14px')+';font-weight:700;color:' + (posStep === 1 ? '#fff' : '#475569') + ';cursor:pointer;padding:'+(isMobile?'8px 10px':'10px 18px')+';border-radius:999px;transition:all 0.25s cubic-bezier(0.4,0,0.2,1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;' + (posStep === 1 ? 'background:linear-gradient(135deg,#3B82F6 0%,#2563EB 55%,#1D4ED8 100%);box-shadow:0 6px 16px rgba(37,99,235,0.45),inset 0 1px 0 rgba(255,255,255,0.30);' : 'background:transparent;') + '" onclick="posNaviguerEtape(1)">' +
+/* --- GAUCHE : les 2 pastilles Panier / Paiement --- */
+'<div class="pos-steps-nav" style="display:flex;align-items:center;justify-content:flex-start;gap:'+(isMobile?'5px':'8px')+';flex:1 1 auto;min-width:0;overflow:hidden;">' +
+'<div class="pos-step ' + (posStep === 1 ? 'active' : '') + '" style="flex:0 1 auto;min-width:0;display:flex;align-items:center;justify-content:center;gap:'+(isMobile?'5px':'8px')+';font-size:'+(isMobile?'12px':'14px')+';font-weight:700;color:' + (posStep === 1 ? '#fff' : '#475569') + ';cursor:pointer;padding:'+(isMobile?'8px 10px':'10px 18px')+';border-radius:999px;transition:all 0.25s cubic-bezier(0.4,0,0.2,1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;' + (posStep === 1 ? 'background:linear-gradient(135deg,#3B82F6 0%,#2563EB 55%,#1D4ED8 100%);box-shadow:0 6px 16px rgba(37,99,235,0.45),inset 0 1px 0 rgba(255,255,255,0.30);' : 'background:transparent;') + '" onclick="posNaviguerEtape(1)">' +
 '<span class="step-number" style="display:inline-flex;align-items:center;justify-content:center;width:'+(isMobile?'22px':'26px')+';height:'+(isMobile?'22px':'26px')+';border-radius:50%;background:' + (posStep === 1 ? 'rgba(255,255,255,0.25)' : '#DBEAFE') + ';color:' + (posStep === 1 ? '#fff' : '#2563EB') + ';font-size:'+(isMobile?'12px':'14px')+';font-weight:800;flex-shrink:0;">1</span>' +
 '<span style="overflow:hidden;text-overflow:ellipsis;">Panier</span></div>' +
-'<div class="pos-step ' + (posStep === 2 ? 'active' : '') + '" style="flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:'+(isMobile?'5px':'8px')+';font-size:'+(isMobile?'12px':'14px')+';font-weight:700;color:' + (posStep === 2 ? '#fff' : '#475569') + ';cursor:pointer;padding:'+(isMobile?'8px 10px':'10px 18px')+';border-radius:999px;transition:all 0.25s cubic-bezier(0.4,0,0.2,1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;' + (posStep === 2 ? 'background:linear-gradient(135deg,#3B82F6 0%,#2563EB 55%,#1D4ED8 100%);box-shadow:0 6px 16px rgba(37,99,235,0.45),inset 0 1px 0 rgba(255,255,255,0.30);' : 'background:transparent;') + '" onclick="posNaviguerEtape(2)">' +
+'<div class="pos-step ' + (posStep === 2 ? 'active' : '') + '" style="flex:0 1 auto;min-width:0;display:flex;align-items:center;justify-content:center;gap:'+(isMobile?'5px':'8px')+';font-size:'+(isMobile?'12px':'14px')+';font-weight:700;color:' + (posStep === 2 ? '#fff' : '#475569') + ';cursor:pointer;padding:'+(isMobile?'8px 10px':'10px 18px')+';border-radius:999px;transition:all 0.25s cubic-bezier(0.4,0,0.2,1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;' + (posStep === 2 ? 'background:linear-gradient(135deg,#3B82F6 0%,#2563EB 55%,#1D4ED8 100%);box-shadow:0 6px 16px rgba(37,99,235,0.45),inset 0 1px 0 rgba(255,255,255,0.30);' : 'background:transparent;') + '" onclick="posNaviguerEtape(2)">' +
 '<span class="step-number" style="display:inline-flex;align-items:center;justify-content:center;width:'+(isMobile?'22px':'26px')+';height:'+(isMobile?'22px':'26px')+';border-radius:50%;background:' + (posStep === 2 ? 'rgba(255,255,255,0.25)' : '#DBEAFE') + ';color:' + (posStep === 2 ? '#fff' : '#2563EB') + ';font-size:'+(isMobile?'12px':'14px')+';font-weight:800;flex-shrink:0;">2</span>' +
 '<span style="overflow:hidden;text-overflow:ellipsis;">Paiement</span></div>' +
 '</div>';
+
+/* --- DROITE : icônes Tables / En ligne (sans texte) avec badges --- */
+if (!window.posIsClientMode) {
+topBar += '<div class="pos-tables-enligne-bar" style="display:flex;align-items:center;gap:'+(isMobile?'6px':'8px')+';flex-shrink:0;">' +
+'<button id="posTablesBtn" onclick="posAfficherCommandesTables()" title="Commandes Tables" style="position:relative;width:'+(isMobile?'38px':'44px')+';height:'+(isMobile?'38px':'44px')+';display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#3B82F6,#2563EB);color:#fff;border:none;border-radius:'+(isMobile?'12px':'14px')+';cursor:pointer;box-shadow:0 6px 16px rgba(37,99,235,0.45);overflow:visible;flex-shrink:0;">' +
+'<i class="fas fa-utensils" style="font-size:'+(isMobile?'15px':'17px')+';"></i>' +
+'<span style="position:absolute;top:-6px;right:-6px;min-width:'+(isMobile?'20px':'22px')+';height:'+(isMobile?'20px':'22px')+';padding:0 5px;border-radius:999px;background:linear-gradient(135deg,#EF4444,#DC2626);color:#fff;font-size:'+(isMobile?'11px':'12px')+';font-weight:900;line-height:1;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(239,68,68,0.55),0 0 0 2px #fff;pointer-events:none;">'+posCommandesTablesCount+'</span>' +
+'</button>' +
+'<button id="posEnLigneBtn" onclick="navigateTo(\'commandes\')" title="Commandes En ligne" style="position:relative;width:'+(isMobile?'38px':'44px')+';height:'+(isMobile?'38px':'44px')+';display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#3B82F6,#06B6D4);color:#fff;border:none;border-radius:'+(isMobile?'12px':'14px')+';cursor:pointer;box-shadow:0 6px 16px rgba(6,182,212,0.45);overflow:visible;flex-shrink:0;">' +
+'<i class="fas fa-globe" style="font-size:'+(isMobile?'15px':'17px')+';"></i>' +
+'<span style="position:absolute;top:-6px;right:-6px;min-width:'+(isMobile?'20px':'22px')+';height:'+(isMobile?'20px':'22px')+';padding:0 5px;border-radius:999px;background:linear-gradient(135deg,#EF4444,#DC2626);color:#fff;font-size:'+(isMobile?'11px':'12px')+';font-weight:900;line-height:1;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(239,68,68,0.55),0 0 0 2px #fff;pointer-events:none;">'+posCommandesEnLigneCount+'</span>' +
+'</button>' +
+'</div>';
+}
+topBar += '</div>';
 
 /* ===== BARRE MULTI-PANIERS ===== */
 var multiCartBar = '<div class="pos-multi-carts-bar" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;background:rgba(255,255,255,0.9);backdrop-filter:blur(18px);border-radius:16px;box-shadow:0 6px 18px rgba(37,99,235,0.08);margin-bottom:6px;">';
@@ -1029,7 +1031,7 @@ var gridPadding = isMobile ? '4px' : '6px';
 var panelPadding = isMobile ? '10px' : '16px';
 
 var h='<div class="pos-container' + (posStep===2 ? ' pos-container-full' : '') + '" style="display:flex;flex-direction:column;gap:10px;height:auto;padding-bottom:30px;">' +
-tablesBar + stepIndicator + multiCartBar +
+topBar + multiCartBar +
 '<div class="pos-row" style="display:flex;flex-direction:column;gap:10px;width:100%;height:auto;">' +
 '<div class="pos-products-panel" style="' + productPanelDisplay + 'padding:'+panelPadding+';width:100%;background:rgba(255,255,255,0.94);backdrop-filter:blur(22px);border-radius:24px;box-shadow:0 14px 36px rgba(15,23,42,0.08),inset 0 1px 0 rgba(255,255,255,0.95);display:flex;flex-direction:column;height:auto;overflow:visible;min-height:350px;max-height:80vh;flex:8;">' +
 
@@ -1254,7 +1256,7 @@ setTimeout(function() { CacheDB.saveCollection('ventes'); CacheDB.saveCollection
 finally { isFinalizing=false; if(fb){ fb.disabled=false; fb.innerHTML='<i class="fas fa-check-circle"></i> Finaliser'; } }
 }
 
-function posResetCart() {
+    function posResetCart() {
 posCart = []; window.posCart = posCart;
 posMultiCarts[posCurrentCartId] = [];
 posDiscountMAD = 0; posAmountGiven = 0;
@@ -1358,9 +1360,9 @@ window.posChargerToutesDonneesPaniers = posChargerToutesDonneesPaniers;
 window.posAjouterNouveauClient = posAjouterNouveauClient;
 window.posConfirmerAjoutClient = posConfirmerAjoutClient;
 
-console.log('🚀 E-SOLUTION - POS chargé (v22)');
-console.log('✅ Boutons Tables / En ligne = icônes à droite + badge visible');
-console.log('✅ Barre steps conteneur unique, hauteur augmentée');
+console.log('🚀 E-SOLUTION - POS chargé (v24)');
+console.log('✅ Header masqué sur page POS');
+console.log('✅ Conteneur unique : steps + icônes Tables/En ligne');
 console.log('✅ Design 2026 complet');
 
 // ==================== 🎨 BLOC STYLE 2026 ====================
@@ -1753,4 +1755,40 @@ console.log('✅ Design 2026 complet');
     `;
     document.head.appendChild(s);
     console.log('🎨 [POS] Design 2026 injecté — logique 100% intacte');
+})();
+
+/* ============================================================
+   🔧 PATCH v24 — Masquer le header de page sur la page POS
+   ⚠️ Si votre header a un autre sélecteur, remplacez la ligne
+      "var header = document.querySelector(...)" ci-dessous.
+   ============================================================ */
+(function posHideHeaderOnPOS() {
+    // ⚠️ À ADAPTER : liste des sélecteurs possibles du header
+    var HEADER_SELECTORS = '.page-header, .app-header, header.page-header, #pageHeader, .topbar, .top-bar, .header, header';
+
+    function hideHeaderIfOnPOS() {
+        var pageTitle = document.getElementById('pageTitle');
+        var isPOS = pageTitle && (pageTitle.textContent === 'POS' || pageTitle.textContent === 'Dashboard');
+        var headers = document.querySelectorAll(HEADER_SELECTORS);
+        headers.forEach(function(h) {
+            h.style.display = isPOS ? 'none' : '';
+        });
+    }
+
+    // Au chargement
+    window.addEventListener('load', hideHeaderIfOnPOS);
+    // Observation DOM (le header peut être recréé à chaque navigation)
+    if (typeof MutationObserver !== 'undefined') {
+        var observer = new MutationObserver(function() { hideHeaderIfOnPOS(); });
+        observer.observe(document.body, { childList: true, subtree: true });
+    }
+    // Hook sur navigateTo si présent
+    var _origNavigateTo = window.navigateTo;
+    if (typeof _origNavigateTo === 'function') {
+        window.navigateTo = function(page) {
+            _origNavigateTo.apply(this, arguments);
+            setTimeout(hideHeaderIfOnPOS, 50);
+        };
+    }
+    console.log('✅ [PATCH] Header masqué sur la page POS');
 })();
