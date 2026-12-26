@@ -1,5 +1,5 @@
 // ==================== POS.JS - E-SOLUTION (VERSION COMPLÈTE AVEC MODE CATÉGORIES) ====================
-// 🆕 v28 : steps 70% / icônes 30% + icônes alignées en haut
+// 🆕 v30 : Cartes produits modernes & responsive (grille 3 col mobile / 4 tablette / auto-fill desktop)
 
 var posCart = [];
 var posStep = 1;
@@ -537,65 +537,80 @@ var displayProducts = f.slice(0, posProductOffset + posProductBatchSize);
 posHasMoreProducts = (posProductOffset + posProductBatchSize) < totalProducts;
 
 var isMobile = window.innerWidth < 700;
-var gridCols = isMobile ? 'repeat(5, 1fr)' : 'repeat(auto-fill, minmax(110px, 1fr))';
+var isTablette = window.innerWidth >= 700 && window.innerWidth <= 1024;
+
+var gridCols = isMobile ? 'repeat(3, 1fr)' : (isTablette ? 'repeat(4, 1fr)' : 'repeat(auto-fill, minmax(150px, 1fr))');
+var gap = isMobile ? '8px' : '14px';
 grid.style.gridTemplateColumns = gridCols;
+grid.style.gap = gap;
 grid.style.overflowX = 'hidden';
 grid.style.overflowY = 'auto';
 grid.style.flexWrap = 'wrap';
 grid.style.alignContent = 'start';
 
 var html = '';
-html += '<div style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;padding:4px 6px;margin-bottom:4px;background:var(--bg-page);border-radius:8px;">';
-html += '<button onclick="retournerCategories()" style="display:flex;align-items:center;gap:6px;background:var(--black);color:var(--white);border:none;border-radius:8px;padding:6px 14px;font-size:0.8rem;font-weight:600;cursor:pointer;"><i class="fas fa-arrow-left"></i> Retour aux catégories</button>';
-if (posSelectedCategoryForView) html += '<span style="font-weight:700;font-size:0.9rem;color:#000000;background:#FFFFFF;padding:4px 12px;border-radius:6px;border:1px solid #14B8A6;">📂 ' + escapeHtml(posSelectedCategoryForView) + '</span>';
+html += '<div style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;padding:6px 10px;margin-bottom:8px;background:linear-gradient(135deg,#EFF6FF,#DBEAFE);border-radius:12px;gap:8px;flex-wrap:wrap;">';
+html += '<button onclick="retournerCategories()" style="display:flex;align-items:center;gap:6px;background:linear-gradient(135deg,#3B82F6,#2563EB);color:#fff;border:none;border-radius:10px;padding:8px 16px;font-size:0.8rem;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(37,99,235,0.35);white-space:nowrap;"><i class="fas fa-arrow-left"></i> Catégories</button>';
+if (posSelectedCategoryForView) html += '<span style="font-weight:800;font-size:0.85rem;color:#1D4ED8;background:#FFFFFF;padding:6px 14px;border-radius:10px;border:2px solid #3B82F6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60%;">📂 ' + escapeHtml(posSelectedCategoryForView) + '</span>';
 html += '</div>';
 
 if(totalProducts === 0){
-html += '<div style="grid-column:1/-1;text-align:center;padding:40px 10px;"><i class="fas fa-search" style="font-size:2.5rem;color:#94a3b8;"></i><p style="color:#94a3b8;margin-top:10px;">Aucun produit dans cette catégorie</p></div>';
+html += '<div style="grid-column:1/-1;text-align:center;padding:50px 20px;"><i class="fas fa-search" style="font-size:3rem;color:#CBD5E1;"></i><p style="color:#94a3b8;margin-top:14px;font-size:0.95rem;font-weight:600;">Aucun produit dans cette catégorie</p></div>';
 } else {
-if(posSearchQuery) html += '<div style="grid-column:1/-1;padding:3px 8px;font-size:0.75rem;color:#94a3b8;">' + totalProducts + ' résultat' + (totalProducts>1?'s':'') + '</div>';
+if(posSearchQuery) html += '<div style="grid-column:1/-1;padding:4px 10px;font-size:0.78rem;color:#64748B;font-weight:600;">' + totalProducts + ' résultat' + (totalProducts>1?'s':'') + '</div>';
 
 for(var j = 0; j < displayProducts.length; j++){
 var p = displayProducts[j];
 var pr = p.prixPromo && p.prixPromo > 0 ? p.prixPromo : p.prixVente;
 var hp = p.prixPromo && p.prixPromo > 0;
-var sc = '', stt = '';
-if(p.stock !== undefined){
-if(p.stock <= 0){ sc = 'pos-out-of-stock'; stt = ' (Rupture)'; }
-else if(p.stock <= 5) stt = ' (' + p.stock + ' rest.)';
-}
+var outOfStock = p.stock !== undefined && p.stock <= 0;
+var lowStock = p.stock !== undefined && p.stock > 0 && p.stock <= 5;
 
 var dn = escapeHtml(p.nom);
 if(posSearchQuery) dn = dn.replace(new RegExp('(' + posSearchQuery.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + ')','gi'), '<mark style="background:#fef3c7;border-radius:3px;color:#111827;">$1</mark>');
 
-var isMobileCard = window.innerWidth < 700;
-var cardStyle = isMobileCard ?
-'padding:4px 2px;min-height:110px;max-height:140px;aspect-ratio:1/1;border-radius:6px;border-width:1px;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;' :
-'padding:6px 8px;min-height:150px;max-height:190px;aspect-ratio:1/1;border-radius:8px;border-width:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;';
-var imgStyle = isMobileCard ?
-'height:55px;width:55px;margin-bottom:4px;border-radius:6px;overflow:hidden;flex-shrink:0;background:var(--gray-200);display:flex;align-items:center;justify-content:center;' :
-'height:75px;width:75px;margin-bottom:6px;border-radius:8px;overflow:hidden;flex-shrink:0;background:var(--gray-200);display:flex;align-items:center;justify-content:center;';
-var nameStyle = isMobileCard ?
-'font-size:9px !important;font-weight:600 !important;line-height:1.3;text-align:center;overflow:hidden;text-overflow:ellipsis;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;color:var(--text-primary);margin:1px 0;' :
-'font-size:0.75rem !important;font-weight:600 !important;line-height:1.3;text-align:center;overflow:hidden;text-overflow:ellipsis;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;color:var(--text-primary);margin:2px 0;';
-var priceStyle = isMobileCard ?
-'font-size:10px !important;font-weight:700 !important;color:var(--text-primary);' :
-'font-size:0.8rem !important;font-weight:700 !important;color:var(--text-primary);';
+var imgSize = isMobile ? '60px' : '85px';
+var nameSize = isMobile ? '11px' : '13px';
+var priceSize = isMobile ? '12px' : '14px';
+var cardPad = isMobile ? '6px 4px' : '10px 8px';
 
 var imgContent = '';
-if (p.imageBase64) imgContent = '<img src="' + escapeHtml(p.imageBase64) + '" loading="lazy" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:6px;">';
-else imgContent = '<i class="fas fa-box" style="' + (isMobileCard ? 'font-size:18px;color:var(--text-muted);' : 'font-size:26px;color:var(--text-muted);') + '"></i>';
-
-html += '<div class="pos-product-card ' + sc + '" style="' + cardStyle + 'content-visibility:auto;contain-intrinsic-size:150px 150px;" onclick="posAddToCartOrOpenOptions(\'' + p.id + '\')">' +
-'<div class="pos-product-img" style="' + imgStyle + '">' + imgContent + '</div>' +
-'<div class="pos-product-info" style="display:flex;flex-direction:column;align-items:center;width:100%;flex:1;justify-content:center;overflow:hidden;min-height:0;">' +
-'<span class="pos-product-name" style="' + nameStyle + '">' + dn + stt + '</span>' +
-'<span class="pos-product-price" style="' + priceStyle + '">' +
-(hp ? '<span class="pos-old-price" style="' + (isMobileCard ? 'font-size:7px;' : 'font-size:0.6rem;') + 'text-decoration:line-through;color:var(--text-muted);">' + p.prixVente.toFixed(2) + '</span> <span class="pos-promo-price" style="' + (isMobileCard ? 'font-size:10px;color:var(--danger);' : 'font-size:0.8rem;color:var(--danger);') + '">' + pr.toFixed(2) + ' MAD</span>' : pr.toFixed(2) + ' MAD') +
-'</span></div></div>';
+if (p.imageBase64) {
+    imgContent = '<img src="' + escapeHtml(p.imageBase64) + '" loading="lazy" alt="' + dn + '" style="width:100%;height:100%;object-fit:cover;border-radius:12px;">';
+} else {
+    imgContent = '<i class="fas fa-box" style="font-size:' + (isMobile ? '24px' : '32px') + ';color:#CBD5E1;"></i>';
 }
 
-if(posHasMoreProducts) html += '<div style="grid-column:1/-1;text-align:center;padding:10px;"><button class="btn-add" onclick="loadMoreProducts()" style="font-size:0.8rem;">Afficher plus (' + (totalProducts - displayProducts.length) + ' produits restants)</button></div>';
+var badgeHTML = '';
+if (outOfStock) {
+    badgeHTML = '<span style="position:absolute;top:6px;right:6px;background:linear-gradient(135deg,#EF4444,#DC2626);color:#fff;font-size:9px;font-weight:800;padding:3px 7px;border-radius:6px;box-shadow:0 2px 6px rgba(239,68,68,0.45);text-transform:uppercase;letter-spacing:0.3px;">Rupture</span>';
+} else if (lowStock) {
+    badgeHTML = '<span style="position:absolute;top:6px;right:6px;background:linear-gradient(135deg,#F59E0B,#D97706);color:#fff;font-size:9px;font-weight:800;padding:3px 7px;border-radius:6px;box-shadow:0 2px 6px rgba(245,158,11,0.45);">' + p.stock + ' rest.</span>';
+}
+
+var priceHTML = '';
+if (hp) {
+    priceHTML = '<span style="font-size:10px;text-decoration:line-through;color:#94A3B8;font-weight:600;">' + p.prixVente.toFixed(2) + '</span><span style="font-size:' + priceSize + ';color:#EF4444;font-weight:800;">' + pr.toFixed(2) + ' MAD</span>';
+} else {
+    priceHTML = '<span style="font-size:' + priceSize + ';color:#2563EB;font-weight:800;">' + pr.toFixed(2) + ' MAD</span>';
+}
+
+html += '<div class="pos-product-card ' + (outOfStock ? 'pos-out-of-stock' : '') + '" onclick="posAddToCartOrOpenOptions(\'' + p.id + '\')" style="' +
+    'position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;' +
+    'background:#FFFFFF;border:1px solid rgba(15,23,42,0.06);border-radius:16px;' +
+    'padding:' + cardPad + ';cursor:pointer;transition:all 0.25s cubic-bezier(0.4,0,0.2,1);' +
+    'box-shadow:0 2px 8px rgba(15,23,42,0.04);' +
+    'overflow:hidden;min-height:' + (isMobile ? '130px' : '170px') + ';' +
+    (outOfStock ? 'opacity:0.55;filter:grayscale(0.5);' : '') +
+    '">' +
+    badgeHTML +
+    '<div style="width:' + imgSize + ';height:' + imgSize + ';border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#F1F5F9,#E2E8F0);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-bottom:' + (isMobile ? '6px' : '8px') + ';box-shadow:inset 0 1px 3px rgba(0,0,0,0.05);">' + imgContent + '</div>' +
+    '<div style="font-size:' + nameSize + ';font-weight:700;color:#0F172A;line-height:1.3;text-align:center;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;width:100%;margin-bottom:' + (isMobile ? '4px' : '6px') + ';min-height:' + (isMobile ? '26px' : '32px') + ';">' + dn + '</div>' +
+    '<div style="display:flex;flex-direction:column;align-items:center;gap:1px;width:100%;">' + priceHTML + '</div>' +
+'</div>';
+}
+
+if(posHasMoreProducts) html += '<div style="grid-column:1/-1;text-align:center;padding:14px;"><button class="btn-add" onclick="loadMoreProducts()" style="font-size:0.85rem;padding:10px 24px;border-radius:12px;">Afficher plus (' + (totalProducts - displayProducts.length) + ' restants)</button></div>';
 }
 grid.innerHTML = html;
 updateClearButtonVisibility();
@@ -1361,8 +1376,8 @@ window.posChargerToutesDonneesPaniers = posChargerToutesDonneesPaniers;
 window.posAjouterNouveauClient = posAjouterNouveauClient;
 window.posConfirmerAjoutClient = posConfirmerAjoutClient;
 
-console.log('🚀 E-SOLUTION - POS chargé (v28)');
-console.log('✅ Steps 70% / Icônes 30% — tout bien visible');
+console.log('🚀 E-SOLUTION - POS chargé (v30)');
+console.log('✅ Cartes produits modernes & responsive (3 col mobile / 4 tablette / auto-fill desktop)');
 console.log('✅ Design 2026 complet');
 
 // ==================== 🎨 BLOC STYLE 2026 ====================
@@ -1530,8 +1545,8 @@ console.log('✅ Design 2026 complet');
     }
 
     .pos-container .pos-products-grid {
-        gap: 14px !important;
-        padding: 4px 0 !important;
+        gap: 8px !important;
+        padding: 4px !important;
         background: transparent !important;
     }
 
@@ -1560,32 +1575,72 @@ console.log('✅ Design 2026 complet');
     .pos-container .pos-category-card.active span { color: #FFFFFF !important; opacity: 0.95 !important; }
 
     .pos-container .pos-product-card {
-        background: linear-gradient(160deg, #FFFFFF 0%, #F8FBFF 100%) !important;
+        position: relative !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        background: #FFFFFF !important;
         border: 1px solid rgba(15, 23, 42, 0.06) !important;
         border-radius: 16px !important;
-        box-shadow: 0 2px 8px rgba(15,23,42,0.04), inset 0 1px 0 rgba(255,255,255,0.95) !important;
-        transition: all 0.30s cubic-bezier(0.4,0,0.2,1) !important;
+        padding: 8px 6px !important;
+        cursor: pointer !important;
+        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+        overflow: hidden !important;
+        min-height: 150px !important;
     }
 
     .pos-container .pos-product-card:hover {
         transform: translateY(-4px) !important;
-        box-shadow: 0 16px 32px rgba(37,99,235,0.18), 0 4px 12px rgba(37,99,235,0.10), inset 0 1px 0 rgba(255,255,255,0.95) !important;
-        border-color: rgba(37,99,235,0.25) !important;
+        box-shadow: 0 12px 28px rgba(37, 99, 235, 0.18), 0 4px 12px rgba(37, 99, 235, 0.10) !important;
+        border-color: rgba(37, 99, 235, 0.25) !important;
     }
 
-    .pos-container .pos-product-card:active { transform: translateY(-1px) scale(0.98) !important; }
+    .pos-container .pos-product-card:active {
+        transform: translateY(-1px) scale(0.98) !important;
+    }
+
+    .pos-container .pos-product-card.pos-out-of-stock {
+        opacity: 0.55 !important;
+        filter: grayscale(0.5) !important;
+        cursor: not-allowed !important;
+    }
+
+    .pos-container .pos-product-img {
+        border-radius: 12px !important;
+        overflow: hidden !important;
+        background: linear-gradient(135deg, #F1F5F9, #E2E8F0) !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        flex-shrink: 0 !important;
+        box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05) !important;
+    }
 
     .pos-container .pos-product-name {
         font-family: 'Inter', sans-serif !important;
-        font-weight: 800 !important;
-        color: var(--p-ink) !important;
-        letter-spacing: -0.01em !important;
+        font-weight: 700 !important;
+        color: #0F172A !important;
+        line-height: 1.3 !important;
+        text-align: center !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        display: -webkit-box !important;
+        -webkit-line-clamp: 2 !important;
+        -webkit-box-orient: vertical !important;
+        width: 100% !important;
     }
 
     .pos-container .pos-product-price {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        gap: 1px !important;
+        width: 100% !important;
         font-family: 'Manrope', 'Inter', sans-serif !important;
         font-weight: 800 !important;
-        color: var(--p-blue) !important;
+        color: #2563EB !important;
         font-variant-numeric: tabular-nums !important;
         letter-spacing: -0.02em !important;
     }
