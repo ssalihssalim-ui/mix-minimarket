@@ -1,5 +1,5 @@
 // ==================== POS.JS - E-SOLUTION (VERSION COMPLÈTE AVEC MODE CATÉGORIES) ====================
-// 🆕 v25 : pos-top-bar plus haut, boutons steps + icônes plus grands et bien visibles
+// 🆕 v26 : fond blanc unique sur toute la page, suppression des cadres individuels
 
 var posCart = [];
 var posStep = 1;
@@ -953,7 +953,7 @@ buildFullPOS(c);
 }
 
 /* ============================================================
-   🆕 v25 : buildFullPOS
+   🆕 v26 : buildFullPOS
    - ✅ pos-top-bar plus haut (min-height 72/80, padding généreux)
    - ✅ Boutons steps plus hauts (48/54) + step-number 26/30
    - ✅ Boutons icônes 48/54 + icônes 18/20 + badges 22/24
@@ -1255,7 +1255,7 @@ if (typeof CacheDB !== 'undefined' && CacheDB.saveCollection) {
 setTimeout(function() { CacheDB.saveCollection('ventes'); CacheDB.saveCollection('products'); CacheDB.saveCollection('clients'); CacheDB.saveCollection('credits'); }, 500);
 }
 }catch(e){ alert('Erreur: '+e.message); }
-finally { isFinalizing=false; if(fb){ fb.disabled=false; fb.innerHTML='<i class="fas fa-check-circle"></i> Finaliser'; } }
+finally { isFinalizing=false; if(fb){ fb.disabled = false; fb.innerHTML='<i class="fas fa-check-circle"></i> Finaliser'; } }
 }
 
 function posResetCart() {
@@ -1362,8 +1362,8 @@ window.posChargerToutesDonneesPaniers = posChargerToutesDonneesPaniers;
 window.posAjouterNouveauClient = posAjouterNouveauClient;
 window.posConfirmerAjoutClient = posConfirmerAjoutClient;
 
-console.log('🚀 E-SOLUTION - POS chargé (v25)');
-console.log('✅ pos-top-bar plus haut, boutons plus grands et visibles');
+console.log('🚀 E-SOLUTION - POS chargé (v26)');
+console.log('✅ Fond blanc unique, suppression des cadres individuels');
 console.log('✅ Design 2026 complet');
 
 // ==================== 🎨 BLOC STYLE 2026 ====================
@@ -1387,6 +1387,7 @@ console.log('✅ Design 2026 complet');
     var s = document.createElement('style');
     s.id = STYLE_ID;
     s.textContent = `
+    /* ==================== FOND UNIQUE BLANC SUR TOUTE LA PAGE ==================== */
     .pos-container {
         --p-ink: #07122B;
         --p-ink-2: #1E293B;
@@ -1400,176 +1401,186 @@ console.log('✅ Design 2026 complet');
         --p-red: #EF4444;
         --p-green: #10B981;
         --p-amber: #F59E0B;
-        --p-bg: #F0F6FF;
+        --p-bg: #FFFFFF;
         --p-card: #FFFFFF;
-        --p-line: #DBEAFE;
+        --p-line: #E5E7EB;
         font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
         color: var(--p-ink) !important;
-        background:
-            radial-gradient(1200px 600px at 5% -10%, rgba(59,130,246,0.14), transparent 60%),
-            radial-gradient(1000px 500px at 100% 100%, rgba(139,92,246,0.12), transparent 60%),
-            linear-gradient(135deg, #F0F6FF 0%, #F8FAFF 50%, #EFF6FF 100%) !important;
+        background: #FFFFFF !important;
         letter-spacing: -0.01em !important;
-        gap: 16px !important;
-        padding: 16px !important;
+        gap: 8px !important;
+        padding: 12px !important;
         border-radius: 0 !important;
-        min-height: calc(100vh - 40px) !important;
+        min-height: 100vh !important;
     }
-    .pos-container .pos-row { gap: 16px !important; }
-    .pos-container .pos-steps-nav {
-        gap: 14px !important;
-        margin-bottom: 8px !important;
-        padding: 8px 14px !important;
-        background: rgba(255,255,255,0.85) !important;
-        backdrop-filter: blur(20px) saturate(180%) !important;
-        -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
-        border-radius: 18px !important;
+    .pos-container .pos-row { gap: 8px !important; }
+
+    /* ==================== SUPPRESSION DES CADRES BLANCS INDIVIDUELS ==================== */
+    .pos-container .pos-top-bar,
+    .pos-container .pos-steps-nav,
+    .pos-container .pos-tables-enligne-bar,
+    .pos-container .pos-multi-carts-bar,
+    .pos-container .pos-products-panel,
+    .pos-container .pos-cart-panel {
+        background: #FFFFFF !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        box-shadow: none !important;
         border: none !important;
-        box-shadow: 0 8px 22px rgba(37,99,235,0.10), inset 0 1px 0 rgba(255,255,255,0.9) !important;
+        border-radius: 0 !important;
     }
+
+    /* ==================== ESPACEMENTS PROPRES SANS BORDURES ==================== */
+    .pos-container .pos-top-bar {
+        padding: 10px 12px !important;
+        margin-bottom: 4px !important;
+        min-height: 72px !important;
+        overflow: visible !important;
+    }
+
+    .pos-container .pos-multi-carts-bar {
+        padding: 8px 12px !important;
+        margin-bottom: 6px !important;
+        border-top: 1px solid rgba(15, 23, 42, 0.06) !important;
+        border-bottom: 1px solid rgba(15, 23, 42, 0.06) !important;
+    }
+
+    .pos-container .pos-products-panel {
+        padding: 12px !important;
+        min-height: 350px !important;
+        max-height: 80vh !important;
+    }
+
+    .pos-container .pos-cart-panel {
+        padding: 12px !important;
+        margin-top: 0 !important;
+    }
+
+    /* ==================== BARRE STEPS — SANS FOND (juste les pastilles) ==================== */
+    .pos-container .pos-steps-nav {
+        padding: 0 !important;
+        gap: 8px !important;
+    }
+
     .pos-container .pos-step {
         font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
-        font-weight: 700 !important;
-        padding: 10px 20px !important;
+        font-weight: 800 !important;
         border-radius: 999px !important;
         transition: all 0.25s cubic-bezier(0.4,0,0.2,1) !important;
-        font-size: 14px !important;
         letter-spacing: -0.01em !important;
-        color: var(--p-ink-3) !important;
     }
+
     .pos-container .pos-step.active {
         background: linear-gradient(135deg, #3B82F6 0%, #2563EB 55%, #1D4ED8 100%) !important;
         color: #FFFFFF !important;
-        box-shadow: 0 8px 20px rgba(37,99,235,0.45), inset 0 1px 0 rgba(255,255,255,0.30) !important;
-        transform: translateY(-1px) !important;
+        box-shadow: 0 8px 18px rgba(37,99,235,0.45), inset 0 1px 0 rgba(255,255,255,0.40), inset 0 -1px 0 rgba(0,0,0,0.10) !important;
     }
+
     .pos-container .pos-step .step-number {
-        background: linear-gradient(135deg, #3B82F6, #2563EB) !important;
+        background: rgba(255,255,255,0.28) !important;
         color: #FFFFFF !important;
-        box-shadow: 0 3px 8px rgba(37,99,235,0.35) !important;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.50) !important;
     }
+
     .pos-container .pos-step:not(.active) .step-number {
-        background: rgba(255,255,255,0.9) !important;
+        background: linear-gradient(135deg, #DBEAFE, #BFDBFE) !important;
         color: #2563EB !important;
-        box-shadow: inset 0 1px 3px rgba(15,23,42,0.08) !important;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.90), 0 1px 3px rgba(37,99,235,0.20) !important;
     }
-    .pos-container .pos-multi-carts-bar {
-        gap: 10px !important;
-        padding: 10px 14px !important;
-        margin-bottom: 12px !important;
-        background: rgba(255,255,255,0.92) !important;
-        backdrop-filter: blur(20px) saturate(180%) !important;
-        -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
-        border-radius: 18px !important;
-        border: none !important;
-        box-shadow: 0 8px 24px rgba(37,99,235,0.10), inset 0 1px 0 rgba(255,255,255,0.95) !important;
+
+    /* ==================== PANIER — SANS FOND (juste les items) ==================== */
+    .pos-container .pos-cart-items {
+        background: transparent !important;
+        padding: 4px 0 !important;
     }
-    .pos-container .pos-multi-carts-bar > div {
-        border-radius: 14px !important;
-        padding: 8px 14px !important;
-        background: rgba(255,255,255,0.85) !important;
-        border: none !important;
-        box-shadow: 0 2px 8px rgba(15,23,42,0.05), inset 0 1px 0 rgba(255,255,255,0.9) !important;
-        transition: all 0.22s ease !important;
-    }
-    .pos-container .pos-multi-carts-bar > div:hover {
-        transform: translateY(-1px) !important;
-        box-shadow: 0 8px 18px rgba(37,99,235,0.15) !important;
-    }
-    .pos-container .pos-multi-carts-bar button {
-        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
-        font-weight: 700 !important;
-        color: inherit !important;
-    }
-    .pos-container .pos-multi-carts-bar button[onclick*="posCreateNewCart"] {
-        background: linear-gradient(135deg, #3B82F6 0%, #2563EB 55%, #1D4ED8 100%) !important;
-        color: #FFFFFF !important;
-        box-shadow: 0 6px 18px rgba(37,99,235,0.45), inset 0 1px 0 rgba(255,255,255,0.30) !important;
-        padding: 10px 18px !important;
-        border-radius: 14px !important;
-        font-size: 13px !important;
-    }
-    .pos-container .pos-multi-carts-bar button[onclick*="posCreateNewCart"]:hover:not(:disabled) {
-        transform: translateY(-2px) !important;
-        box-shadow: 0 10px 24px rgba(37,99,235,0.55) !important;
-    }
-    .pos-container .pos-products-panel,
-    .pos-container .pos-cart-panel {
-        background: rgba(255,255,255,0.94) !important;
-        backdrop-filter: blur(22px) saturate(180%) !important;
-        -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
-        border-radius: 24px !important;
-        box-shadow: 0 14px 36px rgba(15,23,42,0.08), 0 4px 12px rgba(37,99,235,0.06), inset 0 1px 0 rgba(255,255,255,0.95) !important;
-        border: none !important;
-        padding: 18px !important;
-    }
+
     .pos-container #posToolsContainer {
-        background: linear-gradient(135deg, rgba(239,246,255,0.95), rgba(219,234,254,0.70)) !important;
-        border-radius: 18px !important;
-        padding: 12px 14px !important;
-        gap: 10px !important;
-        border: none !important;
-        box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 4px 12px rgba(37,99,235,0.06) !important;
+        background: transparent !important;
+        padding: 8px 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        border-bottom: 1px solid rgba(15, 23, 42, 0.06) !important;
     }
+
     .pos-container #posSearchInput {
         font-family: 'Inter', sans-serif !important;
         font-weight: 600 !important;
         color: var(--p-ink) !important;
     }
+
     .pos-container #posSearchInput::placeholder {
         color: var(--p-ink-muted) !important;
         font-weight: 500 !important;
     }
+
     .pos-container #posMicBtn {
         background: #FFFFFF !important;
         color: #2563EB !important;
-        border: none !important;
-        box-shadow: 0 4px 12px rgba(15,23,42,0.08), inset 0 1px 0 rgba(255,255,255,0.95) !important;
+        border: 1px solid rgba(15, 23, 42, 0.08) !important;
+        box-shadow: 0 2px 6px rgba(15,23,42,0.06) !important;
         transition: all 0.22s ease !important;
     }
+
     .pos-container #posMicBtn:hover {
         background: linear-gradient(135deg, #3B82F6, #2563EB) !important;
         color: #FFFFFF !important;
         transform: translateY(-2px) !important;
         box-shadow: 0 8px 20px rgba(37,99,235,0.45) !important;
     }
-    .pos-container .pos-products-grid { gap: 14px !important; padding: 4px !important; background: transparent !important; }
+
+    .pos-container .pos-products-grid {
+        gap: 14px !important;
+        padding: 4px 0 !important;
+        background: transparent !important;
+    }
+
     .pos-container .pos-category-card {
         background: linear-gradient(160deg, #FFFFFF 0%, #F8FBFF 100%) !important;
-        border: none !important;
-        border-radius: 20px !important;
-        box-shadow: 0 6px 18px rgba(15,23,42,0.06), 0 1px 3px rgba(37,99,235,0.05), inset 0 1px 0 rgba(255,255,255,0.95) !important;
+        border: 1px solid rgba(15, 23, 42, 0.06) !important;
+        border-radius: 18px !important;
+        box-shadow: 0 2px 8px rgba(15,23,42,0.04), inset 0 1px 0 rgba(255,255,255,0.95) !important;
         transition: all 0.30s cubic-bezier(0.4,0,0.2,1) !important;
         padding: 12px 10px !important;
     }
+
     .pos-container .pos-category-card:hover {
-        transform: translateY(-6px) !important;
-        box-shadow: 0 22px 46px rgba(37,99,235,0.24), 0 8px 18px rgba(37,99,235,0.14), inset 0 1px 0 rgba(255,255,255,0.95) !important;
+        transform: translateY(-4px) !important;
+        box-shadow: 0 16px 32px rgba(37,99,235,0.18), 0 4px 12px rgba(37,99,235,0.10), inset 0 1px 0 rgba(255,255,255,0.95) !important;
+        border-color: rgba(37,99,235,0.25) !important;
     }
+
     .pos-container .pos-category-card.active {
         background: linear-gradient(135deg, #3B82F6 0%, #2563EB 55%, #1D4ED8 100%) !important;
         color: #FFFFFF !important;
-        box-shadow: 0 16px 38px rgba(37,99,235,0.45), 0 6px 14px rgba(29,78,216,0.30), inset 0 1px 0 rgba(255,255,255,0.30) !important;
+        box-shadow: 0 12px 28px rgba(37,99,235,0.45), inset 0 1px 0 rgba(255,255,255,0.30) !important;
+        border-color: transparent !important;
     }
+
     .pos-container .pos-category-card.active span { color: #FFFFFF !important; opacity: 0.95 !important; }
+
     .pos-container .pos-product-card {
         background: linear-gradient(160deg, #FFFFFF 0%, #F8FBFF 100%) !important;
-        border: none !important;
-        border-radius: 18px !important;
-        box-shadow: 0 6px 18px rgba(15,23,42,0.06), 0 1px 3px rgba(37,99,235,0.05), inset 0 1px 0 rgba(255,255,255,0.95) !important;
+        border: 1px solid rgba(15, 23, 42, 0.06) !important;
+        border-radius: 16px !important;
+        box-shadow: 0 2px 8px rgba(15,23,42,0.04), inset 0 1px 0 rgba(255,255,255,0.95) !important;
         transition: all 0.30s cubic-bezier(0.4,0,0.2,1) !important;
     }
+
     .pos-container .pos-product-card:hover {
-        transform: translateY(-5px) !important;
-        box-shadow: 0 20px 44px rgba(37,99,235,0.24), 0 8px 18px rgba(37,99,235,0.14), inset 0 1px 0 rgba(255,255,255,0.95) !important;
+        transform: translateY(-4px) !important;
+        box-shadow: 0 16px 32px rgba(37,99,235,0.18), 0 4px 12px rgba(37,99,235,0.10), inset 0 1px 0 rgba(255,255,255,0.95) !important;
+        border-color: rgba(37,99,235,0.25) !important;
     }
+
     .pos-container .pos-product-card:active { transform: translateY(-1px) scale(0.98) !important; }
+
     .pos-container .pos-product-name {
         font-family: 'Inter', sans-serif !important;
         font-weight: 800 !important;
         color: var(--p-ink) !important;
         letter-spacing: -0.01em !important;
     }
+
     .pos-container .pos-product-price {
         font-family: 'Manrope', 'Inter', sans-serif !important;
         font-weight: 800 !important;
@@ -1577,43 +1588,53 @@ console.log('✅ Design 2026 complet');
         font-variant-numeric: tabular-nums !important;
         letter-spacing: -0.02em !important;
     }
-    .pos-container .pos-cart-header { background: transparent !important; border: none !important; }
+
+    .pos-container .pos-cart-header { background: transparent !important; border: none !important; padding: 8px 0 !important; }
+
     .pos-container .pos-cart-header h3 {
         font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
         font-weight: 800 !important;
         color: var(--p-ink) !important;
         gap: 8px !important;
     }
+
     .pos-container .pos-cart-header h3 i { color: #2563EB !important; }
+
     .pos-container .pos-cart-badge {
         background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%) !important;
         color: #FFFFFF !important;
         box-shadow: 0 4px 12px rgba(37,99,235,0.45) !important;
     }
+
     .pos-container .pos-cart-item {
-        background: linear-gradient(160deg, #FFFFFF 0%, #F8FBFF 100%) !important;
+        background: transparent !important;
         border: none !important;
-        border-radius: 14px !important;
-        box-shadow: 0 2px 8px rgba(15,23,42,0.05), inset 0 1px 0 rgba(255,255,255,0.95) !important;
-        transition: all 0.22s ease !important;
-        padding: 10px !important;
+        border-bottom: 1px solid rgba(15, 23, 42, 0.06) !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        transition: background 0.22s ease !important;
+        padding: 10px 4px !important;
     }
+
     .pos-container .pos-cart-item:hover {
-        box-shadow: 0 10px 22px rgba(37,99,235,0.15), inset 0 1px 0 rgba(255,255,255,0.95) !important;
-        transform: translateY(-1px) !important;
+        background: rgba(239, 246, 255, 0.5) !important;
+        transform: none !important;
     }
+
     .pos-container .pos-cart-item-name {
         font-family: 'Inter', sans-serif !important;
         font-weight: 800 !important;
         color: var(--p-ink) !important;
         letter-spacing: -0.01em !important;
     }
+
     .pos-container .pos-cart-item-total {
         font-family: 'Manrope', 'Inter', sans-serif !important;
         font-variant-numeric: tabular-nums !important;
         color: var(--p-blue) !important;
         font-weight: 900 !important;
     }
+
     .pos-container .pos-qty-btn {
         background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%) !important;
         color: #1D4ED8 !important;
@@ -1621,14 +1642,18 @@ console.log('✅ Design 2026 complet');
         box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), 0 2px 6px rgba(37,99,235,0.14) !important;
         transition: all 0.22s cubic-bezier(0.4,0,0.2,1) !important;
     }
+
     .pos-container .pos-qty-btn:hover {
         background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%) !important;
         color: #FFFFFF !important;
         transform: scale(1.10) !important;
         box-shadow: 0 8px 20px rgba(37,99,235,0.50) !important;
     }
+
     .pos-container .pos-qty-btn:active { transform: scale(0.92) !important; }
+
     .pos-container .pos-qty-value { color: var(--p-ink) !important; font-family: 'Manrope', sans-serif !important; }
+
     .pos-container .pos-remove-btn {
         background: linear-gradient(135deg, #FEF2F2 0%, #FEE2E2 100%) !important;
         color: #EF4444 !important;
@@ -1637,12 +1662,14 @@ console.log('✅ Design 2026 complet');
         box-shadow: 0 2px 6px rgba(239,68,68,0.18), inset 0 1px 0 rgba(255,255,255,0.70) !important;
         transition: all 0.22s cubic-bezier(0.4,0,0.2,1) !important;
     }
+
     .pos-container .pos-remove-btn:hover {
         background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%) !important;
         color: #FFFFFF !important;
         transform: scale(1.10) !important;
         box-shadow: 0 8px 20px rgba(239,68,68,0.50) !important;
     }
+
     .pos-container .pos-cart-total-row {
         background: linear-gradient(135deg, #3B82F6 0%, #2563EB 55%, #7C3AED 100%) !important;
         color: #FFFFFF !important;
@@ -1651,6 +1678,7 @@ console.log('✅ Design 2026 complet');
         border: none !important;
         box-shadow: 0 14px 32px rgba(37,99,235,0.45), inset 0 1px 0 rgba(255,255,255,0.30) !important;
     }
+
     .pos-container .pos-cart-total-row span:first-child {
         font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
         color: rgba(255,255,255,0.95) !important;
@@ -1658,6 +1686,7 @@ console.log('✅ Design 2026 complet');
         text-transform: uppercase !important;
         letter-spacing: 0.10em !important;
     }
+
     .pos-container .pos-cart-total-row span:last-child {
         font-family: 'Manrope', 'Inter', sans-serif !important;
         color: #FFFFFF !important;
@@ -1666,6 +1695,7 @@ console.log('✅ Design 2026 complet');
         font-variant-numeric: tabular-nums !important;
         text-shadow: 0 2px 8px rgba(0,0,0,0.18) !important;
     }
+
     .pos-container .pos-validate-btn,
     .pos-container .pos-finalize-btn {
         background: linear-gradient(135deg, #3B82F6 0%, #2563EB 30%, #06B6D4 65%, #7C3AED 100%) !important;
@@ -1683,75 +1713,106 @@ console.log('✅ Design 2026 complet');
         position: relative !important;
         overflow: hidden !important;
     }
+
     .pos-container .pos-validate-btn:hover:not(:disabled),
     .pos-container .pos-finalize-btn:hover:not(:disabled) {
         transform: translateY(-2px) !important;
         box-shadow: 0 22px 48px rgba(37,99,235,0.60), 0 8px 18px rgba(124,58,237,0.35), inset 0 1px 0 rgba(255,255,255,0.45) !important;
     }
+
     .pos-container .pos-validate-btn:disabled,
     .pos-container .pos-finalize-btn:disabled {
         background: #E5E7EB !important;
         color: #94A3B8 !important;
         box-shadow: none !important;
     }
+
     .pos-container .pos-payment-btn {
-        background: linear-gradient(135deg, #F8FAFC 0%, #F1F5F9 100%) !important;
+        background: #F8FAFC !important;
         color: #475569 !important;
         font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
         font-weight: 800 !important;
-        border: none !important;
+        border: 1px solid rgba(15, 23, 42, 0.06) !important;
         border-radius: 14px !important;
-        box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), 0 2px 6px rgba(15,23,42,0.06) !important;
+        box-shadow: none !important;
         transition: all 0.22s cubic-bezier(0.4,0,0.2,1) !important;
     }
+
     .pos-container .pos-payment-btn:hover:not(:disabled) {
         transform: translateY(-2px) !important;
         background: #FFFFFF !important;
         color: #0F172A !important;
         box-shadow: 0 8px 20px rgba(37,99,235,0.18) !important;
     }
+
     .pos-container .pos-payment-btn.active {
         background: linear-gradient(135deg, #3B82F6 0%, #2563EB 60%, #1D4ED8 100%) !important;
         color: #FFFFFF !important;
+        border-color: transparent !important;
         box-shadow: 0 10px 24px rgba(37,99,235,0.45), inset 0 1px 0 rgba(255,255,255,0.30) !important;
     }
+
     .pos-container #posCreditBtn.active {
         background: linear-gradient(135deg, #F59E0B 0%, #D97706 60%, #B45309 100%) !important;
         box-shadow: 0 10px 24px rgba(245,158,11,0.48), inset 0 1px 0 rgba(255,255,255,0.30) !important;
     }
+
     .pos-container #posPartielBtn.active {
         background: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 60%, #6D28D9 100%) !important;
         box-shadow: 0 10px 24px rgba(124,58,237,0.48), inset 0 1px 0 rgba(255,255,255,0.30) !important;
     }
+
     .pos-container .pos-payment-form input,
     .pos-container .pos-payment-form select {
         font-family: 'Inter', sans-serif !important;
         color: var(--p-ink) !important;
         background: #F8FAFC !important;
-        border: none !important;
+        border: 1px solid rgba(15, 23, 42, 0.06) !important;
         border-radius: 14px !important;
-        box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), inset 0 -1px 0 rgba(15,23,42,0.04) !important;
+        box-shadow: none !important;
         transition: all 0.22s ease !important;
     }
+
     .pos-container .pos-payment-form input:focus,
     .pos-container .pos-payment-form select:focus {
         background: #FFFFFF !important;
         outline: none !important;
-        box-shadow: 0 0 0 3px rgba(37,99,235,0.20), 0 2px 8px rgba(37,99,235,0.15) !important;
+        border-color: rgba(37,99,235,0.40) !important;
+        box-shadow: 0 0 0 3px rgba(37,99,235,0.15) !important;
     }
+
     .pos-container .pos-products-grid::-webkit-scrollbar,
     .pos-container .pos-cart-items::-webkit-scrollbar,
     .pos-container .pos-payment-form::-webkit-scrollbar { width: 8px; height: 8px; }
+
     .pos-container .pos-products-grid::-webkit-scrollbar-thumb,
     .pos-container .pos-cart-items::-webkit-scrollbar-thumb,
     .pos-container .pos-payment-form::-webkit-scrollbar-thumb {
         background: linear-gradient(135deg, #93C5FD 0%, #3B82F6 100%) !important;
         border-radius: 999px !important;
     }
+
     .pos-container button:focus-visible,
     .pos-container input:focus-visible {
         outline: 2px solid #3B82F6 !important;
         outline-offset: 2px !important;
+    }
+
+    /* ==================== RESPONSIVE MOBILE ==================== */
+    @media (max-width: 700px) {
+        .pos-container {
+            padding: 8px !important;
+        }
+        .pos-container .pos-top-bar {
+            padding: 8px !important;
+            min-height: 68px !important;
+        }
+        .pos-container .pos-products-panel {
+            padding: 8px !important;
+        }
+        .pos-container .pos-cart-panel {
+            padding: 8px !important;
+        }
     }
     `;
     document.head.appendChild(s);
