@@ -1,5 +1,5 @@
 // ==================== POS.JS - E-SOLUTION (VERSION COMPLÈTE AVEC MODE CATÉGORIES) ====================
-// 🆕 v26 : fond blanc unique sur toute la page, suppression des cadres individuels
+// 🆕 v27 : icônes Tables/En ligne alignées en haut avec les steps
 
 var posCart = [];
 var posStep = 1;
@@ -953,11 +953,9 @@ buildFullPOS(c);
 }
 
 /* ============================================================
-   🆕 v26 : buildFullPOS
-   - ✅ pos-top-bar plus haut (min-height 72/80, padding généreux)
-   - ✅ Boutons steps plus hauts (48/54) + step-number 26/30
-   - ✅ Boutons icônes 48/54 + icônes 18/20 + badges 22/24
-   - ✅ overflow: visible partout → rien n'est coupé
+   🆕 v27 : buildFullPOS
+   - ✅ Icônes Tables/En ligne alignées EN HAUT avec les steps
+   - ✅ align-self: center sur pos-tables-enligne-bar + boutons
    ============================================================ */
 function buildFullPOS(c){
 if(posProductsList.length===0&&posCategoriesList.length===0){ c.innerHTML='<div style="text-align:center;padding:40px;"><i class="fas fa-spinner fa-spin" style="font-size:2rem;color:#14B8A6;"></i><p>Chargement...</p></div>'; return; }
@@ -968,23 +966,23 @@ var isMobile = window.innerWidth < 700;
 var topBar = '<div class="pos-top-bar" style="display:flex;align-items:center;gap:'+(isMobile?'8px':'12px')+';margin-bottom:8px;padding:'+(isMobile?'10px 10px':'12px 16px')+';background:rgba(255,255,255,0.85);backdrop-filter:blur(20px);border-radius:999px;box-shadow:0 8px 22px rgba(37,99,235,0.10),inset 0 1px 0 rgba(255,255,255,0.9);flex-wrap:nowrap;width:100%;box-sizing:border-box;overflow:visible;min-height:'+(isMobile?'72px':'80px')+';">' +
 
 /* --- GAUCHE : steps 80% --- */
-'<div class="pos-steps-nav" style="display:flex;align-items:center;justify-content:flex-start;gap:'+(isMobile?'6px':'10px')+';width:80%;flex:0 0 80%;min-width:0;overflow:visible;">' +
-'<div class="pos-step ' + (posStep === 1 ? 'active' : '') + '" style="flex:0 1 auto;min-width:0;display:flex;align-items:center;justify-content:center;gap:'+(isMobile?'6px':'8px')+';font-size:'+(isMobile?'13px':'15px')+';font-weight:800;color:' + (posStep === 1 ? '#fff' : '#475569') + ';cursor:pointer;padding:'+(isMobile?'10px 14px':'12px 22px')+';border-radius:999px;transition:all 0.25s cubic-bezier(0.4,0,0.2,1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-0.01em;height:'+(isMobile?'48px':'54px')+';' + (posStep === 1 ? 'background:linear-gradient(135deg,#3B82F6 0%,#2563EB 55%,#1D4ED8 100%);box-shadow:0 8px 18px rgba(37,99,235,0.45),inset 0 1px 0 rgba(255,255,255,0.40),inset 0 -1px 0 rgba(0,0,0,0.10);' : 'background:linear-gradient(135deg,rgba(255,255,255,0.95),rgba(241,245,249,0.95));box-shadow:0 2px 6px rgba(15,23,42,0.06),inset 0 1px 0 rgba(255,255,255,0.95);') + '" onclick="posNaviguerEtape(1)">' +
+'<div class="pos-steps-nav" style="display:flex;align-items:center;justify-content:flex-start;gap:'+(isMobile?'6px':'10px')+';width:80%;flex:0 0 80%;min-width:0;overflow:visible;align-self:center;">' +
+'<div class="pos-step ' + (posStep === 1 ? 'active' : '') + '" style="flex:0 1 auto;min-width:0;display:flex;align-items:center;justify-content:center;gap:'+(isMobile?'6px':'8px')+';font-size:'+(isMobile?'13px':'15px')+';font-weight:800;color:' + (posStep === 1 ? '#fff' : '#475569') + ';cursor:pointer;padding:'+(isMobile?'10px 14px':'12px 22px')+';border-radius:999px;transition:all 0.25s cubic-bezier(0.4,0,0.2,1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-0.01em;height:'+(isMobile?'48px':'54px')+';align-self:center;' + (posStep === 1 ? 'background:linear-gradient(135deg,#3B82F6 0%,#2563EB 55%,#1D4ED8 100%);box-shadow:0 8px 18px rgba(37,99,235,0.45),inset 0 1px 0 rgba(255,255,255,0.40),inset 0 -1px 0 rgba(0,0,0,0.10);' : 'background:linear-gradient(135deg,rgba(255,255,255,0.95),rgba(241,245,249,0.95));box-shadow:0 2px 6px rgba(15,23,42,0.06),inset 0 1px 0 rgba(255,255,255,0.95);') + '" onclick="posNaviguerEtape(1)">' +
 '<span class="step-number" style="display:inline-flex;align-items:center;justify-content:center;width:'+(isMobile?'26px':'30px')+';height:'+(isMobile?'26px':'30px')+';border-radius:50%;background:' + (posStep === 1 ? 'rgba(255,255,255,0.28)' : 'linear-gradient(135deg,#DBEAFE,#BFDBFE)') + ';color:' + (posStep === 1 ? '#fff' : '#2563EB') + ';font-size:'+(isMobile?'13px':'15px')+';font-weight:900;flex-shrink:0;box-shadow:' + (posStep === 1 ? 'inset 0 1px 0 rgba(255,255,255,0.50)' : 'inset 0 1px 0 rgba(255,255,255,0.90),0 1px 3px rgba(37,99,235,0.20)') + ';">1</span>' +
 '<span style="overflow:hidden;text-overflow:ellipsis;">Panier</span></div>' +
-'<div class="pos-step ' + (posStep === 2 ? 'active' : '') + '" style="flex:0 1 auto;min-width:0;display:flex;align-items:center;justify-content:center;gap:'+(isMobile?'6px':'8px')+';font-size:'+(isMobile?'13px':'15px')+';font-weight:800;color:' + (posStep === 2 ? '#fff' : '#475569') + ';cursor:pointer;padding:'+(isMobile?'10px 14px':'12px 22px')+';border-radius:999px;transition:all 0.25s cubic-bezier(0.4,0,0.2,1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-0.01em;height:'+(isMobile?'48px':'54px')+';' + (posStep === 2 ? 'background:linear-gradient(135deg,#3B82F6 0%,#2563EB 55%,#1D4ED8 100%);box-shadow:0 8px 18px rgba(37,99,235,0.45),inset 0 1px 0 rgba(255,255,255,0.40),inset 0 -1px 0 rgba(0,0,0,0.10);' : 'background:linear-gradient(135deg,rgba(255,255,255,0.95),rgba(241,245,249,0.95));box-shadow:0 2px 6px rgba(15,23,42,0.06),inset 0 1px 0 rgba(255,255,255,0.95);') + '" onclick="posNaviguerEtape(2)">' +
+'<div class="pos-step ' + (posStep === 2 ? 'active' : '') + '" style="flex:0 1 auto;min-width:0;display:flex;align-items:center;justify-content:center;gap:'+(isMobile?'6px':'8px')+';font-size:'+(isMobile?'13px':'15px')+';font-weight:800;color:' + (posStep === 2 ? '#fff' : '#475569') + ';cursor:pointer;padding:'+(isMobile?'10px 14px':'12px 22px')+';border-radius:999px;transition:all 0.25s cubic-bezier(0.4,0,0.2,1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-0.01em;height:'+(isMobile?'48px':'54px')+';align-self:center;' + (posStep === 2 ? 'background:linear-gradient(135deg,#3B82F6 0%,#2563EB 55%,#1D4ED8 100%);box-shadow:0 8px 18px rgba(37,99,235,0.45),inset 0 1px 0 rgba(255,255,255,0.40),inset 0 -1px 0 rgba(0,0,0,0.10);' : 'background:linear-gradient(135deg,rgba(255,255,255,0.95),rgba(241,245,249,0.95));box-shadow:0 2px 6px rgba(15,23,42,0.06),inset 0 1px 0 rgba(255,255,255,0.95);') + '" onclick="posNaviguerEtape(2)">' +
 '<span class="step-number" style="display:inline-flex;align-items:center;justify-content:center;width:'+(isMobile?'26px':'30px')+';height:'+(isMobile?'26px':'30px')+';border-radius:50%;background:' + (posStep === 2 ? 'rgba(255,255,255,0.28)' : 'linear-gradient(135deg,#DBEAFE,#BFDBFE)') + ';color:' + (posStep === 2 ? '#fff' : '#2563EB') + ';font-size:'+(isMobile?'13px':'15px')+';font-weight:900;flex-shrink:0;box-shadow:' + (posStep === 2 ? 'inset 0 1px 0 rgba(255,255,255,0.50)' : 'inset 0 1px 0 rgba(255,255,255,0.90),0 1px 3px rgba(37,99,235,0.20)') + ';">2</span>' +
 '<span style="overflow:hidden;text-overflow:ellipsis;">Paiement</span></div>' +
 '</div>';
 
-/* --- DROITE : icônes Tables / En ligne 20% --- */
+/* --- DROITE : icônes Tables / En ligne 20% — alignées en haut --- */
 if (!window.posIsClientMode) {
-topBar += '<div class="pos-tables-enligne-bar" style="display:flex;align-items:center;justify-content:flex-end;gap:'+(isMobile?'8px':'10px')+';width:20%;flex:0 0 20%;min-width:0;overflow:visible;">' +
-'<button id="posTablesBtn" onclick="posAfficherCommandesTables()" title="Commandes Tables" style="position:relative;width:'+(isMobile?'48px':'54px')+';height:'+(isMobile?'48px':'54px')+';display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#3B82F6,#2563EB);color:#fff;border:none;border-radius:'+(isMobile?'14px':'16px')+';cursor:pointer;box-shadow:0 6px 16px rgba(37,99,235,0.45),inset 0 1px 0 rgba(255,255,255,0.30);overflow:visible;flex-shrink:0;">' +
+topBar += '<div class="pos-tables-enligne-bar" style="display:flex;align-items:center;justify-content:flex-end;gap:'+(isMobile?'8px':'10px')+';width:20%;flex:0 0 20%;min-width:0;overflow:visible;align-self:center;">' +
+'<button id="posTablesBtn" onclick="posAfficherCommandesTables()" title="Commandes Tables" style="position:relative;align-self:center;width:'+(isMobile?'48px':'54px')+';height:'+(isMobile?'48px':'54px')+';display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#3B82F6,#2563EB);color:#fff;border:none;border-radius:'+(isMobile?'14px':'16px')+';cursor:pointer;box-shadow:0 6px 16px rgba(37,99,235,0.45),inset 0 1px 0 rgba(255,255,255,0.30);overflow:visible;flex-shrink:0;">' +
 '<i class="fas fa-utensils" style="font-size:'+(isMobile?'18px':'20px')+';"></i>' +
 '<span style="position:absolute;top:-6px;right:-6px;min-width:'+(isMobile?'22px':'24px')+';height:'+(isMobile?'22px':'24px')+';padding:0 6px;border-radius:999px;background:linear-gradient(135deg,#EF4444,#DC2626);color:#fff;font-size:'+(isMobile?'12px':'13px')+';font-weight:900;line-height:1;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(239,68,68,0.55),0 0 0 2px #fff;pointer-events:none;">'+posCommandesTablesCount+'</span>' +
 '</button>' +
-'<button id="posEnLigneBtn" onclick="navigateTo(\'commandes\')" title="Commandes En ligne" style="position:relative;width:'+(isMobile?'48px':'54px')+';height:'+(isMobile?'48px':'54px')+';display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#3B82F6,#06B6D4);color:#fff;border:none;border-radius:'+(isMobile?'14px':'16px')+';cursor:pointer;box-shadow:0 6px 16px rgba(6,182,212,0.45),inset 0 1px 0 rgba(255,255,255,0.30);overflow:visible;flex-shrink:0;">' +
+'<button id="posEnLigneBtn" onclick="navigateTo(\'commandes\')" title="Commandes En ligne" style="position:relative;align-self:center;width:'+(isMobile?'48px':'54px')+';height:'+(isMobile?'48px':'54px')+';display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#3B82F6,#06B6D4);color:#fff;border:none;border-radius:'+(isMobile?'14px':'16px')+';cursor:pointer;box-shadow:0 6px 16px rgba(6,182,212,0.45),inset 0 1px 0 rgba(255,255,255,0.30);overflow:visible;flex-shrink:0;">' +
 '<i class="fas fa-globe" style="font-size:'+(isMobile?'18px':'20px')+';"></i>' +
 '<span style="position:absolute;top:-6px;right:-6px;min-width:'+(isMobile?'22px':'24px')+';height:'+(isMobile?'22px':'24px')+';padding:0 6px;border-radius:999px;background:linear-gradient(135deg,#EF4444,#DC2626);color:#fff;font-size:'+(isMobile?'12px':'13px')+';font-weight:900;line-height:1;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(239,68,68,0.55),0 0 0 2px #fff;pointer-events:none;">'+posCommandesEnLigneCount+'</span>' +
 '</button>' +
@@ -1255,8 +1253,9 @@ if (typeof CacheDB !== 'undefined' && CacheDB.saveCollection) {
 setTimeout(function() { CacheDB.saveCollection('ventes'); CacheDB.saveCollection('products'); CacheDB.saveCollection('clients'); CacheDB.saveCollection('credits'); }, 500);
 }
 }catch(e){ alert('Erreur: '+e.message); }
-finally { isFinalizing=false; if(fb){ fb.disabled = false; fb.innerHTML='<i class="fas fa-check-circle"></i> Finaliser'; } }
+finally { isFinalizing=false; if(fb){ fb.disabled=false; fb.innerHTML='<i class="fas fa-check-circle"></i> Finaliser'; } }
 }
+
 
 function posResetCart() {
 posCart = []; window.posCart = posCart;
@@ -1362,8 +1361,8 @@ window.posChargerToutesDonneesPaniers = posChargerToutesDonneesPaniers;
 window.posAjouterNouveauClient = posAjouterNouveauClient;
 window.posConfirmerAjoutClient = posConfirmerAjoutClient;
 
-console.log('🚀 E-SOLUTION - POS chargé (v26)');
-console.log('✅ Fond blanc unique, suppression des cadres individuels');
+console.log('🚀 E-SOLUTION - POS chargé (v27)');
+console.log('✅ Icônes Tables/En ligne alignées en haut avec les steps');
 console.log('✅ Design 2026 complet');
 
 // ==================== 🎨 BLOC STYLE 2026 ====================
@@ -1436,6 +1435,7 @@ console.log('✅ Design 2026 complet');
         margin-bottom: 4px !important;
         min-height: 72px !important;
         overflow: visible !important;
+        align-items: center !important;
     }
 
     .pos-container .pos-multi-carts-bar {
@@ -1460,6 +1460,7 @@ console.log('✅ Design 2026 complet');
     .pos-container .pos-steps-nav {
         padding: 0 !important;
         gap: 8px !important;
+        align-items: center !important;
     }
 
     .pos-container .pos-step {
