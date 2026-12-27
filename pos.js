@@ -438,7 +438,7 @@ posAmountGiven = restoredState.amountGiven || 0;
 }
 
 posCommandesFilterText=''; posCommandesSortField='createdAt'; posCommandesSortOrder='desc';
-posSearchQuery=''; productIndexBuilt=false; posProductOffset=0; posToolsVisible=true;
+posSearchQuery=''; productIndexBuilt=false; posSearchCache = {}; window.posSearchCache = {}; posProductOffset=0; posToolsVisible=true;
 posCategoriesList=[]; posProductsList=[]; posAllClients=[]; posFilteredClients=[];
 c.innerHTML='<div style="text-align:center;padding:60px;"><i class="fas fa-spinner fa-spin" style="font-size:2.5rem;color:#14B8A6;"></i><p style="margin-top:15px;color:#64748b;">Chargement du POS...</p></div>';
 setStaticBackButtonVisibility(false);
@@ -458,7 +458,7 @@ setTimeout(async function(){
 try{
 const [cs, ps, cl] = await Promise.all([db.collection('categories').get(), db.collection('products').get(), db.collection('clients').limit(500).get()]);
 posCategoriesList=[]; cs.forEach(d=>{ let cat={id:d.id,nom:d.data().nom,imageBase64:d.data().imageBase64,recette:d.data().recette||false,ordre:d.data().ordre||0}; posCategoriesList.push(cat); CacheDB.set('categories',d.id,cat); });
-posProductsList=[]; ps.forEach(d=>{ let dd=d.data(); if(dd.disponible!==false){ let prod={id:d.id,nom:dd.nom||'',description:dd.description||'',prixVente:dd.prixVente||0,prixPromo:dd.prixPromo||0,prixAchat:dd.prixAchat||0,stock:dd.stock,categorie:dd.categorie||'',categories:dd.categories||[],imageBase64:dd.imageBase64||'',favori:dd.favori||false}; posProductsList.push(prod); CacheDB.set('products',d.id,prod); } }); productIndexBuilt=false;
+posProductsList=[]; ps.forEach(d=>{ let dd=d.data(); if(dd.disponible!==false){ let prod={id:d.id,nom:dd.nom||'',description:dd.description||'',prixVente:dd.prixVente||0,prixPromo:dd.prixPromo||0,prixAchat:dd.prixAchat||0,stock:dd.stock,categorie:dd.categorie||'',categories:dd.categories||[],imageBase64:dd.imageBase64||'',favori:dd.favori||false}; posProductsList.push(prod); CacheDB.set('products',d.id,prod); } }); productIndexBuilt=false; posSearchCache = {}; window.posSearchCache = {};
 posAllClients=[]; cl.forEach(d=>{ let data=d.data(),cli={id:d.id,nom:data.nom,prenom:data.prenom,telephone:data.telephone,description:data.description||''}; posAllClients.push(cli); CacheDB.set('clients',d.id,cli); }); posFilteredClients=[...posAllClients];
 if(isOnPOSPage()) renderPOS();
 if (typeof window.buildClientIndex === 'function') window.buildClientIndex();
@@ -610,7 +610,7 @@ var cardPad = isMobile ? '6px 4px' : '10px 8px';
 
 var imgContent = '';
 if (p.imageBase64) {
-    imgContent = '<img src="' + escapeHtml(p.imageBase64) + '" loading="lazy" alt="' + dn + '" style="width:100%;height:100%;object-fit:cover;border-radius:12px;">';
+    imgContent = '<img src="' + p.imageBase64 + '" loading="lazy" alt="' + dn + '" style="width:100%;height:100%;object-fit:cover;border-radius:12px;">';
 } else {
     imgContent = '<i class="fas fa-box" style="font-size:' + (isMobile ? '24px' : '32px') + ';color:#CBD5E1;"></i>';
 }
@@ -731,7 +731,7 @@ card.style.boxShadow = '0 4px 12px rgba(20,184,166,0.25)';
 posSelectedCategoryForView = catName;
 posViewMode = 'products';
 posProductOffset = 0;
-posSearchQuery = '';
+posSearchQuery = ''; posSearchCache = {}; window.posSearchCache = {};
 posSelectedCategory = catName;
 var searchInput = document.getElementById('posSearchInput'); if (searchInput) searchInput.value = '';
 if (isOnPOSPage()) filterProductGrid();
@@ -747,10 +747,11 @@ card.style.background = '#FFFFFF';
 card.style.color = '#000000';
 });
 posViewMode = 'categories'; posSelectedCategoryForView = null;
-posSelectedCategory = 'all'; posSearchQuery = ''; posProductOffset = 0;
+posSelectedCategory = 'all'; posSearchQuery = ''; posSearchCache = {}; window.posSearchCache = {}; posProductOffset = 0;
 var searchInput = document.getElementById('posSearchInput'); if (searchInput) searchInput.value = '';
 if (isOnPOSPage()) filterProductGrid();
 }
+
 
 function posSearchClient(query){
 var q = query.toLowerCase().trim();
@@ -1450,6 +1451,7 @@ window.posConfirmerAjoutClient = posConfirmerAjoutClient;
 console.log('🚀 E-SOLUTION - POS chargé (v30)');
 console.log('✅ Cartes produits modernes & responsive (3 col mobile / 4 tablette / auto-fill desktop)');
 console.log('✅ Design 2026 complet');
+
 
 // ==================== 🎨 BLOC STYLE 2026 ====================
 (function injectPosDesign2026() {
