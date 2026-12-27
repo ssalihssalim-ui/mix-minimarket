@@ -1283,6 +1283,7 @@ else cd.innerHTML='<div style="font-size:24px;font-weight:800;color:#ef4444;disp
 } else cd.innerHTML='';
 }
 
+
 async function updateClientFidelityAsync(clientId, total, profitTotal) { try { return await forceUpdateClient(clientId, total, profitTotal); } catch(e) { return false; } }
 
 async function posFinalizeSale(){
@@ -1376,7 +1377,20 @@ if (isOnPOSPage()) renderPOS();
 function posChargerCommandesTables() { posCommandesTablesCount = 0; }
 function posChargerCommandesEnLigneCount() { posCommandesEnLigneCount = 0; }
 function posAfficherCommandesTables() { alert('Fonction à implémenter selon votre logique'); }
-function posToggleVoiceSearch() { if (typeof window.toggleVoiceSearch === 'function') window.toggleVoiceSearch(); else alert('Fonction de recherche vocale non disponible'); }
+
+/* ============================================================
+   ✅ CORRECTIF : Appelle pos-audio.js (window.posAudioToggleVoiceSearch)
+   ============================================================ */
+function posToggleVoiceSearch() {
+    if (typeof window.posAudioToggleVoiceSearch === 'function') {
+        window.posAudioToggleVoiceSearch();
+    } else if (typeof window.toggleVoiceSearch === 'function') {
+        window.toggleVoiceSearch();
+    } else {
+        alert('Fonction de recherche vocale non disponible');
+    }
+}
+
 function updateClearButtonVisibility() { var input = document.getElementById('posSearchInput'); var btn = document.getElementById('posSearchClearBtn'); if (input && btn) btn.style.display = (input.value && input.value.length > 0) ? 'flex' : 'none'; }
 function goBackToPOS(){ if(window.currentUserData&&(window.currentUserData.userData.role==='caissier'||window.currentUserData.userData.role==='admin')){ if(posCart.length>0&&posStep===1){ if(!confirm('⚠️ '+posCart.length+' article(s) dans le panier. Garder ?')) posResetCart(); } navigateTo('pos'); } }
 
@@ -1462,10 +1476,12 @@ window.posChargerToutesDonneesPaniers = posChargerToutesDonneesPaniers;
 window.posAjouterNouveauClient = posAjouterNouveauClient;
 window.posConfirmerAjoutClient = posConfirmerAjoutClient;
 window.posEditQtyManually = posEditQtyManually;
+window.posToggleVoiceSearch = posToggleVoiceSearch;
 
 console.log('🚀 E-SOLUTION - POS chargé (v31.1)');
 console.log('✅ Quantité cliquable (saisie manuelle INLINE) + boutons + / −');
 console.log('✅ Correctif loadClientCredits (lit ventes)');
+console.log('✅ Correctif posToggleVoiceSearch (appelle pos-audio.js)');
 console.log('✅ Design 2026 complet');
 
 // ==================== 🎨 BLOC STYLE 2026 ====================
