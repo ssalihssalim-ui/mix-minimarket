@@ -438,7 +438,7 @@ posAmountGiven = restoredState.amountGiven || 0;
 }
 
 posCommandesFilterText=''; posCommandesSortField='createdAt'; posCommandesSortOrder='desc';
-posSearchQuery=''; productIndexBuilt=false; posSearchCache = {}; window.posSearchCache = {}; posProductOffset=0; posToolsVisible=true;
+posSearchQuery=''; productIndexBuilt=false; posProductOffset=0; posToolsVisible=true;
 posCategoriesList=[]; posProductsList=[]; posAllClients=[]; posFilteredClients=[];
 c.innerHTML='<div style="text-align:center;padding:60px;"><i class="fas fa-spinner fa-spin" style="font-size:2.5rem;color:#14B8A6;"></i><p style="margin-top:15px;color:#64748b;">Chargement du POS...</p></div>';
 setStaticBackButtonVisibility(false);
@@ -458,7 +458,7 @@ setTimeout(async function(){
 try{
 const [cs, ps, cl] = await Promise.all([db.collection('categories').get(), db.collection('products').get(), db.collection('clients').limit(500).get()]);
 posCategoriesList=[]; cs.forEach(d=>{ let cat={id:d.id,nom:d.data().nom,imageBase64:d.data().imageBase64,recette:d.data().recette||false,ordre:d.data().ordre||0}; posCategoriesList.push(cat); CacheDB.set('categories',d.id,cat); });
-posProductsList=[]; ps.forEach(d=>{ let dd=d.data(); if(dd.disponible!==false){ let prod={id:d.id,nom:dd.nom||'',description:dd.description||'',prixVente:dd.prixVente||0,prixPromo:dd.prixPromo||0,prixAchat:dd.prixAchat||0,stock:dd.stock,categorie:dd.categorie||'',categories:dd.categories||[],imageBase64:dd.imageBase64||'',favori:dd.favori||false}; posProductsList.push(prod); CacheDB.set('products',d.id,prod); } }); productIndexBuilt=false; posSearchCache = {}; window.posSearchCache = {};
+posProductsList=[]; ps.forEach(d=>{ let dd=d.data(); if(dd.disponible!==false){ let prod={id:d.id,nom:dd.nom||'',description:dd.description||'',prixVente:dd.prixVente||0,prixPromo:dd.prixPromo||0,prixAchat:dd.prixAchat||0,stock:dd.stock,categorie:dd.categorie||'',categories:dd.categories||[],imageBase64:dd.imageBase64||'',favori:dd.favori||false}; posProductsList.push(prod); CacheDB.set('products',d.id,prod); } }); productIndexBuilt=false;
 posAllClients=[]; cl.forEach(d=>{ let data=d.data(),cli={id:d.id,nom:data.nom,prenom:data.prenom,telephone:data.telephone,description:data.description||''}; posAllClients.push(cli); CacheDB.set('clients',d.id,cli); }); posFilteredClients=[...posAllClients];
 if(isOnPOSPage()) renderPOS();
 if (typeof window.buildClientIndex === 'function') window.buildClientIndex();
@@ -515,9 +515,7 @@ window._searchTimeout = setTimeout(function(){
 posProductOffset = 0;
 posSearchQuery = query.toLowerCase().trim();
 if (posViewMode === 'categories' && posSearchQuery.length > 0) { posViewMode = 'products'; posSelectedCategoryForView = null; }
-if (posSearchQuery.length > 0 && !posSearchCache[posSearchQuery]) {
-    if (typeof fastSearch === 'function') { posSearchCache[posSearchQuery] = fastSearch(posSearchQuery).slice(); }
-}
+// ✅ CORRECTIF IMAGE 1 : plus de cache pour éviter les versions incomplètes
 if(isOnPOSPage()) filterProductGrid();
 }, 80);
 }
@@ -554,9 +552,8 @@ var grid = document.getElementById('posProductGrid') || document.querySelector('
 if(!grid) return;
 if (posViewMode === 'categories') { afficherCategories(grid); return; }
 
-var f;
-if (posSearchCache[posSearchQuery]) f = posSearchCache[posSearchQuery].slice();
-else { f = fastSearch(posSearchQuery); posSearchCache[posSearchQuery] = f.slice(); }
+// ✅ CORRECTIF IMAGE 2 : toujours lire directement depuis posProductsList
+var f = fastSearch(posSearchQuery);
 
 if (posSelectedCategoryForView) {
 f = f.filter(function(p) { if (p.categories && p.categories.length > 0) return p.categories.includes(posSelectedCategoryForView); return p.categorie === posSelectedCategoryForView; });
@@ -608,9 +605,11 @@ var nameSize = isMobile ? '11px' : '13px';
 var priceSize = isMobile ? '12px' : '14px';
 var cardPad = isMobile ? '6px 4px' : '10px 8px';
 
+// ✅ CORRECTIF IMAGE 3 : validation base64 stricte + alt sécurisé (sans <mark>)
 var imgContent = '';
-if (p.imageBase64) {
-    imgContent = '<img src="' + p.imageBase64 + '" loading="lazy" alt="' + dn + '" style="width:100%;height:100%;object-fit:cover;border-radius:12px;">';
+var _imgOk = p.imageBase64 && typeof p.imageBase64 === 'string' && p.imageBase64.indexOf('data:image') === 0;
+if (_imgOk) {
+    imgContent = '<img src="' + p.imageBase64 + '" loading="lazy" alt="' + escapeHtml(p.nom || '') + '" style="width:100%;height:100%;object-fit:cover;border-radius:12px;">';
 } else {
     imgContent = '<i class="fas fa-box" style="font-size:' + (isMobile ? '24px' : '32px') + ';color:#CBD5E1;"></i>';
 }
@@ -731,7 +730,7 @@ card.style.boxShadow = '0 4px 12px rgba(20,184,166,0.25)';
 posSelectedCategoryForView = catName;
 posViewMode = 'products';
 posProductOffset = 0;
-posSearchQuery = ''; posSearchCache = {}; window.posSearchCache = {};
+posSearchQuery = '';
 posSelectedCategory = catName;
 var searchInput = document.getElementById('posSearchInput'); if (searchInput) searchInput.value = '';
 if (isOnPOSPage()) filterProductGrid();
@@ -747,7 +746,7 @@ card.style.background = '#FFFFFF';
 card.style.color = '#000000';
 });
 posViewMode = 'categories'; posSelectedCategoryForView = null;
-posSelectedCategory = 'all'; posSearchQuery = ''; posSearchCache = {}; window.posSearchCache = {}; posProductOffset = 0;
+posSelectedCategory = 'all'; posSearchQuery = ''; posProductOffset = 0;
 var searchInput = document.getElementById('posSearchInput'); if (searchInput) searchInput.value = '';
 if (isOnPOSPage()) filterProductGrid();
 }
