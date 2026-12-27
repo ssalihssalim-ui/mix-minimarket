@@ -1,5 +1,5 @@
 // ==================== POS.JS - E-SOLUTION (VERSION COMPLÈTE AVEC MODE CATÉGORIES) ====================
-// 🆕 v30 : Cartes produits modernes & responsive (grille 3 col mobile / 4 tablette / auto-fill desktop)
+// 🆕 v31 : Quantité cliquable (saisie manuelle) + boutons + / −
 
 var posCart = [];
 var posStep = 1;
@@ -929,7 +929,7 @@ html+='<div class="pos-cart-item" style="display:flex;align-items:center;justify
 '</div>' +
 '<div class="pos-cart-item-actions" style="display:flex;align-items:center;gap:3px;flex-shrink:0;">' +
 '<button class="pos-qty-btn" onclick="posUpdateQty('+k+',-1)" style="width:'+btnSize+';height:'+btnSize+';border-radius:50%;border:2px solid var(--border);background:var(--white);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:'+fontSize+';transition:all 0.2s;box-shadow:0 1px 3px rgba(0,0,0,0.05);"><i class="fas fa-minus"></i></button>' +
-'<span class="pos-qty-value" style="font-size:'+qtySize+';font-weight:700;min-width:20px;text-align:center;">'+it.quantite+'</span>' +
+'<span class="pos-qty-value" onclick="posEditQtyManually('+k+')" title="Cliquer pour modifier la quantité" style="font-size:'+qtySize+';font-weight:700;min-width:26px;text-align:center;cursor:pointer;padding:2px 4px;border-radius:6px;background:rgba(37,99,235,0.08);color:#2563EB;user-select:none;">'+it.quantite+'</span>' +
 '<button class="pos-qty-btn" onclick="posUpdateQty('+k+',1)" style="width:'+btnSize+';height:'+btnSize+';border-radius:50%;border:2px solid var(--border);background:var(--white);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:'+fontSize+';transition:all 0.2s;box-shadow:0 1px 3px rgba(0,0,0,0.05);"><i class="fas fa-plus"></i></button>' +
 '<button class="pos-remove-btn" onclick="posRemoveItem('+k+')" style="background:none;border:none;color:#ef4444;cursor:pointer;padding:2px;font-size:0.8rem;transition:all 0.2s;"><i class="fas fa-times"></i></button>' +
 '</div>' +
@@ -968,10 +968,10 @@ buildFullPOS(c);
 }
 
 /* ============================================================
-   🆕 v28 : buildFullPOS
-   - ✅ pos-steps-nav = 70% (diminué pour laisser place aux icônes)
-   - ✅ pos-tables-enligne-bar = 30% (plus large pour bien afficher les icônes)
-   - ✅ Icônes alignées en haut avec les steps
+   🆕 v31 : buildFullPOS
+   - ✅ pos-steps-nav = 70% / icônes 30%
+   - ✅ Quantité cliquable dans le panier (saisie manuelle)
+   - ✅ Boutons + / − toujours présents
    ============================================================ */
 function buildFullPOS(c){
 if(posProductsList.length===0&&posCategoriesList.length===0){ c.innerHTML='<div style="text-align:center;padding:40px;"><i class="fas fa-spinner fa-spin" style="font-size:2rem;color:#14B8A6;"></i><p>Chargement...</p></div>'; return; }
@@ -1089,7 +1089,7 @@ h+='<div class="pos-cart-item" style="display:flex;align-items:center;justify-co
 '</div>' +
 '<div class="pos-cart-item-actions" style="display:flex;align-items:center;gap:4px;flex-shrink:0;">' +
 '<button class="pos-qty-btn" onclick="posUpdateQty('+k+',-1)" style="width:'+btnSize+';height:'+btnSize+';border-radius:50%;border:none;background:linear-gradient(135deg,#EFF6FF,#DBEAFE);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:'+fontSize+';color:#1D4ED8;box-shadow:inset 0 1px 0 rgba(255,255,255,0.85),0 2px 6px rgba(37,99,235,0.14);"><i class="fas fa-minus"></i></button>' +
-'<span class="pos-qty-value" style="font-size:'+qtySize+';font-weight:800;min-width:22px;text-align:center;color:#07122B;">'+it.quantite+'</span>' +
+'<span class="pos-qty-value" onclick="posEditQtyManually('+k+')" title="Cliquer pour modifier la quantité" style="font-size:'+qtySize+';font-weight:800;min-width:26px;text-align:center;color:#2563EB;cursor:pointer;padding:2px 4px;border-radius:6px;background:rgba(37,99,235,0.08);user-select:none;">'+it.quantite+'</span>' +
 '<button class="pos-qty-btn" onclick="posUpdateQty('+k+',1)" style="width:'+btnSize+';height:'+btnSize+';border-radius:50%;border:none;background:linear-gradient(135deg,#EFF6FF,#DBEAFE);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:'+fontSize+';color:#1D4ED8;box-shadow:inset 0 1px 0 rgba(255,255,255,0.85),0 2px 6px rgba(37,99,235,0.14);"><i class="fas fa-plus"></i></button>' +
 '<button class="pos-remove-btn" onclick="posRemoveItem('+k+')" style="border:none;color:#ef4444;cursor:pointer;padding:6px;font-size:15px;border-radius:10px;background:linear-gradient(135deg,#FEF2F2,#FEE2E2);box-shadow:0 2px 6px rgba(239,68,68,0.18);"><i class="fas fa-times"></i></button>' +
 '</div>' +
@@ -1155,6 +1155,26 @@ function posNaviguerEtape(etape) { if (etape === 1) posGoToStep1(); else if (eta
 function posFilterCategory(ca){ if (ca === 'all') retournerCategories(); else selectionnerCategorie(ca); }
 function posUpdateDiscountMAD(v){ posDiscountMAD=parseFloat(v)||0; if(posDiscountMAD<0) posDiscountMAD=0; if(isOnPOSPage()) renderPOS(); }
 function posUpdateQty(i,ch){ var it=posCart[i]; if(!it) return; var p=posProductsList.find(function(x){ return x.id===it.id; }),nq=it.quantite+ch; if(nq<=0) posCart.splice(i,1); else{ if(p&&p.stock!==undefined&&nq>p.stock){ alert('Max: '+p.stock); return; } it.quantite=nq; } updateCartOnly(); posMultiCarts[posCurrentCartId] = posCart.slice(); posSauvegarderDonneesPanier(posCurrentCartId); posSaveMultiCarts(); }
+
+function posEditQtyManually(index) {
+    var it = posCart[index];
+    if (!it) return;
+    var p = posProductsList.find(function(x) { return x.id === it.id; });
+    var maxStock = (p && p.stock !== undefined) ? p.stock : 999999;
+    var currentQty = it.quantite;
+    var inputVal = prompt('Quantité pour "' + it.nom + '" (max ' + maxStock + ') :', currentQty);
+    if (inputVal === null) return;
+    var newQty = parseInt(inputVal, 10);
+    if (isNaN(newQty) || newQty < 1) { alert('❌ Quantité invalide (minimum 1)'); return; }
+    if (newQty > maxStock) { alert('⚠️ Stock insuffisant (max ' + maxStock + ')'); return; }
+    it.quantite = newQty;
+    updateCartOnly();
+    posMultiCarts[posCurrentCartId] = posCart.slice();
+    posSauvegarderDonneesPanier(posCurrentCartId);
+    posSaveMultiCarts();
+}
+window.posEditQtyManually = posEditQtyManually;
+
 function posRemoveItem(i){ posCart.splice(i,1); updateCartOnly(); posMultiCarts[posCurrentCartId] = posCart.slice(); posSauvegarderDonneesPanier(posCurrentCartId); posSaveMultiCarts(); }
 function posCalculateTotal(){ var t=0; for(var i=0;i<posCart.length;i++) t+=posCart[i].prixUnitaire*posCart[i].quantite; return t; }
 
@@ -1376,8 +1396,8 @@ window.posChargerToutesDonneesPaniers = posChargerToutesDonneesPaniers;
 window.posAjouterNouveauClient = posAjouterNouveauClient;
 window.posConfirmerAjoutClient = posConfirmerAjoutClient;
 
-console.log('🚀 E-SOLUTION - POS chargé (v30)');
-console.log('✅ Cartes produits modernes & responsive (3 col mobile / 4 tablette / auto-fill desktop)');
+console.log('🚀 E-SOLUTION - POS chargé (v31)');
+console.log('✅ Quantité cliquable (saisie manuelle) + boutons + / −');
 console.log('✅ Design 2026 complet');
 
 // ==================== 🎨 BLOC STYLE 2026 ====================
