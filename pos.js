@@ -1558,20 +1558,7 @@ if (isOnPOSPage()) renderPOS();
 function posChargerCommandesTables() { posCommandesTablesCount = 0; }
 function posChargerCommandesEnLigneCount() { posCommandesEnLigneCount = 0; }
 function posAfficherCommandesTables() { alert('Fonction à implémenter selon votre logique'); }
-
-/* ============================================================
-   ✅ CORRECTION : revenir à la version de l'ancien pos.js qui marchait
-   - Appelle window.toggleVoiceSearch (défini par pos-audio.js)
-   - Pas de dépendance à posAudioToggleVoiceSearch
-   ============================================================ */
-function posToggleVoiceSearch() {
-    if (typeof window.toggleVoiceSearch === 'function') {
-        window.toggleVoiceSearch();
-    } else {
-        alert('Fonction de recherche vocale non disponible');
-    }
-}
-
+function posToggleVoiceSearch() { if (typeof window.toggleVoiceSearch === 'function') window.toggleVoiceSearch(); else alert('Fonction de recherche vocale non disponible'); }
 function updateClearButtonVisibility() {
 var input = document.getElementById('posSearchInput');
 var btn = document.getElementById('posSearchClearBtn');
@@ -1681,5 +1668,527 @@ window.posChargerToutesDonneesPaniers = posChargerToutesDonneesPaniers;
 window.posAjouterNouveauClient = posAjouterNouveauClient;
 window.posConfirmerAjoutClient = posConfirmerAjoutClient;
 window.posEditQtyManually = posEditQtyManually;
+
+console.log('🚀 E-SOLUTION - POS chargé (v30)');
+console.log('✅ Quantité cliquable (saisie manuelle) + boutons + / −');
+console.log('✅ Design 2026 complet');
+
+/* ============================================================
+   ✅ CORRECTION : 3 fallbacks + message HTTPS clair
+   ============================================================ */
+function posToggleVoiceSearch() {
+    // 1. Essayer la fonction exposée par pos-audio.js
+    if (typeof window.posAudioToggleVoiceSearch === 'function') {
+        window.posAudioToggleVoiceSearch();
+        return;
+    }
+    // 2. Fallback sur window.toggleVoiceSearch
+    if (typeof window.toggleVoiceSearch === 'function') {
+        window.toggleVoiceSearch();
+        return;
+    }
+    // 3. Si rien n'est disponible, expliquer le vrai problème
+    if (!window.isSecureContext) {
+        alert('⚠️ Le micro nécessite HTTPS.\n\nOuvrez le site avec https:// (pas http://)\n\nEx: https://ssalihssalim-ui.github.io/mix-minimarket/');
+        return;
+    }
+    alert('Fonction de recherche vocale non disponible');
+}
+
 /* ⚠️ CORRECTION : window.posToggleVoiceSearch N'EST PLUS EXPOSÉ
    pour ne pas écraser la fonction de pos-audio.js */
+
+// ==================== 🎨 BLOC STYLE 2026 ====================
+(function injectPosDesign2026() {
+    var STYLE_ID = 'pos-design-2026';
+    if (document.getElementById(STYLE_ID)) return;
+
+    if (!document.getElementById('pos-design-2026-fonts')) {
+        var l1 = document.createElement('link');
+        l1.rel = 'preconnect'; l1.href = 'https://fonts.googleapis.com';
+        document.head.appendChild(l1);
+        var l2 = document.createElement('link');
+        l2.rel = 'preconnect'; l2.href = 'https://fonts.gstatic.com'; l2.crossOrigin = 'anonymous';
+        document.head.appendChild(l2);
+        var l3 = document.createElement('link');
+        l3.id = 'pos-design-2026-fonts'; l3.rel = 'stylesheet';
+        l3.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Manrope:wght@600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap';
+        document.head.appendChild(l3);
+    }
+
+    var s = document.createElement('style');
+    s.id = STYLE_ID;
+    s.textContent = `
+    /* ==================== FOND UNIQUE BLANC SUR TOUTE LA PAGE ==================== */
+    .pos-container {
+        --p-ink: #07122B;
+        --p-ink-2: #1E293B;
+        --p-ink-3: #475569;
+        --p-ink-muted: #94A3B8;
+        --p-blue: #2563EB;
+        --p-blue-2: #1D4ED8;
+        --p-blue-3: #3B82F6;
+        --p-cyan: #06B6D4;
+        --p-violet: #7C3AED;
+        --p-red: #EF4444;
+        --p-green: #10B981;
+        --p-amber: #F59E0B;
+        --p-bg: #FFFFFF;
+        --p-card: #FFFFFF;
+        --p-line: #E5E7EB;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+        color: var(--p-ink) !important;
+        background: #FFFFFF !important;
+        letter-spacing: -0.01em !important;
+        gap: 8px !important;
+        padding: 12px !important;
+        border-radius: 0 !important;
+        min-height: 100vh !important;
+    }
+    .pos-container .pos-row { gap: 8px !important; }
+
+    /* ==================== SUPPRESSION DES CADRES BLANCS INDIVIDUELS ==================== */
+    .pos-container .pos-top-bar,
+    .pos-container .pos-steps-nav,
+    .pos-container .pos-tables-enligne-bar,
+    .pos-container .pos-multi-carts-bar,
+    .pos-container .pos-products-panel,
+    .pos-container .pos-cart-panel {
+        background: #FFFFFF !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+    }
+
+    /* ==================== ESPACEMENTS PROPRES SANS BORDURES ==================== */
+    .pos-container .pos-top-bar {
+        padding: 10px 12px !important;
+        margin-bottom: 4px !important;
+        min-height: 72px !important;
+        overflow: visible !important;
+        align-items: center !important;
+    }
+
+    .pos-container .pos-multi-carts-bar {
+        padding: 8px 12px !important;
+        margin-bottom: 6px !important;
+        border-top: 1px solid rgba(15, 23, 42, 0.06) !important;
+        border-bottom: 1px solid rgba(15, 23, 42, 0.06) !important;
+    }
+
+    .pos-container .pos-products-panel {
+        padding: 12px !important;
+        min-height: 350px !important;
+        max-height: 80vh !important;
+    }
+
+    .pos-container .pos-cart-panel {
+        padding: 12px !important;
+        margin-top: 0 !important;
+    }
+
+    /* ==================== BARRE STEPS — SANS FOND (juste les pastilles) ==================== */
+    .pos-container .pos-steps-nav {
+        padding: 0 !important;
+        gap: 8px !important;
+        align-items: center !important;
+    }
+
+    .pos-container .pos-step {
+        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
+        font-weight: 800 !important;
+        border-radius: 999px !important;
+        transition: all 0.25s cubic-bezier(0.4,0,0.2,1) !important;
+        letter-spacing: -0.01em !important;
+    }
+
+    .pos-container .pos-step.active {
+        background: linear-gradient(135deg, #3B82F6 0%, #2563EB 55%, #1D4ED8 100%) !important;
+        color: #FFFFFF !important;
+        box-shadow: 0 8px 18px rgba(37,99,235,0.45), inset 0 1px 0 rgba(255,255,255,0.40), inset 0 -1px 0 rgba(0,0,0,0.10) !important;
+    }
+
+    .pos-container .pos-step .step-number {
+        background: rgba(255,255,255,0.28) !important;
+        color: #FFFFFF !important;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.50) !important;
+    }
+
+    .pos-container .pos-step:not(.active) .step-number {
+        background: linear-gradient(135deg, #DBEAFE, #BFDBFE) !important;
+        color: #2563EB !important;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.90), 0 1px 3px rgba(37,99,235,0.20) !important;
+    }
+
+    /* ==================== PANIER — SANS FOND (juste les items) ==================== */
+    .pos-container .pos-cart-items {
+        background: transparent !important;
+        padding: 4px 0 !important;
+    }
+
+    .pos-container #posToolsContainer {
+        background: transparent !important;
+        padding: 8px 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        border-bottom: 1px solid rgba(15, 23, 42, 0.06) !important;
+    }
+
+    .pos-container #posSearchInput {
+        font-family: 'Inter', sans-serif !important;
+        font-weight: 600 !important;
+        color: var(--p-ink) !important;
+    }
+
+    .pos-container #posSearchInput::placeholder {
+        color: var(--p-ink-muted) !important;
+        font-weight: 500 !important;
+    }
+
+    .pos-container #posMicBtn {
+        background: #FFFFFF !important;
+        color: #2563EB !important;
+        border: 1px solid rgba(15, 23, 42, 0.08) !important;
+        box-shadow: 0 2px 6px rgba(15,23,42,0.06) !important;
+        transition: all 0.22s ease !important;
+    }
+
+    .pos-container #posMicBtn:hover {
+        background: linear-gradient(135deg, #3B82F6, #2563EB) !important;
+        color: #FFFFFF !important;
+        transform: translateY(-2px) !important;
+        box-shadow: 0 8px 20px rgba(37,99,235,0.45) !important;
+    }
+
+    .pos-container .pos-products-grid {
+        gap: 8px !important;
+        padding: 4px !important;
+        background: transparent !important;
+    }
+
+    .pos-container .pos-category-card {
+        background: linear-gradient(160deg, #FFFFFF 0%, #F8FBFF 100%) !important;
+        border: 1px solid rgba(15, 23, 42, 0.06) !important;
+        border-radius: 18px !important;
+        box-shadow: 0 2px 8px rgba(15,23,42,0.04), inset 0 1px 0 rgba(255,255,255,0.95) !important;
+        transition: all 0.30s cubic-bezier(0.4,0,0.2,1) !important;
+        padding: 12px 10px !important;
+    }
+
+    .pos-container .pos-category-card:hover {
+        transform: translateY(-4px) !important;
+        box-shadow: 0 16px 32px rgba(37,99,235,0.18), 0 4px 12px rgba(37,99,235,0.10), inset 0 1px 0 rgba(255,255,255,0.95) !important;
+        border-color: rgba(37,99,235,0.25) !important;
+    }
+
+    .pos-container .pos-category-card.active {
+        background: linear-gradient(135deg, #3B82F6 0%, #2563EB 55%, #1D4ED8 100%) !important;
+        color: #FFFFFF !important;
+        box-shadow: 0 12px 28px rgba(37,99,235,0.45), inset 0 1px 0 rgba(255,255,255,0.30) !important;
+        border-color: transparent !important;
+    }
+
+    .pos-container .pos-category-card.active span { color: #FFFFFF !important; opacity: 0.95 !important; }
+
+    .pos-container .pos-product-card {
+        position: relative !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        background: #FFFFFF !important;
+        border: 1px solid rgba(15, 23, 42, 0.06) !important;
+        border-radius: 16px !important;
+        padding: 8px 6px !important;
+        cursor: pointer !important;
+        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+        overflow: hidden !important;
+        min-height: 150px !important;
+    }
+
+    .pos-container .pos-product-card:hover {
+        transform: translateY(-4px) !important;
+        box-shadow: 0 12px 28px rgba(37, 99, 235, 0.18), 0 4px 12px rgba(37, 99, 235, 0.10) !important;
+        border-color: rgba(37, 99, 235, 0.25) !important;
+    }
+
+    .pos-container .pos-product-card:active {
+        transform: translateY(-1px) scale(0.98) !important;
+    }
+
+    .pos-container .pos-product-card.pos-out-of-stock {
+        opacity: 0.55 !important;
+        filter: grayscale(0.5) !important;
+        cursor: not-allowed !important;
+    }
+
+    .pos-container .pos-product-img {
+        border-radius: 12px !important;
+        overflow: hidden !important;
+        background: linear-gradient(135deg, #F1F5F9, #E2E8F0) !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        flex-shrink: 0 !important;
+        box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05) !important;
+    }
+
+    .pos-container .pos-product-name {
+        font-family: 'Inter', sans-serif !important;
+        font-weight: 700 !important;
+        color: #0F172A !important;
+        line-height: 1.3 !important;
+        text-align: center !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        display: -webkit-box !important;
+        -webkit-line-clamp: 2 !important;
+        -webkit-box-orient: vertical !important;
+        width: 100% !important;
+    }
+
+    .pos-container .pos-product-price {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        gap: 1px !important;
+        width: 100% !important;
+        font-family: 'Manrope', 'Inter', sans-serif !important;
+        font-weight: 800 !important;
+        color: #2563EB !important;
+        font-variant-numeric: tabular-nums !important;
+        letter-spacing: -0.02em !important;
+    }
+
+    .pos-container .pos-cart-header { background: transparent !important; border: none !important; padding: 8px 0 !important; }
+
+    .pos-container .pos-cart-header h3 {
+        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
+        font-weight: 800 !important;
+        color: var(--p-ink) !important;
+        gap: 8px !important;
+    }
+
+    .pos-container .pos-cart-header h3 i { color: #2563EB !important; }
+
+    .pos-container .pos-cart-badge {
+        background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%) !important;
+        color: #FFFFFF !important;
+        box-shadow: 0 4px 12px rgba(37,99,235,0.45) !important;
+    }
+
+    .pos-container .pos-cart-item {
+        background: transparent !important;
+        border: none !important;
+        border-bottom: 1px solid rgba(15, 23, 42, 0.06) !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        transition: background 0.22s ease !important;
+        padding: 10px 4px !important;
+    }
+
+    .pos-container .pos-cart-item:hover {
+        background: rgba(239, 246, 255, 0.5) !important;
+        transform: none !important;
+    }
+
+    .pos-container .pos-cart-item-name {
+        font-family: 'Inter', sans-serif !important;
+        font-weight: 800 !important;
+        color: var(--p-ink) !important;
+        letter-spacing: -0.01em !important;
+    }
+
+    .pos-container .pos-cart-item-total {
+        font-family: 'Manrope', 'Inter', sans-serif !important;
+        font-variant-numeric: tabular-nums !important;
+        color: var(--p-blue) !important;
+        font-weight: 900 !important;
+    }
+
+    .pos-container .pos-qty-btn {
+        background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%) !important;
+        color: #1D4ED8 !important;
+        border: none !important;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), 0 2px 6px rgba(37,99,235,0.14) !important;
+        transition: all 0.22s cubic-bezier(0.4,0,0.2,1) !important;
+    }
+
+    .pos-container .pos-qty-btn:hover {
+        background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%) !important;
+        color: #FFFFFF !important;
+        transform: scale(1.10) !important;
+        box-shadow: 0 8px 20px rgba(37,99,235,0.50) !important;
+    }
+
+    .pos-container .pos-qty-btn:active { transform: scale(0.92) !important; }
+
+    .pos-container .pos-qty-value { color: var(--p-ink) !important; font-family: 'Manrope', sans-serif !important; }
+
+    .pos-container .pos-remove-btn {
+        background: linear-gradient(135deg, #FEF2F2 0%, #FEE2E2 100%) !important;
+        color: #EF4444 !important;
+        border: none !important;
+        border-radius: 10px !important;
+        box-shadow: 0 2px 6px rgba(239,68,68,0.18), inset 0 1px 0 rgba(255,255,255,0.70) !important;
+        transition: all 0.22s cubic-bezier(0.4,0,0.2,1) !important;
+    }
+
+    .pos-container .pos-remove-btn:hover {
+        background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%) !important;
+        color: #FFFFFF !important;
+        transform: scale(1.10) !important;
+        box-shadow: 0 8px 20px rgba(239,68,68,0.50) !important;
+    }
+
+    .pos-container .pos-cart-total-row {
+        background: linear-gradient(135deg, #3B82F6 0%, #2563EB 55%, #7C3AED 100%) !important;
+        color: #FFFFFF !important;
+        border-radius: 18px !important;
+        padding: 16px 22px !important;
+        border: none !important;
+        box-shadow: 0 14px 32px rgba(37,99,235,0.45), inset 0 1px 0 rgba(255,255,255,0.30) !important;
+    }
+
+    .pos-container .pos-cart-total-row span:first-child {
+        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
+        color: rgba(255,255,255,0.95) !important;
+        font-weight: 800 !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.10em !important;
+    }
+
+    .pos-container .pos-cart-total-row span:last-child {
+        font-family: 'Manrope', 'Inter', sans-serif !important;
+        color: #FFFFFF !important;
+        font-weight: 900 !important;
+        letter-spacing: -0.03em !important;
+        font-variant-numeric: tabular-nums !important;
+        text-shadow: 0 2px 8px rgba(0,0,0,0.18) !important;
+    }
+
+    .pos-container .pos-validate-btn,
+    .pos-container .pos-finalize-btn {
+        background: linear-gradient(135deg, #3B82F6 0%, #2563EB 30%, #06B6D4 65%, #7C3AED 100%) !important;
+        color: #FFFFFF !important;
+        border: none !important;
+        border-radius: 18px !important;
+        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
+        font-weight: 800 !important;
+        min-height: 56px !important;
+        padding: 16px 22px !important;
+        font-size: 18px !important;
+        letter-spacing: 0.01em !important;
+        box-shadow: 0 16px 38px rgba(37,99,235,0.50), 0 6px 14px rgba(6,182,212,0.30), 0 4px 12px rgba(124,58,237,0.25), inset 0 1px 0 rgba(255,255,255,0.40) !important;
+        transition: all 0.28s cubic-bezier(0.4,0,0.2,1) !important;
+        position: relative !important;
+        overflow: hidden !important;
+    }
+
+    .pos-container .pos-validate-btn:hover:not(:disabled),
+    .pos-container .pos-finalize-btn:hover:not(:disabled) {
+        transform: translateY(-2px) !important;
+        box-shadow: 0 22px 48px rgba(37,99,235,0.60), 0 8px 18px rgba(124,58,237,0.35), inset 0 1px 0 rgba(255,255,255,0.45) !important;
+    }
+
+    .pos-container .pos-validate-btn:disabled,
+    .pos-container .pos-finalize-btn:disabled {
+        background: #E5E7EB !important;
+        color: #94A3B8 !important;
+        box-shadow: none !important;
+    }
+
+    .pos-container .pos-payment-btn {
+        background: #F8FAFC !important;
+        color: #475569 !important;
+        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
+        font-weight: 800 !important;
+        border: 1px solid rgba(15, 23, 42, 0.06) !important;
+        border-radius: 14px !important;
+        box-shadow: none !important;
+        transition: all 0.22s cubic-bezier(0.4,0,0.2,1) !important;
+    }
+
+    .pos-container .pos-payment-btn:hover:not(:disabled) {
+        transform: translateY(-2px) !important;
+        background: #FFFFFF !important;
+        color: #0F172A !important;
+        box-shadow: 0 8px 20px rgba(37,99,235,0.18) !important;
+    }
+
+    .pos-container .pos-payment-btn.active {
+        background: linear-gradient(135deg, #3B82F6 0%, #2563EB 60%, #1D4ED8 100%) !important;
+        color: #FFFFFF !important;
+        border-color: transparent !important;
+        box-shadow: 0 10px 24px rgba(37,99,235,0.45), inset 0 1px 0 rgba(255,255,255,0.30) !important;
+    }
+
+    .pos-container #posCreditBtn.active {
+        background: linear-gradient(135deg, #F59E0B 0%, #D97706 60%, #B45309 100%) !important;
+        box-shadow: 0 10px 24px rgba(245,158,11,0.48), inset 0 1px 0 rgba(255,255,255,0.30) !important;
+    }
+
+    .pos-container #posPartielBtn.active {
+        background: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 60%, #6D28D9 100%) !important;
+        box-shadow: 0 10px 24px rgba(124,58,237,0.48), inset 0 1px 0 rgba(255,255,255,0.30) !important;
+    }
+
+    .pos-container .pos-payment-form input,
+    .pos-container .pos-payment-form select {
+        font-family: 'Inter', sans-serif !important;
+        color: var(--p-ink) !important;
+        background: #F8FAFC !important;
+        border: 1px solid rgba(15, 23, 42, 0.06) !important;
+        border-radius: 14px !important;
+        box-shadow: none !important;
+        transition: all 0.22s ease !important;
+    }
+
+    .pos-container .pos-payment-form input:focus,
+    .pos-container .pos-payment-form select:focus {
+        background: #FFFFFF !important;
+        outline: none !important;
+        border-color: rgba(37,99,235,0.40) !important;
+        box-shadow: 0 0 0 3px rgba(37,99,235,0.15) !important;
+    }
+
+    .pos-container .pos-products-grid::-webkit-scrollbar,
+    .pos-container .pos-cart-items::-webkit-scrollbar,
+    .pos-container .pos-payment-form::-webkit-scrollbar { width: 8px; height: 8px; }
+
+    .pos-container .pos-products-grid::-webkit-scrollbar-thumb,
+    .pos-container .pos-cart-items::-webkit-scrollbar-thumb,
+    .pos-container .pos-payment-form::-webkit-scrollbar-thumb {
+        background: linear-gradient(135deg, #93C5FD 0%, #3B82F6 100%) !important;
+        border-radius: 999px !important;
+    }
+
+    .pos-container button:focus-visible,
+    .pos-container input:focus-visible {
+        outline: 2px solid #3B82F6 !important;
+        outline-offset: 2px !important;
+    }
+
+    /* ==================== RESPONSIVE MOBILE ==================== */
+    @media (max-width: 700px) {
+        .pos-container {
+            padding: 8px !important;
+        }
+        .pos-container .pos-top-bar {
+            padding: 8px !important;
+            min-height: 68px !important;
+        }
+        .pos-container .pos-products-panel {
+            padding: 8px !important;
+        }
+        .pos-container .pos-cart-panel {
+            padding: 8px !important;
+        }
+    }
+    `;
+    document.head.appendChild(s);
+    console.log('🎨 [POS] Design 2026 injecté — logique 100% intacte');
+})();
