@@ -686,6 +686,7 @@ html += '<div class="pos-category-card" data-cat-name="' + escapeHtml(cat.nom) +
 grid.innerHTML = html;
 }
 
+
 function selectionnerCategorie(catName) {
 document.querySelectorAll('.pos-category-card').forEach(function(card) {
 card.classList.remove('active');
@@ -1172,9 +1173,6 @@ function posUpdateQty(i,ch){ var it=posCart[i]; if(!it) return; var p=posProduct
 
 /* ============================================================
    🆕 v31 : posEditQtyManually — VERSION INPUT INLINE
-   - ✅ Le numéro devient un vrai <input type="number"> (pas de prompt)
-   - ✅ Entrée ou blur = valider | Échap = annuler
-   - ✅ Stock max vérifié | Minimum 1
    ============================================================ */
 function posEditQtyManually(index) {
     var it = posCart[index];
