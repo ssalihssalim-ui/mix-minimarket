@@ -330,50 +330,16 @@ container.style.position = 'relative';
 }
 }
 
-// ✅ CORRECTIF 1 : loadClientCredits lit depuis 'ventes' (source de vérité)
 async function loadClientCredits(clientId) {
     if (!clientId) return 0;
     if (clientCreditsCache[clientId] !== undefined) return clientCreditsCache[clientId];
-
-    var total = 0;
-
-    // 1) Source de vérité : collection 'ventes' (crédit / partiel non payés)
     try {
-        var snapV = await db.collection('ventes')
-            .where('clientId', '==', clientId)
-            .get();
-        snapV.forEach(function(doc) {
-            var d = doc.data();
-            if (d.paid === true) return;
-            var statut = d.statutPaiement || '';
-            if (statut === 'payé') return;
-            if (statut !== 'crédit' && statut !== 'partiel') return;
-            var rest = (d.remainingAmount != null) ? d.remainingAmount : (d.total || 0);
-            if (rest > 0.01) total += rest;
-        });
-    } catch(e) {
-        console.warn('⚠️ loadClientCredits (ventes) :', e);
-    }
-
-    // 2) Fallback 'credits' — désactivé par défaut pour éviter double comptage
-    try {
-        var snapC = await db.collection('credits')
-            .where('clientId', '==', clientId)
-            .where('paid', '==', false)
-            .get();
-        snapC.forEach(function(doc) {
-            var d = doc.data();
-            var rest = (d.remainingAmount != null) ? d.remainingAmount : (d.total || 0);
-            if (rest > 0.01) {
-                // total += rest; // ← décommente si tu n'écris plus dans 'credits' en parallèle
-            }
-        });
-    } catch(e) {
-        console.warn('⚠️ loadClientCredits (credits) :', e);
-    }
-
-    clientCreditsCache[clientId] = total;
-    return total;
+        const snapshot = await db.collection('credits').where('clientId', '==', clientId).where('paid', '==', false).get();
+        let total = 0;
+        snapshot.forEach(doc => { const data = doc.data(); total += data.remainingAmount || data.total || 0; });
+        clientCreditsCache[clientId] = total;
+        return total;
+    } catch(e) { console.warn('Erreur chargement crédits client:', e); return 0; }
 }
 
 async function updateClientCreditDisplay(clientId) {
@@ -515,7 +481,9 @@ window._searchTimeout = setTimeout(function(){
 posProductOffset = 0;
 posSearchQuery = query.toLowerCase().trim();
 if (posViewMode === 'categories' && posSearchQuery.length > 0) { posViewMode = 'products'; posSelectedCategoryForView = null; }
-// ✅ CORRECTIF IMAGE 1 : plus de cache pour éviter les versions incomplètes
+if (posSearchQuery.length > 0 && !posSearchCache[posSearchQuery]) {
+    if (typeof fastSearch === 'function') { posSearchCache[posSearchQuery] = fastSearch(posSearchQuery).slice(); }
+}
 if(isOnPOSPage()) filterProductGrid();
 }, 80);
 }
@@ -552,8 +520,9 @@ var grid = document.getElementById('posProductGrid') || document.querySelector('
 if(!grid) return;
 if (posViewMode === 'categories') { afficherCategories(grid); return; }
 
-// ✅ CORRECTIF IMAGE 2 : toujours lire directement depuis posProductsList
-var f = fastSearch(posSearchQuery);
+var f;
+if (posSearchCache[posSearchQuery]) f = posSearchCache[posSearchQuery].slice();
+else { f = fastSearch(posSearchQuery); posSearchCache[posSearchQuery] = f.slice(); }
 
 if (posSelectedCategoryForView) {
 f = f.filter(function(p) { if (p.categories && p.categories.length > 0) return p.categories.includes(posSelectedCategoryForView); return p.categorie === posSelectedCategoryForView; });
@@ -605,11 +574,9 @@ var nameSize = isMobile ? '11px' : '13px';
 var priceSize = isMobile ? '12px' : '14px';
 var cardPad = isMobile ? '6px 4px' : '10px 8px';
 
-// ✅ CORRECTIF IMAGE 3 : validation base64 stricte + alt sécurisé (sans <mark>)
 var imgContent = '';
-var _imgOk = p.imageBase64 && typeof p.imageBase64 === 'string' && p.imageBase64.indexOf('data:image') === 0;
-if (_imgOk) {
-    imgContent = '<img src="' + p.imageBase64 + '" loading="lazy" alt="' + escapeHtml(p.nom || '') + '" style="width:100%;height:100%;object-fit:cover;border-radius:12px;">';
+if (p.imageBase64) {
+    imgContent = '<img src="' + escapeHtml(p.imageBase64) + '" loading="lazy" alt="' + dn + '" style="width:100%;height:100%;object-fit:cover;border-radius:12px;">';
 } else {
     imgContent = '<i class="fas fa-box" style="font-size:' + (isMobile ? '24px' : '32px') + ';color:#CBD5E1;"></i>';
 }
@@ -751,7 +718,6 @@ var searchInput = document.getElementById('posSearchInput'); if (searchInput) se
 if (isOnPOSPage()) filterProductGrid();
 }
 
-
 function posSearchClient(query){
 var q = query.toLowerCase().trim();
 posCurrentClient = null;
@@ -783,7 +749,6 @@ posCurrentClient = { id: client.id, name: client.nom + ' ' + client.prenom };
 var input = document.getElementById('posClientSearchInput'); if (input) input.value = posCurrentClient.name;
 if (dropdown) dropdown.style.display = 'none';
 if (clearBtn) clearBtn.style.display = 'flex';
-clientCreditsCache[client.id] = undefined;   // ✅ CORRECTIF 2
 updateClientCreditDisplay(client.id);
 updatePaymentButtons();
 if (isOnPOSPage()) renderPOS();
@@ -813,7 +778,6 @@ posCurrentClient={id:cid,name:cn}; posCurrentTable='';
 var s=document.getElementById('posClientSearchInput'); var t=document.getElementById('posTableNum');
 var d=document.getElementById('posClientDropdown'); var clearBtn=document.getElementById('posClientClearBtn');
 if(s) s.value=cn; if(t) t.value=''; if(d) d.style.display='none'; if(clearBtn) clearBtn.style.display='flex';
-clientCreditsCache[cid] = undefined;   // ✅ CORRECTIF 3
 updatePaymentButtons(); updateClientCreditDisplay(cid);
 if(isOnPOSPage()) renderPOS();
 setTimeout(function() { if (posStep === 1 && isOnPOSPage()) posGoToStep2(); }, 300);
@@ -938,7 +902,6 @@ if (typeof renderStockTable === 'function') { renderStockTable(); }
 }).catch(function(err) { console.error('❌ Erreur récupération produit:', err); });
 }
 
-// ✅ CORRECTIF 4a : input quantité dans updateCartOnly
 function updateCartOnly(){
 if(!isOnPOSPage()) return;
 var ci=document.querySelector('.pos-cart-items');
@@ -966,7 +929,7 @@ html+='<div class="pos-cart-item" style="display:flex;align-items:center;justify
 '</div>' +
 '<div class="pos-cart-item-actions" style="display:flex;align-items:center;gap:3px;flex-shrink:0;">' +
 '<button class="pos-qty-btn" onclick="posUpdateQty('+k+',-1)" style="width:'+btnSize+';height:'+btnSize+';border-radius:50%;border:2px solid var(--border);background:var(--white);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:'+fontSize+';transition:all 0.2s;box-shadow:0 1px 3px rgba(0,0,0,0.05);"><i class="fas fa-minus"></i></button>' +
-'<input type="number" class="pos-qty-input" value="'+it.quantite+'" min="1" style="font-size:'+qtySize+';font-weight:700;min-width:34px;max-width:48px;text-align:center;color:#111827;border:1.5px solid var(--border);border-radius:8px;padding:2px 4px;background:#fff;outline:none;" onchange="posUpdateQtyInput('+k+',this.value)" onkeydown="if(event.key===\'Enter\'){this.blur();}" onclick="event.stopPropagation();">' +
+'<span class="pos-qty-value" style="font-size:'+qtySize+';font-weight:700;min-width:20px;text-align:center;">'+it.quantite+'</span>' +
 '<button class="pos-qty-btn" onclick="posUpdateQty('+k+',1)" style="width:'+btnSize+';height:'+btnSize+';border-radius:50%;border:2px solid var(--border);background:var(--white);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:'+fontSize+';transition:all 0.2s;box-shadow:0 1px 3px rgba(0,0,0,0.05);"><i class="fas fa-plus"></i></button>' +
 '<button class="pos-remove-btn" onclick="posRemoveItem('+k+')" style="background:none;border:none;color:#ef4444;cursor:pointer;padding:2px;font-size:0.8rem;transition:all 0.2s;"><i class="fas fa-times"></i></button>' +
 '</div>' +
@@ -1126,7 +1089,7 @@ h+='<div class="pos-cart-item" style="display:flex;align-items:center;justify-co
 '</div>' +
 '<div class="pos-cart-item-actions" style="display:flex;align-items:center;gap:4px;flex-shrink:0;">' +
 '<button class="pos-qty-btn" onclick="posUpdateQty('+k+',-1)" style="width:'+btnSize+';height:'+btnSize+';border-radius:50%;border:none;background:linear-gradient(135deg,#EFF6FF,#DBEAFE);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:'+fontSize+';color:#1D4ED8;box-shadow:inset 0 1px 0 rgba(255,255,255,0.85),0 2px 6px rgba(37,99,235,0.14);"><i class="fas fa-minus"></i></button>' +
-'<input type="number" class="pos-qty-input" value="'+it.quantite+'" min="1" style="font-size:'+qtySize+';font-weight:800;min-width:40px;max-width:56px;text-align:center;color:#07122B;border:1.5px solid #DBEAFE;border-radius:8px;padding:2px 4px;background:#fff;outline:none;font-family:Manrope,sans-serif;" onchange="posUpdateQtyInput('+k+',this.value)" onkeydown="if(event.key===\'Enter\'){this.blur();}" onclick="event.stopPropagation();">' +
+'<span class="pos-qty-value" style="font-size:'+qtySize+';font-weight:800;min-width:22px;text-align:center;color:#07122B;">'+it.quantite+'</span>' +
 '<button class="pos-qty-btn" onclick="posUpdateQty('+k+',1)" style="width:'+btnSize+';height:'+btnSize+';border-radius:50%;border:none;background:linear-gradient(135deg,#EFF6FF,#DBEAFE);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:'+fontSize+';color:#1D4ED8;box-shadow:inset 0 1px 0 rgba(255,255,255,0.85),0 2px 6px rgba(37,99,235,0.14);"><i class="fas fa-plus"></i></button>' +
 '<button class="pos-remove-btn" onclick="posRemoveItem('+k+')" style="border:none;color:#ef4444;cursor:pointer;padding:6px;font-size:15px;border-radius:10px;background:linear-gradient(135deg,#FEF2F2,#FEE2E2);box-shadow:0 2px 6px rgba(239,68,68,0.18);"><i class="fas fa-times"></i></button>' +
 '</div>' +
@@ -1192,39 +1155,8 @@ function posNaviguerEtape(etape) { if (etape === 1) posGoToStep1(); else if (eta
 function posFilterCategory(ca){ if (ca === 'all') retournerCategories(); else selectionnerCategorie(ca); }
 function posUpdateDiscountMAD(v){ posDiscountMAD=parseFloat(v)||0; if(posDiscountMAD<0) posDiscountMAD=0; if(isOnPOSPage()) renderPOS(); }
 function posUpdateQty(i,ch){ var it=posCart[i]; if(!it) return; var p=posProductsList.find(function(x){ return x.id===it.id; }),nq=it.quantite+ch; if(nq<=0) posCart.splice(i,1); else{ if(p&&p.stock!==undefined&&nq>p.stock){ alert('Max: '+p.stock); return; } it.quantite=nq; } updateCartOnly(); posMultiCarts[posCurrentCartId] = posCart.slice(); posSauvegarderDonneesPanier(posCurrentCartId); posSaveMultiCarts(); }
-
-// ✅ CORRECTIF 5 : saisie manuelle de la quantité au clavier
-function posUpdateQtyInput(index, value) {
-    var it = posCart[index];
-    if (!it) return;
-
-    var newQty = parseInt(value, 10);
-    if (isNaN(newQty) || newQty <= 0) {
-        if (confirm('Supprimer "' + it.nom + '" du panier ?')) {
-            posCart.splice(index, 1);
-        } else {
-            updateCartOnly();
-            return;
-        }
-    } else {
-        var p = posProductsList.find(function(x) { return x.id === it.id; });
-        if (p && p.stock !== undefined && newQty > p.stock) {
-            alert('⚠️ Stock max : ' + p.stock);
-            updateCartOnly();
-            return;
-        }
-        it.quantite = newQty;
-    }
-
-    updateCartOnly();
-    posMultiCarts[posCurrentCartId] = posCart.slice();
-    posSauvegarderDonneesPanier(posCurrentCartId);
-    posSaveMultiCarts();
-}
-
 function posRemoveItem(i){ posCart.splice(i,1); updateCartOnly(); posMultiCarts[posCurrentCartId] = posCart.slice(); posSauvegarderDonneesPanier(posCurrentCartId); posSaveMultiCarts(); }
 function posCalculateTotal(){ var t=0; for(var i=0;i<posCart.length;i++) t+=posCart[i].prixUnitaire*posCart[i].quantite; return t; }
-
 
 function posGoToStep2(){
 posMultiCarts[posCurrentCartId] = posCart.slice();
@@ -1377,7 +1309,7 @@ async function posConfirmerAjoutClient() {
     if (!prenomVal || !nomVal) { alert('❌ Veuillez saisir le prénom et le nom.'); if (!prenomVal && prenom) prenom.focus(); else if (!nomVal && nom) nom.focus(); return; }
     try {
         var existing = posAllClients.find(function(c) { return (c.nom || '').toLowerCase() === nomVal.toLowerCase() && (c.prenom || '').toLowerCase() === prenomVal.toLowerCase(); });
-        if (existing) { alert('⚠️ Ce client existe déjà : ' + prenomVal + ' ' + nomVal); closeModal(); posCurrentClient = { id: existing.id, name: existing.nom + ' ' + existing.prenom }; var input = document.getElementById('posClientSearchInput'); if (input) input.value = posCurrentClient.name; clientCreditsCache[existing.id] = undefined; updateClientCreditDisplay(existing.id); updatePaymentButtons(); if (isOnPOSPage()) renderPOS(); return; }
+        if (existing) { alert('⚠️ Ce client existe déjà : ' + prenomVal + ' ' + nomVal); closeModal(); posCurrentClient = { id: existing.id, name: existing.nom + ' ' + existing.prenom }; var input = document.getElementById('posClientSearchInput'); if (input) input.value = posCurrentClient.name; updateClientCreditDisplay(existing.id); updatePaymentButtons(); if (isOnPOSPage()) renderPOS(); return; }
         var newClientData = { nom: nomVal, prenom: prenomVal, telephone: telephoneVal || '', email: emailVal || '', adresse: adresseVal || '', username: '', genre: '', whatsapp: '', facebook: '', instagram: '', ca: 0, profit: 0, pointsFidelite: 0, allergies: [], aime: [], deteste: [], description: '', createdAt: firebase.firestore.FieldValue.serverTimestamp() };
         var docRef = await db.collection('clients').add(newClientData);
         var newClient = { id: docRef.id, nom: nomVal, prenom: prenomVal, telephone: telephoneVal || '', email: emailVal || '', adresse: adresseVal || '', username: '', genre: '', whatsapp: '', facebook: '', instagram: '', ca: 0, profit: 0, pointsFidelite: 0, allergies: [], aime: [], deteste: [], description: '' };
@@ -1387,7 +1319,6 @@ async function posConfirmerAjoutClient() {
         if (typeof CacheDB !== 'undefined' && CacheDB.saveCollection) setTimeout(function() { CacheDB.saveCollection('clients'); }, 500);
         posCurrentClient = { id: docRef.id, name: nomVal + ' ' + prenomVal };
         var input = document.getElementById('posClientSearchInput'); if (input) input.value = posCurrentClient.name;
-        clientCreditsCache[docRef.id] = undefined;
         updateClientCreditDisplay(docRef.id); updatePaymentButtons();
         closeModal();
         if (isOnPOSPage()) renderPOS();
@@ -1412,9 +1343,7 @@ window.buildFullPOS = function(c) { ancienBuildFullPOS(c); setTimeout(corrigerDi
 window.addEventListener('load', corrigerDispositionMobile);
 window.addEventListener('resize', corrigerDispositionMobile);
 
-window.posCart=posCart; window.posStep=posStep; window.posProductsList=posProductsList; window.posAllClients=posAllClients; window.posCurrentClient=posCurrentClient; window.posCurrentTable=posCurrentTable; window.posDiscountMAD=posDiscountMAD; window.posAmountGiven=posAmountGiven; window.posPaymentMethod=posPaymentMethod; window.posResetCart=posResetCart; window.posAddToCartOrOpenOptions=posAddToCartOrOpenOptions; window.posSetPaymentMethod=posSetPaymentMethod; window.posCalculateTotal=posCalculateTotal; window.posFinalizeSale=posFinalizeSale; window.posGoToStep2=posGoToStep2; window.posGoToStep1=posGoToStep1; window.posSearchProducts=posSearchProducts; window.clearPosSearch=clearPosSearch
-
-; window.clearClientSearch=clearClientSearch; window.updateClearButtonVisibility=updateClearButtonVisibility; window.updateCartOnly=updateCartOnly; window.renderPOS=renderPOS; window.updatePaymentButtons=updatePaymentButtons; window.loadMoreProducts=loadMoreProducts; window.loadClientCredits=loadClientCredits; window.updateClientCreditDisplay=updateClientCreditDisplay; window.posCalculateChange=posCalculateChange; window.posUpdateQtyInput=posUpdateQtyInput; window.onProductAdded=window.onProductAdded||function(pid){ console.log('Produit ajouté:',pid); };
+window.posCart=posCart; window.posStep=posStep; window.posProductsList=posProductsList; window.posAllClients=posAllClients; window.posCurrentClient=posCurrentClient; window.posCurrentTable=posCurrentTable; window.posDiscountMAD=posDiscountMAD; window.posAmountGiven=posAmountGiven; window.posPaymentMethod=posPaymentMethod; window.posResetCart=posResetCart; window.posAddToCartOrOpenOptions=posAddToCartOrOpenOptions; window.posSetPaymentMethod=posSetPaymentMethod; window.posCalculateTotal=posCalculateTotal; window.posFinalizeSale=posFinalizeSale; window.posGoToStep2=posGoToStep2; window.posGoToStep1=posGoToStep1; window.posSearchProducts=posSearchProducts; window.clearPosSearch=clearPosSearch; window.clearClientSearch=clearClientSearch; window.updateClearButtonVisibility=updateClearButtonVisibility; window.updateCartOnly=updateCartOnly; window.renderPOS=renderPOS; window.updatePaymentButtons=updatePaymentButtons; window.loadMoreProducts=loadMoreProducts; window.loadClientCredits=loadClientCredits; window.updateClientCreditDisplay=updateClientCreditDisplay; window.posCalculateChange=posCalculateChange; window.onProductAdded=window.onProductAdded||function(pid){ console.log('Produit ajouté:',pid); };
 window.posNaviguerEtape = posNaviguerEtape;
 window.buildFullPOS = buildFullPOS;
 window.decrementerIngredientsStock = decrementerIngredientsStock;
@@ -1450,7 +1379,6 @@ window.posConfirmerAjoutClient = posConfirmerAjoutClient;
 console.log('🚀 E-SOLUTION - POS chargé (v30)');
 console.log('✅ Cartes produits modernes & responsive (3 col mobile / 4 tablette / auto-fill desktop)');
 console.log('✅ Design 2026 complet');
-
 
 // ==================== 🎨 BLOC STYLE 2026 ====================
 (function injectPosDesign2026() {
