@@ -1226,6 +1226,7 @@ function posRemoveItem(i){ posCart.splice(i,1); updateCartOnly(); posMultiCarts[
 function posCalculateTotal(){ var t=0; for(var i=0;i<posCart.length;i++) t+=posCart[i].prixUnitaire*posCart[i].quantite; return t; }
 
 
+
 function posGoToStep2(){
 posMultiCarts[posCurrentCartId] = posCart.slice();
 posSauvegarderDonneesPanier(posCurrentCartId);
