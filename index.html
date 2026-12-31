@@ -779,9 +779,10 @@ body {
 }
 
 /* ============================================
-   🎨 REFONTE MINIMALISTE — SIDEBAR + DASHBOARD
+   🎨 REFONTE MINIMALISTE — DASHBOARD
    Bleu #2563EB + Blanc + Gris #F7F8FA
-   Cohérent avec POS et pages admin
+   ⚠️ Les blocs .sidebar et .client-sidebar ont été retirés
+      (gérés dans style.css → section "SIDEBAR STYLE POS 2026")
    ============================================ */
 
 /* ========== DASHBOARD CONTAINER ========== */
@@ -835,164 +836,6 @@ body {
     font-family: 'Inter', sans-serif !important;
 }
 
-/* ========== SIDEBAR ========== */
-.sidebar {
-    background: #FFFFFF !important;
-    border-right: 1px solid #E2E8F0 !important;
-    box-shadow: 2px 0 12px rgba(0,0,0,0.03) !important;
-    font-family: 'Inter', sans-serif !important;
-}
-
-.sidebar .sidebar-header {
-    background: #FFFFFF !important;
-    border-bottom: 1px solid #E2E8F0 !important;
-    padding: 20px 18px !important;
-}
-
-.sidebar .sidebar-logo {
-    width: 52px !important;
-    height: 52px !important;
-    background: linear-gradient(135deg, #EFF6FF, #DBEAFE) !important;
-    border-radius: 14px !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    margin-bottom: 12px !important;
-    border: 1px solid #BFDBFE !important;
-}
-
-.sidebar .sidebar-logo-img {
-    width: 100% !important;
-    height: 100% !important;
-    object-fit: cover !important;
-    border-radius: 12px !important;
-}
-
-.sidebar .sidebar-header h2 {
-    color: #0F172A !important;
-    font-size: 18px !important;
-    font-weight: 800 !important;
-    letter-spacing: -0.4px !important;
-    margin: 0 0 2px 0 !important;
-}
-
-.sidebar .sidebar-header h2 span {
-    color: #2563EB !important;
-}
-
-.sidebar .sidebar-subtitle {
-    color: #64748B !important;
-    font-size: 11px !important;
-    font-weight: 600 !important;
-    letter-spacing: 0.8px !important;
-    text-transform: uppercase !important;
-}
-
-.sidebar .sidebar-nav {
-    padding: 12px 10px !important;
-    flex: 1 !important;
-    overflow-y: auto !important;
-}
-
-.sidebar .sidebar-nav ul {
-    list-style: none !important;
-    padding: 0 !important;
-    margin: 0 0 12px 0 !important;
-}
-
-/* ========== NAV ITEMS ========== */
-.sidebar .nav-item {
-    display: flex !important;
-    align-items: center !important;
-    gap: 12px !important;
-    padding: 12px 16px !important;
-    border-radius: 10px !important;
-    color: #334155 !important;
-    font-size: 14px !important;
-    font-weight: 500 !important;
-    cursor: pointer !important;
-    transition: all 0.15s ease !important;
-    margin-bottom: 2px !important;
-    border: 1px solid transparent !important;
-    user-select: none !important;
-    position: relative !important;
-}
-
-.sidebar .nav-item:hover {
-    background: #F1F5F9 !important;
-    color: #2563EB !important;
-}
-
-.sidebar .nav-item.active {
-    background: #EFF6FF !important;
-    color: #2563EB !important;
-    font-weight: 700 !important;
-    border-color: #BFDBFE !important;
-}
-
-.sidebar .nav-item.active i {
-    color: #2563EB !important;
-}
-
-.sidebar .nav-item i {
-    width: 20px !important;
-    text-align: center !important;
-    font-size: 15px !important;
-    color: #64748B !important;
-    transition: color 0.15s ease !important;
-}
-
-.sidebar .nav-item:hover i {
-    color: #2563EB !important;
-}
-
-/* ========== LOGOUT ITEM ========== */
-.sidebar .nav-item.logout-item {
-    color: #DC2626 !important;
-    margin-top: 8px !important;
-    border-top: 1px solid #F1F5F9 !important;
-    padding-top: 12px !important;
-}
-
-.sidebar .nav-item.logout-item i {
-    color: #DC2626 !important;
-}
-
-.sidebar .nav-item.logout-item:hover {
-    background: #FEF2F2 !important;
-    color: #DC2626 !important;
-}
-
-/* ========== SIDEBAR FOOTER ========== */
-.sidebar .sidebar-footer {
-    background: #F8FAFC !important;
-    border-top: 1px solid #E2E8F0 !important;
-    padding: 14px 18px !important;
-}
-
-.sidebar .sidebar-footer .user-info {
-    display: flex !important;
-    align-items: center !important;
-    gap: 8px !important;
-    color: #0F172A !important;
-    font-size: 13px !important;
-    font-weight: 600 !important;
-}
-
-.sidebar .sidebar-footer .user-info i {
-    color: #2563EB !important;
-    font-size: 20px !important;
-}
-
-.sidebar .sidebar-footer #sidebarRole {
-    color: #2563EB !important;
-    font-size: 11px !important;
-    font-weight: 700 !important;
-    text-transform: uppercase !important;
-    letter-spacing: 0.5px !important;
-    margin-top: 4px !important;
-}
-
 /* ========== MOBILE MENU BUTTON ========== */
 .mobile-menu-btn {
     background: #FFFFFF !important;
@@ -1020,150 +863,6 @@ body {
 .sidebar-overlay {
     background: rgba(15, 23, 42, 0.5) !important;
     backdrop-filter: blur(4px) !important;
-}
-
-/* ========== CLIENT SIDEBAR (même style) ========== */
-.client-sidebar {
-    background: #FFFFFF !important;
-    border-right: 1px solid #E2E8F0 !important;
-    box-shadow: 2px 0 12px rgba(0,0,0,0.03) !important;
-    font-family: 'Inter', sans-serif !important;
-}
-
-.client-sidebar .sidebar-header {
-    background: #FFFFFF !important;
-    border-bottom: 1px solid #E2E8F0 !important;
-    padding: 20px 18px !important;
-}
-
-.client-sidebar .sidebar-logo {
-    width: 52px !important;
-    height: 52px !important;
-    background: linear-gradient(135deg, #EFF6FF, #DBEAFE) !important;
-    border-radius: 14px !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    margin-bottom: 12px !important;
-    border: 1px solid #BFDBFE !important;
-}
-
-.client-sidebar .sidebar-logo-img {
-    width: 100% !important;
-    height: 100% !important;
-    object-fit: cover !important;
-    border-radius: 12px !important;
-}
-
-.client-sidebar .sidebar-header h2 {
-    color: #0F172A !important;
-    font-size: 18px !important;
-    font-weight: 800 !important;
-    letter-spacing: -0.4px !important;
-    margin: 0 0 2px 0 !important;
-}
-
-.client-sidebar .sidebar-header h2 span {
-    color: #2563EB !important;
-}
-
-.client-sidebar .sidebar-subtitle {
-    color: #64748B !important;
-    font-size: 11px !important;
-    font-weight: 600 !important;
-    letter-spacing: 0.8px !important;
-    text-transform: uppercase !important;
-}
-
-.client-sidebar .sidebar-nav {
-    padding: 12px 10px !important;
-    flex: 1 !important;
-    overflow-y: auto !important;
-}
-
-.client-sidebar .sidebar-nav ul {
-    list-style: none !important;
-    padding: 0 !important;
-    margin: 0 0 12px 0 !important;
-}
-
-.client-sidebar .nav-item {
-    display: flex !important;
-    align-items: center !important;
-    gap: 12px !important;
-    padding: 12px 16px !important;
-    border-radius: 10px !important;
-    color: #334155 !important;
-    font-size: 14px !important;
-    font-weight: 500 !important;
-    cursor: pointer !important;
-    transition: all 0.15s ease !important;
-    margin-bottom: 2px !important;
-    border: 1px solid transparent !important;
-    user-select: none !important;
-}
-
-.client-sidebar .nav-item:hover {
-    background: #F1F5F9 !important;
-    color: #2563EB !important;
-}
-
-.client-sidebar .nav-item.active {
-    background: #EFF6FF !important;
-    color: #2563EB !important;
-    font-weight: 700 !important;
-    border-color: #BFDBFE !important;
-}
-
-.client-sidebar .nav-item.active i {
-    color: #2563EB !important;
-}
-
-.client-sidebar .nav-item i {
-    width: 20px !important;
-    text-align: center !important;
-    font-size: 15px !important;
-    color: #64748B !important;
-    transition: color 0.15s ease !important;
-}
-
-.client-sidebar .nav-item:hover i {
-    color: #2563EB !important;
-}
-
-.client-sidebar .nav-item.logout-item {
-    color: #DC2626 !important;
-    margin-top: 8px !important;
-    border-top: 1px solid #F1F5F9 !important;
-    padding-top: 12px !important;
-}
-
-.client-sidebar .nav-item.logout-item i {
-    color: #DC2626 !important;
-}
-
-.client-sidebar .nav-item.logout-item:hover {
-    background: #FEF2F2 !important;
-}
-
-.client-sidebar .sidebar-footer {
-    background: #F8FAFC !important;
-    border-top: 1px solid #E2E8F0 !important;
-    padding: 14px 18px !important;
-}
-
-.client-sidebar .sidebar-footer .user-info {
-    display: flex !important;
-    align-items: center !important;
-    gap: 8px !important;
-    color: #0F172A !important;
-    font-size: 13px !important;
-    font-weight: 600 !important;
-}
-
-.client-sidebar .sidebar-footer .user-info i {
-    color: #2563EB !important;
-    font-size: 20px !important;
 }
 
 /* ========== CONTENU DYNAMIQUE (cartes admin) ========== */
@@ -1270,7 +969,7 @@ body {
     background: #FAFBFC !important;
 }
 
-/* ========== RESPONSIVE SIDEBAR ========== */
+/* ========== RESPONSIVE DASHBOARD ========== */
 @media (max-width: 768px) {
     .dashboard .main-content {
         padding: 16px !important;
@@ -1288,24 +987,6 @@ body {
     .dashboard .page-header .header-title i {
         padding: 8px !important;
         font-size: 15px !important;
-    }
-
-    .sidebar .sidebar-header {
-        padding: 16px 16px !important;
-    }
-
-    .sidebar .sidebar-logo {
-        width: 44px !important;
-        height: 44px !important;
-    }
-
-    .sidebar .sidebar-header h2 {
-        font-size: 16px !important;
-    }
-
-    .sidebar .nav-item {
-        padding: 11px 14px !important;
-        font-size: 13px !important;
     }
 
     .mobile-menu-btn {
@@ -1344,36 +1025,6 @@ body {
     #dynamicContent .card-header h3 {
         font-size: 16px !important;
     }
-}
-
-/* ========== SCROLLBAR DOUCE POUR NAV ========== */
-.sidebar .sidebar-nav::-webkit-scrollbar,
-.client-sidebar .sidebar-nav::-webkit-scrollbar {
-    width: 4px;
-}
-
-.sidebar .sidebar-nav::-webkit-scrollbar-track,
-.client-sidebar .sidebar-nav::-webkit-scrollbar-track {
-    background: transparent;
-}
-
-.sidebar .sidebar-nav::-webkit-scrollbar-thumb,
-.client-sidebar .sidebar-nav::-webkit-scrollbar-thumb {
-    background: #E2E8F0;
-    border-radius: 2px;
-}
-
-/* ========== SIDEBAR ACTIVE STATE (compatible avec admin.js) ========== */
-.sidebar .nav-item.active::before {
-    content: '' !important;
-    position: absolute !important;
-    left: 0 !important;
-    top: 50% !important;
-    transform: translateY(-50%) !important;
-    width: 3px !important;
-    height: 60% !important;
-    background: #2563EB !important;
-    border-radius: 0 3px 3px 0 !important;
 }
 
 /* ============================================================
@@ -1638,6 +1289,443 @@ body {
         width: 30px !important;
         height: 30px !important;
         font-size: 12px !important;
+    }
+}
+
+/* ============================================================
+   🎨 SIDEBAR — STYLE POS 2026 (BLANC + BLEU #2563EB)
+   Override final — gagne sur tout (spécificité + !important)
+   ============================================================ */
+
+/* ========== CONTAINER SIDEBAR ========== */
+html body .sidebar,
+html body .client-sidebar {
+    background: #FFFFFF !important;
+    border-right: 1px solid rgba(15, 23, 42, 0.06) !important;
+    box-shadow:
+        0 8px 32px rgba(15, 23, 42, 0.08),
+        1px 0 0 rgba(15, 23, 42, 0.03),
+        inset -1px 0 0 rgba(255, 255, 255, 0.9) !important;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+    letter-spacing: -0.01em !important;
+    width: 300px !important;
+}
+
+/* ========== HEADER (logo + titre) ========== */
+html body .sidebar .sidebar-header,
+html body .client-sidebar .sidebar-header {
+    background: linear-gradient(180deg, #FFFFFF 0%, #F8FBFF 60%, #EFF6FF 100%) !important;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.05) !important;
+    padding: 24px 20px 22px !important;
+    position: relative !important;
+    text-align: center !important;
+}
+
+html body .sidebar .sidebar-header::after,
+html body .client-sidebar .sidebar-header::after {
+    content: '' !important;
+    position: absolute !important;
+    bottom: 0 !important;
+    left: 20px !important;
+    right: 20px !important;
+    height: 2px !important;
+    background: linear-gradient(90deg, transparent, rgba(37, 99, 235, 0.20), transparent) !important;
+    border-radius: 2px !important;
+}
+
+/* Logo rond dégradé bleu + halo */
+html body .sidebar .sidebar-logo,
+html body .client-sidebar .sidebar-logo {
+    width: 60px !important;
+    height: 60px !important;
+    margin: 0 auto 14px !important;
+    background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%) !important;
+    border-radius: 50% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border: 2px solid #3B82F6 !important;
+    box-shadow:
+        0 8px 22px rgba(59, 130, 246, 0.30),
+        0 2px 6px rgba(59, 130, 246, 0.20),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+html body .sidebar .sidebar-logo:hover,
+html body .client-sidebar .sidebar-logo:hover {
+    transform: scale(1.06) rotate(-2deg) !important;
+    box-shadow:
+        0 12px 28px rgba(59, 130, 246, 0.45),
+        0 4px 10px rgba(59, 130, 246, 0.25),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+}
+
+html body .sidebar .sidebar-logo-img,
+html body .client-sidebar .sidebar-logo-img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    border-radius: 50% !important;
+}
+
+/* Titre "E-SOLUTION POS" */
+html body .sidebar .sidebar-header h2,
+html body .client-sidebar .sidebar-header h2 {
+    color: #07122B !important;
+    font-size: 19px !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.04em !important;
+    margin: 0 0 4px 0 !important;
+    font-family: 'Inter', sans-serif !important;
+    line-height: 1.15 !important;
+}
+
+html body .sidebar .sidebar-header h2 span,
+html body .client-sidebar .sidebar-header h2 span {
+    background: linear-gradient(135deg, #3B82F6 0%, #2563EB 50%, #7C3AED 100%) !important;
+    -webkit-background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    background-clip: text !important;
+    color: #2563EB !important;
+}
+
+/* Sous-titre "POINT DE VENTE" */
+html body .sidebar .sidebar-subtitle,
+html body .client-sidebar .sidebar-subtitle {
+    color: #64748B !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.14em !important;
+    text-transform: uppercase !important;
+    margin-top: 6px !important;
+}
+
+/* ========== ZONE DE NAVIGATION ========== */
+html body .sidebar .sidebar-nav,
+html body .client-sidebar .sidebar-nav {
+    padding: 16px 12px !important;
+    flex: 1 !important;
+    overflow-y: auto !important;
+    background: #FFFFFF !important;
+}
+
+html body .sidebar .sidebar-nav ul,
+html body .client-sidebar .sidebar-nav ul {
+    list-style: none !important;
+    padding: 0 !important;
+    margin: 0 0 14px 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4px !important;
+}
+
+/* ========== ITEM DE MENU (état normal) ========== */
+html body .sidebar .nav-item,
+html body .client-sidebar .nav-item {
+    display: flex !important;
+    align-items: center !important;
+    gap: 13px !important;
+    padding: 13px 16px !important;
+    border-radius: 14px !important;
+    color: #475569 !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    margin-bottom: 0 !important;
+    border: 1px solid transparent !important;
+    user-select: none !important;
+    position: relative !important;
+    letter-spacing: -0.01em !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+/* Icône */
+html body .sidebar .nav-item i,
+html body .client-sidebar .nav-item i {
+    width: 22px !important;
+    text-align: center !important;
+    font-size: 16px !important;
+    color: #94A3B8 !important;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    flex-shrink: 0 !important;
+}
+
+/* ========== HOVER — bleu pâle + translation ========== */
+html body .sidebar .nav-item:hover,
+html body .client-sidebar .nav-item:hover {
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.08) 0%, rgba(37, 99, 235, 0.06) 100%) !important;
+    color: #2563EB !important;
+    transform: translateX(3px) !important;
+    border-color: rgba(59, 130, 246, 0.15) !important;
+    box-shadow:
+        0 2px 8px rgba(37, 99, 235, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+}
+
+html body .sidebar .nav-item:hover i,
+html body .client-sidebar .nav-item:hover i {
+    color: #2563EB !important;
+    transform: scale(1.12) !important;
+}
+
+/* ========== ACTIF — DÉGRADÉ BLEU + OMBRE + BARRE BLANCHE ========== */
+html body .sidebar .nav-item.active,
+html body .client-sidebar .nav-item.active {
+    background: linear-gradient(135deg, #3B82F6 0%, #2563EB 55%, #1D4ED8 100%) !important;
+    color: #FFFFFF !important;
+    font-weight: 800 !important;
+    border-color: transparent !important;
+    box-shadow:
+        0 8px 20px rgba(37, 99, 235, 0.45),
+        0 2px 6px rgba(37, 99, 235, 0.30),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.10) !important;
+    transform: translateX(0) !important;
+}
+
+html body .sidebar .nav-item.active i,
+html body .client-sidebar .nav-item.active i {
+    color: #FFFFFF !important;
+    transform: scale(1.08) !important;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.15)) !important;
+}
+
+/* Barre verticale blanche lumineuse à gauche */
+html body .sidebar .nav-item.active::before,
+html body .client-sidebar .nav-item.active::before {
+    content: '' !important;
+    position: absolute !important;
+    left: -12px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    width: 4px !important;
+    height: 60% !important;
+    background: #FFFFFF !important;
+    border-radius: 0 6px 6px 0 !important;
+    box-shadow:
+        0 0 14px rgba(255, 255, 255, 0.7),
+        0 0 6px rgba(59, 130, 246, 0.4) !important;
+}
+
+/* ========== DÉCONNEXION ========== */
+html body .sidebar .nav-item.logout-item,
+html body .client-sidebar .nav-item.logout-item {
+    color: #DC2626 !important;
+    margin-top: 12px !important;
+    border-top: 1px solid rgba(15, 23, 42, 0.06) !important;
+    padding-top: 14px !important;
+    font-weight: 700 !important;
+    border-radius: 0 !important;
+    border-left: none !important;
+    border-right: none !important;
+    border-bottom: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+}
+
+html body .sidebar .nav-item.logout-item i,
+html body .client-sidebar .nav-item.logout-item i {
+    color: #DC2626 !important;
+}
+
+html body .sidebar .nav-item.logout-item:hover,
+html body .client-sidebar .nav-item.logout-item:hover {
+    background: linear-gradient(135deg, #FEF2F2 0%, #FEE2E2 100%) !important;
+    color: #DC2626 !important;
+    transform: translateX(3px) !important;
+    border-radius: 14px !important;
+    padding: 13px 16px !important;
+    border-top: none !important;
+    margin-top: 12px !important;
+    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.15) !important;
+}
+
+html body .sidebar .nav-item.logout-item:hover i,
+html body .client-sidebar .nav-item.logout-item:hover i {
+    color: #DC2626 !important;
+    transform: scale(1.10) !important;
+}
+
+/* ========== FOOTER (user info) ========== */
+html body .sidebar .sidebar-footer,
+html body .client-sidebar .sidebar-footer {
+    background: linear-gradient(180deg, #F8FBFF 0%, #EFF6FF 100%) !important;
+    border-top: 1px solid rgba(15, 23, 42, 0.05) !important;
+    padding: 18px 20px !important;
+}
+
+html body .sidebar .sidebar-footer .user-info,
+html body .client-sidebar .sidebar-footer .user-info {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    color: #07122B !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.01em !important;
+}
+
+html body .sidebar .sidebar-footer .user-info i,
+html body .client-sidebar .sidebar-footer .user-info i {
+    color: #2563EB !important;
+    font-size: 22px !important;
+    background: #FFFFFF !important;
+    padding: 5px !important;
+    border-radius: 50% !important;
+    box-shadow:
+        0 2px 8px rgba(37, 99, 235, 0.20),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+}
+
+html body .sidebar .sidebar-footer #sidebarRole,
+html body .client-sidebar .sidebar-footer #sidebarRole {
+    color: #2563EB !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.08em !important;
+    margin-top: 6px !important;
+    padding-left: 34px !important;
+}
+
+/* ========== BOUTON MENU MOBILE ========== */
+html body .mobile-menu-btn {
+    background: #FFFFFF !important;
+    color: #2563EB !important;
+    border: 1px solid rgba(15, 23, 42, 0.06) !important;
+    border-radius: 14px !important;
+    box-shadow:
+        0 4px 14px rgba(15, 23, 42, 0.08),
+        0 1px 3px rgba(15, 23, 42, 0.04),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+    width: 46px !important;
+    height: 46px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 18px !important;
+    cursor: pointer !important;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+html body .mobile-menu-btn:hover {
+    background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%) !important;
+    color: #FFFFFF !important;
+    border-color: transparent !important;
+    transform: translateY(-2px) scale(1.03) !important;
+    box-shadow:
+        0 8px 22px rgba(37, 99, 235, 0.45),
+        0 2px 6px rgba(37, 99, 235, 0.30),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+}
+
+html body .mobile-menu-btn:active {
+    transform: scale(0.94) !important;
+}
+
+/* ========== OVERLAY ========== */
+html body .sidebar-overlay {
+    background: rgba(15, 23, 42, 0.5) !important;
+    backdrop-filter: blur(4px) !important;
+    -webkit-backdrop-filter: blur(4px) !important;
+}
+
+/* ========== SCROLLBAR ========== */
+html body .sidebar .sidebar-nav::-webkit-scrollbar,
+html body .client-sidebar .sidebar-nav::-webkit-scrollbar {
+    width: 6px !important;
+}
+
+html body .sidebar .sidebar-nav::-webkit-scrollbar-track,
+html body .client-sidebar .sidebar-nav::-webkit-scrollbar-track {
+    background: transparent !important;
+}
+
+html body .sidebar .sidebar-nav::-webkit-scrollbar-thumb,
+html body .client-sidebar .sidebar-nav::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, #93C5FD 0%, #3B82F6 100%) !important;
+    border-radius: 999px !important;
+}
+
+/* ========== RESPONSIVE MOBILE ========== */
+@media (max-width: 768px) {
+    html body .sidebar .sidebar-header,
+    html body .client-sidebar .sidebar-header {
+        padding: 20px 16px 18px !important;
+    }
+
+    html body .sidebar .sidebar-logo,
+    html body .client-sidebar .sidebar-logo {
+        width: 52px !important;
+        height: 52px !important;
+    }
+
+    html body .sidebar .sidebar-header h2,
+    html body .client-sidebar .sidebar-header h2 {
+        font-size: 17px !important;
+    }
+
+    html body .sidebar .nav-item,
+    html body .client-sidebar .nav-item {
+        padding: 12px 14px !important;
+        font-size: 14px !important;
+        border-radius: 12px !important;
+        gap: 12px !important;
+    }
+
+    html body .sidebar .nav-item i,
+    html body .client-sidebar .nav-item i {
+        font-size: 15px !important;
+        width: 20px !important;
+    }
+
+    html body .mobile-menu-btn {
+        width: 42px !important;
+        height: 42px !important;
+        font-size: 16px !important;
+    }
+
+    html body .sidebar .sidebar-footer,
+    html body .client-sidebar .sidebar-footer {
+        padding: 16px !important;
+    }
+
+    html body .sidebar .sidebar-footer #sidebarRole,
+    html body .client-sidebar .sidebar-footer #sidebarRole {
+        padding-left: 30px !important;
+    }
+}
+
+@media (max-width: 480px) {
+    html body .sidebar .sidebar-header,
+    html body .client-sidebar .sidebar-header {
+        padding: 16px 14px !important;
+    }
+
+    html body .sidebar .sidebar-logo,
+    html body .client-sidebar .sidebar-logo {
+        width: 46px !important;
+        height: 46px !important;
+    }
+
+    html body .sidebar .sidebar-header h2,
+    html body .client-sidebar .sidebar-header h2 {
+        font-size: 16px !important;
+    }
+
+    html body .sidebar .nav-item,
+    html body .client-sidebar .nav-item {
+        padding: 11px 12px !important;
+        font-size: 13px !important;
+        gap: 10px !important;
+    }
+
+    html body .sidebar .sidebar-footer,
+    html body .client-sidebar .sidebar-footer {
+        padding: 14px !important;
     }
 }
 </style>
