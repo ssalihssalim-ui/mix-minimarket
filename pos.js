@@ -649,6 +649,7 @@ grid.innerHTML = html;
 updateClearButtonVisibility();
 }
 
+
 function afficherCategories(grid) {
 var isMobile = window.innerWidth < 700;
 var isTablette = window.innerWidth >= 700 && window.innerWidth <= 1024;
@@ -1028,7 +1029,10 @@ var topBar = '<div class="pos-top-bar" style="display:flex;align-items:center;ga
 '<span style="overflow:hidden;text-overflow:ellipsis;">Paiement</span></div>' +
 '</div>';
 
-/* --- DROITE : icônes Tables / En ligne 30% — alignées en haut --- */
+
+
+
+    /* --- DROITE : icônes Tables / En ligne 30% — alignées en haut --- */
 if (!window.posIsClientMode) {
 topBar += '<div class="pos-tables-enligne-bar" style="display:flex;align-items:center;justify-content:flex-end;gap:'+(isMobile?'8px':'10px')+';width:30%;flex:0 0 30%;min-width:0;overflow:visible;align-self:center;">' +
 '<button id="posTablesBtn" onclick="posAfficherCommandesTables()" title="Commandes Tables" style="position:relative;align-self:center;width:'+(isMobile?'48px':'54px')+';height:'+(isMobile?'48px':'54px')+';display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#3B82F6,#2563EB);color:#fff;border:none;border-radius:'+(isMobile?'14px':'16px')+';cursor:pointer;box-shadow:0 6px 16px rgba(37,99,235,0.45),inset 0 1px 0 rgba(255,255,255,0.30);overflow:visible;flex-shrink:0;">' +
@@ -1355,9 +1359,326 @@ if (document.getElementById('clientCreditDisplay')) document.getElementById('cli
 if (isOnPOSPage()) renderPOS();
 }
 
-function posChargerCommandesTables() { posCommandesTablesCount = 0; }
-function posChargerCommandesEnLigneCount() { posCommandesEnLigneCount = 0; }
-function posAfficherCommandesTables() { alert('Fonction à implémenter selon votre logique'); }
+// ==================== COMMANDES TABLES (MENU TACTILE) — VUE TABLEAU PRO ====================
+var posCommandesTablesList = [];
+var posTablesTri = { champ: 'createdAt', ordre: 'desc' };
+var posTablesFiltreTable = '';
+
+async function posChargerCommandesTables() {
+    try {
+        var snap = await db.collection('commandes').get();
+        posCommandesTablesList = [];
+
+        snap.forEach(function(doc) {
+            var d = doc.data();
+            if (d.paid === true) return;
+            if (d.statut && d.statut !== 'en_attente') return;
+            if (d.source && d.source !== 'menu_tactile') return;
+
+            posCommandesTablesList.push({
+                id: doc.id,
+                table: String(d.table || '—'),
+                clientName: d.clientName || ('Table ' + (d.table || '—')),
+                items: d.items || [],
+                total: d.total || 0,
+                statut: d.statut || 'en_attente',
+                source: d.source || 'menu_tactile',
+                createdAt: d.createdAt || null,
+                nbArticles: (d.items || []).reduce(function(s, it) { return s + (it.quantite || 0); }, 0)
+            });
+        });
+
+        posCommandesTablesCount = posCommandesTablesList.length;
+        posUpdateTablesBadge();
+        console.log('📋 Commandes tables chargées:', posCommandesTablesCount);
+    } catch (e) {
+        console.error('❌ Erreur posChargerCommandesTables:', e);
+    }
+}
+
+async function posChargerCommandesEnLigneCount() {
+    try {
+        var snap = await db.collection('commandes').get();
+        var count = 0;
+        snap.forEach(function(doc) {
+            var d = doc.data();
+            if (d.paid === true) return;
+            if (d.source === 'menu_tactile') return;
+            if (d.statut && d.statut !== 'en_attente') return;
+            count++;
+        });
+        posCommandesEnLigneCount = count;
+        var badge = document.querySelector('#posEnLigneBtn span');
+        if (badge) badge.textContent = count;
+    } catch (e) {
+        console.warn('⚠️ posChargerCommandesEnLigneCount:', e);
+    }
+}
+
+function posUpdateTablesBadge() {
+    var badge = document.querySelector('#posTablesBtn span');
+    if (badge) badge.textContent = posCommandesTablesCount;
+}
+
+function posFormatHeure(val) {
+    var d = toDate(val);
+    if (!d) return '—';
+    var h = String(d.getHours()).padStart(2, '0');
+    var m = String(d.getMinutes()).padStart(2, '0');
+    return h + ':' + m;
+}
+
+function posFormatDateHeure(val) {
+    var d = toDate(val);
+    if (!d) return '—';
+    var j = String(d.getDate()).padStart(2, '0');
+    var mo = String(d.getMonth() + 1).padStart(2, '0');
+    var h = String(d.getHours()).padStart(2, '0');
+    var mi = String(d.getMinutes()).padStart(2, '0');
+    return j + '/' + mo + ' ' + h + ':' + mi;
+}
+
+function posTablesTrier(champ) {
+    if (posTablesTri.champ === champ) {
+        posTablesTri.ordre = posTablesTri.ordre === 'asc' ? 'desc' : 'asc';
+    } else {
+        posTablesTri.champ = champ;
+        posTablesTri.ordre = champ === 'createdAt' ? 'desc' : 'asc';
+    }
+    posRenderModalCommandesTables();
+}
+
+function posTablesFiltrer(valeur) {
+    posTablesFiltreTable = (valeur || '').trim();
+    posRenderModalCommandesTables();
+}
+
+function posTablesListeTriee() {
+    var list = posCommandesTablesList.slice();
+
+    if (posTablesFiltreTable) {
+        var q = posTablesFiltreTable.toLowerCase();
+        list = list.filter(function(c) {
+            return c.table.toLowerCase().indexOf(q) !== -1;
+        });
+    }
+
+    var champ = posTablesTri.champ;
+    var ordre = posTablesTri.ordre === 'asc' ? 1 : -1;
+
+    list.sort(function(a, b) {
+        var va, vb;
+        if (champ === 'createdAt') {
+            va = a.createdAt && a.createdAt.toDate ? a.createdAt.toDate().getTime() : 0;
+            vb = b.createdAt && b.createdAt.toDate ? b.createdAt.toDate().getTime() : 0;
+        } else if (champ === 'table') {
+            va = parseInt(a.table, 10) || 0;
+            vb = parseInt(b.table, 10) || 0;
+        } else if (champ === 'total') {
+            va = a.total || 0;
+            vb = b.total || 0;
+        } else if (champ === 'nbArticles') {
+            va = a.nbArticles || 0;
+            vb = b.nbArticles || 0;
+        } else {
+            va = 0; vb = 0;
+        }
+        if (va < vb) return -1 * ordre;
+        if (va > vb) return 1 * ordre;
+        return 0;
+    });
+
+    return list;
+}
+
+function posAfficherCommandesTables() {
+    posChargerCommandesTables().then(function() {
+        posRenderModalCommandesTables();
+    });
+}
+
+function posRenderModalCommandesTables() {
+    var list = posTablesListeTriee();
+    var totalGeneral = 0;
+    list.forEach(function(c) { totalGeneral += (c.total || 0); });
+
+    var h = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">' +
+        '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+        '<div style="position:relative;">' +
+        '<i class="fas fa-search" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#94A3B8;font-size:13px;"></i>' +
+        '<input type="text" id="posTablesFilterInput" placeholder="Filtrer par n° table..." value="' + escapeHtml(posTablesFiltreTable) + '" oninput="posTablesFiltrer(this.value)" style="padding:8px 12px 8px 30px;border:2px solid #E2E8F0;border-radius:10px;font-size:0.85rem;font-weight:600;width:180px;outline:none;background:#fff;">' +
+        '</div>' +
+        '<span style="font-size:0.8rem;color:#64748B;font-weight:700;background:#F1F5F9;padding:6px 12px;border-radius:8px;">' + list.length + ' commande' + (list.length > 1 ? 's' : '') + '</span>' +
+        '</div>' +
+        '<button onclick="posChargerCommandesTables().then(posRenderModalCommandesTables)" style="background:linear-gradient(135deg,#3B82F6,#2563EB);color:#fff;border:none;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer;font-size:0.8rem;display:flex;align-items:center;gap:6px;"><i class="fas fa-sync-alt"></i> Rafraîchir</button>' +
+        '</div>';
+
+    if (list.length === 0) {
+        h += '<div style="text-align:center;padding:40px 20px;">' +
+            '<i class="fas fa-utensils" style="font-size:3rem;color:#CBD5E1;"></i>' +
+            '<p style="color:#94A3B8;margin-top:14px;font-size:1rem;font-weight:600;">Aucune commande en attente</p>' +
+            '<p style="color:#94A3B8;font-size:0.85rem;margin-top:6px;">Les commandes passées via le menu tactile apparaîtront ici.</p>' +
+            '</div>';
+        openModal('🍽️ Commandes Tables', h);
+        return;
+    }
+
+    h += '<div style="overflow:auto;max-height:60vh;border:1px solid #E2E8F0;border-radius:12px;background:#fff;">';
+    h += '<table style="width:100%;border-collapse:collapse;font-size:0.85rem;font-family:Inter,sans-serif;">';
+
+    h += '<thead><tr style="background:linear-gradient(135deg,#0F172A,#1E293B);color:#fff;position:sticky;top:0;z-index:2;">';
+
+    function th(label, champ, align, width) {
+        var actif = posTablesTri.champ === champ;
+        var fleche = actif ? (posTablesTri.ordre === 'asc' ? ' ▲' : ' ▼') : '';
+        var style = 'padding:12px 10px;text-align:left;font-weight:800;font-size:0.78rem;letter-spacing:0.03em;text-transform:uppercase;border-bottom:2px solid #14B8A6;cursor:pointer;user-select:none;white-space:nowrap;' +
+            (align ? 'text-align:' + align + ';' : '') +
+            (width ? 'width:' + width + ';' : '') +
+            (actif ? 'background:rgba(20,184,166,0.25);' : '');
+        return '<th style="' + style + '" onclick="posTablesTrier(\'' + champ + '\')">' + label + fleche + '</th>';
+    }
+
+    h += th('N° Table', 'table');
+    h += th('Heure', 'createdAt');
+    h += th('Articles', 'nbArticles');
+    h += th('Total', 'total', 'right');
+    h += '<th style="padding:12px 10px;text-align:center;font-weight:800;font-size:0.78rem;letter-spacing:0.03em;text-transform:uppercase;border-bottom:2px solid #14B8A6;width:160px;">Actions</th>';
+    h += '</tr></thead><tbody>';
+
+    list.forEach(function(cmd, index) {
+        var bg = index % 2 === 0 ? '#FFFFFF' : '#F8FAFC';
+
+        var apercu = (cmd.items || []).map(function(it) {
+            return (it.quantite || 1) + '× ' + (it.nom || it.name || 'Produit');
+        }).join(', ');
+        var apercuCourt = apercu.length > 45 ? apercu.substring(0, 45) + '…' : apercu;
+
+        h += '<tr style="background:' + bg + ';border-bottom:1px solid #E2E8F0;">';
+
+        h += '<td style="padding:10px;text-align:left;white-space:nowrap;">' +
+            '<span style="display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#14B8A6,#0D9488);color:#fff;padding:5px 12px;border-radius:999px;font-weight:900;font-size:0.85rem;box-shadow:0 2px 6px rgba(20,184,166,0.35);">' +
+            '<i class="fas fa-utensils" style="font-size:0.75rem;"></i> Table ' + escapeHtml(cmd.table) +
+            '</span>' +
+            '</td>';
+
+        h += '<td style="padding:10px;color:#475569;font-weight:600;white-space:nowrap;">🕐 ' + posFormatDateHeure(cmd.createdAt) + '</td>';
+
+        h += '<td style="padding:10px;color:#0F172A;" title="' + escapeHtml(apercu) + '">' +
+            '<div style="display:flex;flex-direction:column;gap:2px;">' +
+            '<span style="font-weight:800;font-size:0.9rem;">' + cmd.nbArticles + ' article' + (cmd.nbArticles > 1 ? 's' : '') + '</span>' +
+            '<span style="font-size:0.75rem;color:#64748B;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;">' + escapeHtml(apercuCourt) + '</span>' +
+            '</div>' +
+            '</td>';
+
+        h += '<td style="padding:10px;text-align:right;font-weight:900;color:#2563EB;font-size:0.95rem;white-space:nowrap;font-variant-numeric:tabular-nums;">' + (cmd.total || 0).toFixed(2) + ' MAD</td>';
+
+        h += '<td style="padding:10px;text-align:center;white-space:nowrap;">' +
+            '<div style="display:inline-flex;gap:4px;">' +
+            '<button onclick="posOuvrirCommandeTable(\'' + cmd.id + '\')" title="Ouvrir dans le POS" style="background:linear-gradient(135deg,#3B82F6,#2563EB);color:#fff;border:none;border-radius:8px;padding:7px 10px;font-weight:700;cursor:pointer;font-size:0.78rem;display:inline-flex;align-items:center;gap:4px;box-shadow:0 2px 6px rgba(37,99,235,0.35);"><i class="fas fa-cash-register"></i> POS</button>' +
+            '<button onclick="posMarquerCommandePayee(\'' + cmd.id + '\')" title="Marquer payée" style="background:linear-gradient(135deg,#10B981,#059669);color:#fff;border:none;border-radius:8px;padding:7px 10px;font-weight:700;cursor:pointer;font-size:0.78rem;box-shadow:0 2px 6px rgba(16,185,129,0.35);"><i class="fas fa-check"></i></button>' +
+            '<button onclick="posAnnulerCommandeTable(\'' + cmd.id + '\')" title="Annuler" style="background:linear-gradient(135deg,#EF4444,#DC2626);color:#fff;border:none;border-radius:8px;padding:7px 10px;font-weight:700;cursor:pointer;font-size:0.78rem;box-shadow:0 2px 6px rgba(239,68,68,0.35);"><i class="fas fa-times"></i></button>' +
+            '</div>' +
+            '</td>';
+
+        h += '</tr>';
+    });
+
+    h += '</tbody>';
+
+    h += '<tfoot><tr style="background:linear-gradient(135deg,#EFF6FF,#DBEAFE);font-weight:900;">' +
+        '<td colspan="3" style="padding:12px 10px;text-align:right;color:#1E293B;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.05em;">Total général (' + list.length + ' commande' + (list.length > 1 ? 's' : '') + ')</td>' +
+        '<td style="padding:12px 10px;text-align:right;color:#2563EB;font-size:1.05rem;font-variant-numeric:tabular-nums;">' + totalGeneral.toFixed(2) + ' MAD</td>' +
+        '<td></td>' +
+        '</tr></tfoot>';
+
+    h += '</table></div>';
+
+    h += '<div style="text-align:right;margin-top:14px;"><button onclick="closeModal()" style="background:#E2E8F0;color:#475569;border:none;border-radius:10px;padding:10px 22px;font-weight:700;cursor:pointer;">Fermer</button></div>';
+
+    openModal('🍽️ Commandes Tables — Menu Tactile', h);
+
+    if (posTablesFiltreTable) {
+        setTimeout(function() {
+            var inp = document.getElementById('posTablesFilterInput');
+            if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+        }, 80);
+    }
+}
+
+function posOuvrirCommandeTable(commandeId) {
+    var cmd = posCommandesTablesList.find(function(c) { return c.id === commandeId; });
+    if (!cmd) return;
+
+    posCart = [];
+    (cmd.items || []).forEach(function(it) {
+        var prod = posProductsList.find(function(p) { return p.id === it.id; });
+        var prix = it.prixUnitaire || (prod ? (prod.prixPromo && prod.prixPromo > 0 ? prod.prixPromo : prod.prixVente) : 0);
+        posCart.push({
+            id: it.id || ('cmd-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+            nom: it.nom || it.name || 'Produit',
+            prixUnitaire: prix,
+            prixAchat: prod ? (prod.prixAchat || 0) : 0,
+            prixPromo: prod ? (prod.prixPromo || 0) : 0,
+            prixVente: prod ? (prod.prixVente || 0) : prix,
+            quantite: it.quantite || 1,
+            categorie: prod ? (prod.categorie || '') : '',
+            imageBase64: prod ? (prod.imageBase64 || '') : '',
+            sauces: it.sauces || [],
+            interdits: it.interdits || [],
+            epice: it.epice || 'Normal',
+            sel: it.sel || 'Normal'
+        });
+    });
+    window.posCart = posCart;
+
+    posCurrentTable = String(cmd.table || '');
+    posCurrentClient = null;
+    posPaymentMethod = 'espece';
+    posDiscountMAD = 0;
+    posAmountGiven = 0;
+    posStep = 2;
+    window.posStep = 2;
+    window.posCommandeId = cmd.id;
+
+    posMultiCarts[posCurrentCartId] = posCart.slice();
+    posSauvegarderDonneesPanier(posCurrentCartId);
+    posSaveMultiCarts();
+
+    closeModal();
+    setStaticBackButtonVisibility(true);
+    if (isOnPOSPage()) renderPOS();
+
+    setTimeout(function() {
+        if (typeof window.updatePaymentButtons === 'function') window.updatePaymentButtons();
+    }, 300);
+}
+
+async function posMarquerCommandePayee(commandeId) {
+    if (!confirm('Marquer cette commande comme payée ?')) return;
+    try {
+        await db.collection('commandes').doc(commandeId).update({
+            statut: 'payé',
+            paid: true,
+            paidAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        await posChargerCommandesTables();
+        posRenderModalCommandesTables();
+    } catch (e) {
+        alert('❌ Erreur: ' + e.message);
+    }
+}
+
+async function posAnnulerCommandeTable(commandeId) {
+    if (!confirm('Annuler cette commande ?')) return;
+    try {
+        await db.collection('commandes').doc(commandeId).delete();
+        await posChargerCommandesTables();
+        posRenderModalCommandesTables();
+    } catch (e) {
+        alert('❌ Erreur: ' + e.message);
+    }
+}
+
 function posToggleVoiceSearch() { if (typeof window.toggleVoiceSearch === 'function') window.toggleVoiceSearch(); else alert('Fonction de recherche vocale non disponible'); }
 function updateClearButtonVisibility() { var input = document.getElementById('posSearchInput'); var btn = document.getElementById('posSearchClearBtn'); if (input && btn) btn.style.display = (input.value && input.value.length > 0) ? 'flex' : 'none'; }
 function goBackToPOS(){ if(window.currentUserData&&(window.currentUserData.userData.role==='caissier'||window.currentUserData.userData.role==='admin')){ if(posCart.length>0&&posStep===1){ if(!confirm('⚠️ '+posCart.length+' article(s) dans le panier. Garder ?')) posResetCart(); } navigateTo('pos'); } }
@@ -1393,6 +1714,7 @@ async function posConfirmerAjoutClient() {
         if (isOnPOSPage()) renderPOS();
     } catch(e) { alert('❌ Erreur lors de l\'ajout du client: ' + e.message); }
 }
+
 
 function corrigerDispositionMobile() {
 if (window.innerWidth <= 700) {
@@ -1446,6 +1768,21 @@ window.posRestaurerDonneesPanier = posRestaurerDonneesPanier;
 window.posChargerToutesDonneesPaniers = posChargerToutesDonneesPaniers;
 window.posAjouterNouveauClient = posAjouterNouveauClient;
 window.posConfirmerAjoutClient = posConfirmerAjoutClient;
+
+// ===== NOUVEAUX EXPORTS : Commandes Tables (Menu Tactile) =====
+window.posChargerCommandesTables = posChargerCommandesTables;
+window.posChargerCommandesEnLigneCount = posChargerCommandesEnLigneCount;
+window.posAfficherCommandesTables = posAfficherCommandesTables;
+window.posRenderModalCommandesTables = posRenderModalCommandesTables;
+window.posOuvrirCommandeTable = posOuvrirCommandeTable;
+window.posMarquerCommandePayee = posMarquerCommandePayee;
+window.posAnnulerCommandeTable = posAnnulerCommandeTable;
+window.posTablesTrier = posTablesTrier;
+window.posTablesFiltrer = posTablesFiltrer;
+window.posTablesListeTriee = posTablesListeTriee;
+window.posUpdateTablesBadge = posUpdateTablesBadge;
+window.posFormatHeure = posFormatHeure;
+window.posFormatDateHeure = posFormatDateHeure;
 
 console.log('🚀 E-SOLUTION - POS chargé (v30)');
 console.log('✅ Cartes produits modernes & responsive (3 col mobile / 4 tablette / auto-fill desktop)');
