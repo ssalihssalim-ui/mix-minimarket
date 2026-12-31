@@ -337,7 +337,6 @@ async function loadClientCredits(clientId) {
 
     var total = 0;
 
-    // 1) Source de vérité : collection 'ventes' (crédit / partiel non payés)
     try {
         var snapV = await db.collection('ventes')
             .where('clientId', '==', clientId)
@@ -355,7 +354,6 @@ async function loadClientCredits(clientId) {
         console.warn('⚠️ loadClientCredits (ventes) :', e);
     }
 
-    // 2) Fallback 'credits' — désactivé par défaut pour éviter double comptage
     try {
         var snapC = await db.collection('credits')
             .where('clientId', '==', clientId)
@@ -365,7 +363,6 @@ async function loadClientCredits(clientId) {
             var d = doc.data();
             var rest = (d.remainingAmount != null) ? d.remainingAmount : (d.total || 0);
             if (rest > 0.01) {
-                // total += rest; // ← décommente si tu n'écris plus dans 'credits' en parallèle
             }
         });
     } catch(e) {
@@ -515,7 +512,6 @@ window._searchTimeout = setTimeout(function(){
 posProductOffset = 0;
 posSearchQuery = query.toLowerCase().trim();
 if (posViewMode === 'categories' && posSearchQuery.length > 0) { posViewMode = 'products'; posSelectedCategoryForView = null; }
-// ✅ CORRECTIF IMAGE 1 : plus de cache pour éviter les versions incomplètes
 if(isOnPOSPage()) filterProductGrid();
 }, 80);
 }
@@ -552,7 +548,6 @@ var grid = document.getElementById('posProductGrid') || document.querySelector('
 if(!grid) return;
 if (posViewMode === 'categories') { afficherCategories(grid); return; }
 
-// ✅ CORRECTIF IMAGE 2 : toujours lire directement depuis posProductsList
 var f = fastSearch(posSearchQuery);
 
 if (posSelectedCategoryForView) {
@@ -605,7 +600,6 @@ var nameSize = isMobile ? '11px' : '13px';
 var priceSize = isMobile ? '12px' : '14px';
 var cardPad = isMobile ? '6px 4px' : '10px 8px';
 
-// ✅ CORRECTIF IMAGE 3 : validation base64 stricte + alt sécurisé (sans <mark>)
 var imgContent = '';
 var _imgOk = p.imageBase64 && typeof p.imageBase64 === 'string' && p.imageBase64.indexOf('data:image') === 0;
 if (_imgOk) {
@@ -648,7 +642,6 @@ if(posHasMoreProducts) html += '<div style="grid-column:1/-1;text-align:center;p
 grid.innerHTML = html;
 updateClearButtonVisibility();
 }
-
 
 function afficherCategories(grid) {
 var isMobile = window.innerWidth < 700;
@@ -784,7 +777,7 @@ posCurrentClient = { id: client.id, name: client.nom + ' ' + client.prenom };
 var input = document.getElementById('posClientSearchInput'); if (input) input.value = posCurrentClient.name;
 if (dropdown) dropdown.style.display = 'none';
 if (clearBtn) clearBtn.style.display = 'flex';
-clientCreditsCache[client.id] = undefined;   // ✅ CORRECTIF 2
+clientCreditsCache[client.id] = undefined;
 updateClientCreditDisplay(client.id);
 updatePaymentButtons();
 if (isOnPOSPage()) renderPOS();
@@ -814,7 +807,7 @@ posCurrentClient={id:cid,name:cn}; posCurrentTable='';
 var s=document.getElementById('posClientSearchInput'); var t=document.getElementById('posTableNum');
 var d=document.getElementById('posClientDropdown'); var clearBtn=document.getElementById('posClientClearBtn');
 if(s) s.value=cn; if(t) t.value=''; if(d) d.style.display='none'; if(clearBtn) clearBtn.style.display='flex';
-clientCreditsCache[cid] = undefined;   // ✅ CORRECTIF 3
+clientCreditsCache[cid] = undefined;
 updatePaymentButtons(); updateClientCreditDisplay(cid);
 if(isOnPOSPage()) renderPOS();
 setTimeout(function() { if (posStep === 1 && isOnPOSPage()) posGoToStep2(); }, 300);
@@ -939,7 +932,6 @@ if (typeof renderStockTable === 'function') { renderStockTable(); }
 }).catch(function(err) { console.error('❌ Erreur récupération produit:', err); });
 }
 
-// ✅ CORRECTIF 4a : input quantité dans updateCartOnly
 function updateCartOnly(){
 if(!isOnPOSPage()) return;
 var ci=document.querySelector('.pos-cart-items');
@@ -1005,21 +997,13 @@ return;
 buildFullPOS(c);
 }
 
-/* ============================================================
-   🆕 v28 : buildFullPOS
-   - ✅ pos-steps-nav = 70% (diminué pour laisser place aux icônes)
-   - ✅ pos-tables-enligne-bar = 30% (plus large pour bien afficher les icônes)
-   - ✅ Icônes alignées en haut avec les steps
-   ============================================================ */
 function buildFullPOS(c){
 if(posProductsList.length===0&&posCategoriesList.length===0){ c.innerHTML='<div style="text-align:center;padding:40px;"><i class="fas fa-spinner fa-spin" style="font-size:2rem;color:#14B8A6;"></i><p>Chargement...</p></div>'; return; }
 var st=posCalculateTotal(),t=st-posDiscountMAD;
 var isMobile = window.innerWidth < 700;
 
-/* ===== CONTENEUR UNIQUE : steps 70% (gauche) + icônes 30% (droite) ===== */
 var topBar = '<div class="pos-top-bar" style="display:flex;align-items:center;gap:'+(isMobile?'8px':'12px')+';margin-bottom:8px;padding:'+(isMobile?'10px 10px':'12px 16px')+';background:rgba(255,255,255,0.85);backdrop-filter:blur(20px);border-radius:999px;box-shadow:0 8px 22px rgba(37,99,235,0.10),inset 0 1px 0 rgba(255,255,255,0.9);flex-wrap:nowrap;width:100%;box-sizing:border-box;overflow:visible;min-height:'+(isMobile?'72px':'80px')+';">' +
 
-/* --- GAUCHE : steps 70% --- */
 '<div class="pos-steps-nav" style="display:flex;align-items:center;justify-content:flex-start;gap:'+(isMobile?'6px':'10px')+';width:70%;flex:0 0 70%;min-width:0;overflow:visible;align-self:center;">' +
 '<div class="pos-step ' + (posStep === 1 ? 'active' : '') + '" style="flex:0 1 auto;min-width:0;display:flex;align-items:center;justify-content:center;gap:'+(isMobile?'6px':'8px')+';font-size:'+(isMobile?'13px':'15px')+';font-weight:800;color:' + (posStep === 1 ? '#fff' : '#475569') + ';cursor:pointer;padding:'+(isMobile?'10px 14px':'12px 22px')+';border-radius:999px;transition:all 0.25s cubic-bezier(0.4,0,0.2,1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-0.01em;height:'+(isMobile?'48px':'54px')+';align-self:center;' + (posStep === 1 ? 'background:linear-gradient(135deg,#3B82F6 0%,#2563EB 55%,#1D4ED8 100%);box-shadow:0 8px 18px rgba(37,99,235,0.45),inset 0 1px 0 rgba(255,255,255,0.40),inset 0 -1px 0 rgba(0,0,0,0.10);' : 'background:linear-gradient(135deg,rgba(255,255,255,0.95),rgba(241,245,249,0.95));box-shadow:0 2px 6px rgba(15,23,42,0.06),inset 0 1px 0 rgba(255,255,255,0.95);') + '" onclick="posNaviguerEtape(1)">' +
 '<span class="step-number" style="display:inline-flex;align-items:center;justify-content:center;width:'+(isMobile?'26px':'30px')+';height:'+(isMobile?'26px':'30px')+';border-radius:50%;background:' + (posStep === 1 ? 'rgba(255,255,255,0.28)' : 'linear-gradient(135deg,#DBEAFE,#BFDBFE)') + ';color:' + (posStep === 1 ? '#fff' : '#2563EB') + ';font-size:'+(isMobile?'13px':'15px')+';font-weight:900;flex-shrink:0;box-shadow:' + (posStep === 1 ? 'inset 0 1px 0 rgba(255,255,255,0.50)' : 'inset 0 1px 0 rgba(255,255,255,0.90),0 1px 3px rgba(37,99,235,0.20)') + ';">1</span>' +
@@ -1028,8 +1012,6 @@ var topBar = '<div class="pos-top-bar" style="display:flex;align-items:center;ga
 '<span class="step-number" style="display:inline-flex;align-items:center;justify-content:center;width:'+(isMobile?'26px':'30px')+';height:'+(isMobile?'26px':'30px')+';border-radius:50%;background:' + (posStep === 2 ? 'rgba(255,255,255,0.28)' : 'linear-gradient(135deg,#DBEAFE,#BFDBFE)') + ';color:' + (posStep === 2 ? '#fff' : '#2563EB') + ';font-size:'+(isMobile?'13px':'15px')+';font-weight:900;flex-shrink:0;box-shadow:' + (posStep === 2 ? 'inset 0 1px 0 rgba(255,255,255,0.50)' : 'inset 0 1px 0 rgba(255,255,255,0.90),0 1px 3px rgba(37,99,235,0.20)') + ';">2</span>' +
 '<span style="overflow:hidden;text-overflow:ellipsis;">Paiement</span></div>' +
 '</div>';
-
-
 
 
     /* --- DROITE : icônes Tables / En ligne 30% — alignées en haut --- */
@@ -1101,6 +1083,7 @@ topBar + multiCartBar +
 '<button id="posSearchClearBtn" onclick="clearPosSearch()" style="display:'+(posSearchQuery ? 'flex' : 'none')+';position:absolute;right:10px;background:none;border:none;cursor:pointer;padding:2px;color:#94A3B8;font-size:'+(isMobile?'15px':'17px')+';align-items:center;justify-content:center;"><i class="fas fa-times-circle"></i></button>' +
 '</div>' +
 '<button id="posMicBtn" title="Recherche vocale" style="background:#fff;border:none;border-radius:50%;width:'+(isMobile?'40px':'44px')+';height:'+(isMobile?'40px':'44px')+';cursor:pointer;font-size:'+(isMobile?'16px':'18px')+';display:flex;align-items:center;justify-content:center;color:#2563EB;box-shadow:0 4px 12px rgba(15,23,42,0.08);" onclick="posToggleVoiceSearch()"><i class="fas fa-microphone"></i></button>' +
+'<button id="posAiBtn" title="Commande vocale IA" style="background:linear-gradient(135deg,#8B5CF6,#7C3AED);border:none;border-radius:50%;width:'+(isMobile?'40px':'44px')+';height:'+(isMobile?'40px':'44px')+';cursor:pointer;font-size:'+(isMobile?'16px':'18px')+';display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 4px 12px rgba(139,92,246,0.35);" onclick="posOuvrirCommandeVocaleAi()"><i class="fas fa-robot"></i></button>' +
 '</div>' +
 '</div>' +
 '</div>' +
@@ -1197,7 +1180,6 @@ function posFilterCategory(ca){ if (ca === 'all') retournerCategories(); else se
 function posUpdateDiscountMAD(v){ posDiscountMAD=parseFloat(v)||0; if(posDiscountMAD<0) posDiscountMAD=0; if(isOnPOSPage()) renderPOS(); }
 function posUpdateQty(i,ch){ var it=posCart[i]; if(!it) return; var p=posProductsList.find(function(x){ return x.id===it.id; }),nq=it.quantite+ch; if(nq<=0) posCart.splice(i,1); else{ if(p&&p.stock!==undefined&&nq>p.stock){ alert('Max: '+p.stock); return; } it.quantite=nq; } updateCartOnly(); posMultiCarts[posCurrentCartId] = posCart.slice(); posSauvegarderDonneesPanier(posCurrentCartId); posSaveMultiCarts(); }
 
-// ✅ CORRECTIF 5 : saisie manuelle de la quantité au clavier
 function posUpdateQtyInput(index, value) {
     var it = posCart[index];
     if (!it) return;
@@ -1714,7 +1696,6 @@ async function posConfirmerAjoutClient() {
         if (isOnPOSPage()) renderPOS();
     } catch(e) { alert('❌ Erreur lors de l\'ajout du client: ' + e.message); }
 }
-
 
 function corrigerDispositionMobile() {
 if (window.innerWidth <= 700) {
