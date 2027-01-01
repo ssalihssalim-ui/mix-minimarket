@@ -1,5 +1,6 @@
 // ==================== MENU TACTILE - E-SOLUTION ====================
-// 🆕 v20 : Mémorisation client (nom/tel/adresse/email) dans localStorage
+// 🆕 v21 : Suppression des blocs Épices / Sel dans menuOpenOptions (ne garder que les ingrédients)
+// v20 : Mémorisation client (nom/tel/adresse/email) dans localStorage
 // v19 : Header épuré + Panier toujours visible + Modal client
 // v18 : DESIGN 2026 aligné sur le POS
 // v17 : Splash vidéo + Welcome ajoutés
@@ -786,7 +787,7 @@ function menuAddToCartOrOpenOptions(pid) {
     }
 }
 
-// ========== OPTIONS RECETTES ==========
+// ========== OPTIONS RECETTES (🆕 v21 : sans Épices ni Sel) ==========
 async function menuOpenOptions(pid) {
     var p = menuProducts.find(function(x) { return x.id === pid; });
     if (!p) return;
@@ -829,18 +830,6 @@ async function menuOpenOptions(pid) {
             h += '</div></div>';
         });
     }
-
-    h += '<div style="margin-bottom:14px;"><label style="font-weight:700;color:#334155;display:block;margin-bottom:6px;font-size:0.85rem;">🌶️ Épices</label><div style="display:flex;flex-wrap:wrap;gap:6px;">';
-    menuEpices.forEach(function(s, idx) {
-        h += '<label style="display:flex;align-items:center;gap:5px;padding:7px 11px;border:2px solid #E2E8F0;border-radius:10px;cursor:pointer;font-size:0.8rem;background:#F8FAFC;"><input type="radio" name="menu-epice" value="' + s + '" ' + (idx === 0 ? 'checked' : '') + '> ' + s + '</label>';
-    });
-    h += '</div></div>';
-
-    h += '<div style="margin-bottom:14px;"><label style="font-weight:700;color:#334155;display:block;margin-bottom:6px;font-size:0.85rem;">🧂 Sel</label><div style="display:flex;flex-wrap:wrap;gap:6px;">';
-    menuSel.forEach(function(s, idx) {
-        h += '<label style="display:flex;align-items:center;gap:5px;padding:7px 11px;border:2px solid #E2E8F0;border-radius:10px;cursor:pointer;font-size:0.8rem;background:#F8FAFC;"><input type="radio" name="menu-sel" value="' + s + '" ' + (idx === 0 ? 'checked' : '') + '> ' + s + '</label>';
-    });
-    h += '</div></div>';
 
     h += '<div style="text-align:right;margin-top:20px;display:flex;gap:10px;justify-content:flex-end;">';
     h += '<button onclick="closeModal()" style="padding:10px 22px;border:2px solid #E2E8F0;background:#fff;border-radius:10px;font-weight:700;cursor:pointer;font-size:0.9rem;color:#475569;">Annuler</button>';
@@ -1665,4 +1654,4 @@ function injectMenuStyles() {
     document.head.appendChild(style);
 }
 
-console.log('🚀 Menu tactile E-SOLUTION v20 (Mémorisation client + Header épuré + Panier toujours visible)');
+console.log('🚀 Menu tactile E-SOLUTION v21 (Suppression Épices/Sel + Mémorisation client + Header épuré)');
