@@ -644,6 +644,7 @@ updateClearButtonVisibility();
 }
 
 
+
 function afficherCategories(grid) {
 var isMobile = window.innerWidth < 700;
 var isTablette = window.innerWidth >= 700 && window.innerWidth <= 1024;
@@ -879,12 +880,6 @@ h += '</label>';
 h += '</div></div>';
 });
 }
-h += '<div style="margin-bottom:12px;"><label style="font-weight:700;font-size:0.9rem;">🌶️ Épices:</label><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;">';
-posEpicesList.forEach(function(s, idx) { h += '<label style="padding:6px 12px;border:2px solid #e2e8f0;border-radius:8px;cursor:pointer;font-size:0.85rem;"><input type="radio" name="pos-epice" value="' + s + '" ' + (idx === 0 ? 'checked' : '') + '> ' + s + '</label>'; });
-h += '</div></div>';
-h += '<div style="margin-bottom:12px;"><label style="font-weight:700;font-size:0.9rem;">🧂 Sel:</label><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;">';
-posSelList.forEach(function(s, idx) { h += '<label style="padding:6px 12px;border:2px solid #e2e8f0;border-radius:8px;cursor:pointer;font-size:0.85rem;"><input type="radio" name="pos-sel" value="' + s + '" ' + (idx === 0 ? 'checked' : '') + '> ' + s + '</label>'; });
-h += '</div></div>';
 h += '<div style="text-align:right;margin-top:16px;display:flex;gap:10px;justify-content:flex-end;"><button class="btn-cancel" onclick="closeModal()" style="font-size:0.9rem;padding:10px 20px;">Annuler</button><button class="btn-save" onclick="posConfirmOptions()" style="font-size:0.9rem;padding:10px 24px;"><i class="fas fa-check"></i> Ajouter au panier</button></div>';
 openModal('Personnaliser - ' + escapeHtml(p.nom), h);
 }
@@ -1013,7 +1008,6 @@ var topBar = '<div class="pos-top-bar" style="display:flex;align-items:center;ga
 '<span class="step-number" style="display:inline-flex;align-items:center;justify-content:center;width:'+(isMobile?'26px':'30px')+';height:'+(isMobile?'26px':'30px')+';border-radius:50%;background:' + (posStep === 2 ? 'rgba(255,255,255,0.28)' : 'linear-gradient(135deg,#DBEAFE,#BFDBFE)') + ';color:' + (posStep === 2 ? '#fff' : '#2563EB') + ';font-size:'+(isMobile?'13px':'15px')+';font-weight:900;flex-shrink:0;box-shadow:' + (posStep === 2 ? 'inset 0 1px 0 rgba(255,255,255,0.50)' : 'inset 0 1px 0 rgba(255,255,255,0.90),0 1px 3px rgba(37,99,235,0.20)') + ';">2</span>' +
 '<span style="overflow:hidden;text-overflow:ellipsis;">Paiement</span></div>' +
 '</div>';
-
 
 
     /* --- DROITE : icônes Tables / En ligne 30% — alignées en haut --- */
@@ -1717,6 +1711,7 @@ async function posConfirmerAjoutClient() {
         if (isOnPOSPage()) renderPOS();
     } catch(e) { alert('❌ Erreur lors de l\'ajout du client: ' + e.message); }
 }
+
 
 
 function corrigerDispositionMobile() {
