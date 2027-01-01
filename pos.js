@@ -643,6 +643,7 @@ grid.innerHTML = html;
 updateClearButtonVisibility();
 }
 
+
 function afficherCategories(grid) {
 var isMobile = window.innerWidth < 700;
 var isTablette = window.innerWidth >= 700 && window.innerWidth <= 1024;
@@ -1014,6 +1015,7 @@ var topBar = '<div class="pos-top-bar" style="display:flex;align-items:center;ga
 '</div>';
 
 
+
     /* --- DROITE : icônes Tables / En ligne 30% — alignées en haut --- */
 if (!window.posIsClientMode) {
 topBar += '<div class="pos-tables-enligne-bar" style="display:flex;align-items:center;justify-content:flex-end;gap:'+(isMobile?'8px':'10px')+';width:30%;flex:0 0 30%;min-width:0;overflow:visible;align-self:center;">' +
@@ -1361,6 +1363,9 @@ async function posChargerCommandesTables() {
                 id: doc.id,
                 table: String(d.table || '—'),
                 clientName: d.clientName || ('Table ' + (d.table || '—')),
+                clientPhone: d.clientPhone || '',
+                clientAddress: d.clientAddress || '',
+                clientEmail: d.clientEmail || '',
                 items: d.items || [],
                 total: d.total || 0,
                 statut: d.statut || 'en_attente',
@@ -1517,10 +1522,11 @@ function posRenderModalCommandesTables() {
             (align ? 'text-align:' + align + ';' : '') +
             (width ? 'width:' + width + ';' : '') +
             (actif ? 'background:rgba(20,184,166,0.25);' : '');
-        return '<th style="' + style + '" onclick="posTablesTrier(\'' + champ + '\')">' + label + fleche + '</th>';
+        return '<th style="' + style + '"' + (champ ? ' onclick="posTablesTrier(\'' + champ + '\')"' : '') + '>' + label + fleche + '</th>';
     }
 
     h += th('N° Table', 'table');
+    h += th('Client', null);
     h += th('Heure', 'createdAt');
     h += th('Articles', 'nbArticles');
     h += th('Total', 'total', 'right');
@@ -1535,26 +1541,41 @@ function posRenderModalCommandesTables() {
         }).join(', ');
         var apercuCourt = apercu.length > 45 ? apercu.substring(0, 45) + '…' : apercu;
 
+        // 🔍 Bloc client : nom + téléphone + adresse + email
+        var clientNom = cmd.clientName || 'Passager';
+        var clientTel = cmd.clientPhone || '';
+        var clientAdresse = cmd.clientAddress || '';
+        var clientEmail = cmd.clientEmail || '';
+
+        var clientBlock = '<div style="display:flex;flex-direction:column;gap:3px;">' +
+            '<span style="font-weight:800;font-size:0.9rem;color:#07122B;">' + escapeHtml(clientNom) + '</span>' +
+            (clientTel ? '<span style="font-size:0.78rem;color:#475569;font-weight:600;"><i class="fas fa-phone" style="color:#10B981;margin-right:4px;font-size:0.7rem;"></i>' + escapeHtml(clientTel) + '</span>' : '') +
+            (clientAdresse ? '<span style="font-size:0.75rem;color:#64748B;font-weight:500;"><i class="fas fa-map-marker-alt" style="color:#8B5CF6;margin-right:4px;font-size:0.7rem;"></i>' + escapeHtml(clientAdresse) + '</span>' : '') +
+            (clientEmail ? '<span style="font-size:0.75rem;color:#64748B;font-weight:500;"><i class="fas fa-envelope" style="color:#3B82F6;margin-right:4px;font-size:0.7rem;"></i>' + escapeHtml(clientEmail) + '</span>' : '') +
+            '</div>';
+
         h += '<tr style="background:' + bg + ';border-bottom:1px solid #E2E8F0;">';
 
-        h += '<td style="padding:10px;text-align:left;white-space:nowrap;">' +
+        h += '<td style="padding:10px;text-align:left;white-space:nowrap;vertical-align:top;">' +
             '<span style="display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#14B8A6,#0D9488);color:#fff;padding:5px 12px;border-radius:999px;font-weight:900;font-size:0.85rem;box-shadow:0 2px 6px rgba(20,184,166,0.35);">' +
             '<i class="fas fa-utensils" style="font-size:0.75rem;"></i> Table ' + escapeHtml(cmd.table) +
             '</span>' +
             '</td>';
 
-        h += '<td style="padding:10px;color:#475569;font-weight:600;white-space:nowrap;">🕐 ' + posFormatDateHeure(cmd.createdAt) + '</td>';
+        h += '<td style="padding:10px;vertical-align:top;">' + clientBlock + '</td>';
 
-        h += '<td style="padding:10px;color:#0F172A;" title="' + escapeHtml(apercu) + '">' +
+        h += '<td style="padding:10px;color:#475569;font-weight:600;white-space:nowrap;vertical-align:top;">🕐 ' + posFormatDateHeure(cmd.createdAt) + '</td>';
+
+        h += '<td style="padding:10px;color:#0F172A;vertical-align:top;" title="' + escapeHtml(apercu) + '">' +
             '<div style="display:flex;flex-direction:column;gap:2px;">' +
             '<span style="font-weight:800;font-size:0.9rem;">' + cmd.nbArticles + ' article' + (cmd.nbArticles > 1 ? 's' : '') + '</span>' +
             '<span style="font-size:0.75rem;color:#64748B;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;">' + escapeHtml(apercuCourt) + '</span>' +
             '</div>' +
             '</td>';
 
-        h += '<td style="padding:10px;text-align:right;font-weight:900;color:#2563EB;font-size:0.95rem;white-space:nowrap;font-variant-numeric:tabular-nums;">' + (cmd.total || 0).toFixed(2) + ' MAD</td>';
+        h += '<td style="padding:10px;text-align:right;font-weight:900;color:#2563EB;font-size:0.95rem;white-space:nowrap;font-variant-numeric:tabular-nums;vertical-align:top;">' + (cmd.total || 0).toFixed(2) + ' MAD</td>';
 
-        h += '<td style="padding:10px;text-align:center;white-space:nowrap;">' +
+        h += '<td style="padding:10px;text-align:center;white-space:nowrap;vertical-align:top;">' +
             '<div style="display:inline-flex;gap:4px;">' +
             '<button onclick="posOuvrirCommandeTable(\'' + cmd.id + '\')" title="Ouvrir dans le POS" style="background:linear-gradient(135deg,#3B82F6,#2563EB);color:#fff;border:none;border-radius:8px;padding:7px 10px;font-weight:700;cursor:pointer;font-size:0.78rem;display:inline-flex;align-items:center;gap:4px;box-shadow:0 2px 6px rgba(37,99,235,0.35);"><i class="fas fa-cash-register"></i> POS</button>' +
             '<button onclick="posMarquerCommandePayee(\'' + cmd.id + '\')" title="Marquer payée" style="background:linear-gradient(135deg,#10B981,#059669);color:#fff;border:none;border-radius:8px;padding:7px 10px;font-weight:700;cursor:pointer;font-size:0.78rem;box-shadow:0 2px 6px rgba(16,185,129,0.35);"><i class="fas fa-check"></i></button>' +
@@ -1568,7 +1589,7 @@ function posRenderModalCommandesTables() {
     h += '</tbody>';
 
     h += '<tfoot><tr style="background:linear-gradient(135deg,#EFF6FF,#DBEAFE);font-weight:900;">' +
-        '<td colspan="3" style="padding:12px 10px;text-align:right;color:#1E293B;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.05em;">Total général (' + list.length + ' commande' + (list.length > 1 ? 's' : '') + ')</td>' +
+        '<td colspan="4" style="padding:12px 10px;text-align:right;color:#1E293B;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.05em;">Total général (' + list.length + ' commande' + (list.length > 1 ? 's' : '') + ')</td>' +
         '<td style="padding:12px 10px;text-align:right;color:#2563EB;font-size:1.05rem;font-variant-numeric:tabular-nums;">' + totalGeneral.toFixed(2) + ' MAD</td>' +
         '<td></td>' +
         '</tr></tfoot>';
@@ -1696,6 +1717,7 @@ async function posConfirmerAjoutClient() {
         if (isOnPOSPage()) renderPOS();
     } catch(e) { alert('❌ Erreur lors de l\'ajout du client: ' + e.message); }
 }
+
 
 function corrigerDispositionMobile() {
 if (window.innerWidth <= 700) {
