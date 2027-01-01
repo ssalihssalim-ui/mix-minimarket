@@ -1,5 +1,6 @@
 // ==================== MENU TACTILE - E-SOLUTION ====================
-// 🆕 v19 : Header épuré + Panier toujours visible + Modal client (nom/tel/adresse/email)
+// 🆕 v20 : Mémorisation client (nom/tel/adresse/email) dans localStorage
+// v19 : Header épuré + Panier toujours visible + Modal client
 // v18 : DESIGN 2026 aligné sur le POS
 // v17 : Splash vidéo + Welcome ajoutés
 
@@ -25,6 +26,9 @@ var menuRenderCache = {
 };
 
 var menuProductSearchIndex = null;
+
+// 🆕 v20 : clé localStorage pour le client mémorisé
+var MENU_CLIENT_STORAGE_KEY = 'menuTactileClientSaved';
 
 function buildProductSearchIndex() {
     if (menuProductSearchIndex) return;
@@ -65,6 +69,41 @@ function requestFullscreen() {
     } else {
         alert("Ajouter à l'écran d'accueil pour le plein écran.");
     }
+}
+
+// ========== 🆕 v20 : GESTION CLIENT MÉMORISÉ ==========
+function menuGetClientSauvegarde() {
+    try {
+        var raw = localStorage.getItem(MENU_CLIENT_STORAGE_KEY);
+        if (!raw) return null;
+        var data = JSON.parse(raw);
+        if (data && data.nom && data.telephone) return data;
+        return null;
+    } catch (e) {
+        console.warn('⚠️ Erreur lecture client sauvegardé:', e);
+        return null;
+    }
+}
+
+function menuSauvegarderClient(client) {
+    try {
+        localStorage.setItem(MENU_CLIENT_STORAGE_KEY, JSON.stringify({
+            nom: client.nom || '',
+            telephone: client.telephone || '',
+            adresse: client.adresse || '',
+            email: client.email || ''
+        }));
+        console.log('💾 Client mémorisé:', client.nom);
+    } catch (e) {
+        console.warn('⚠️ Erreur sauvegarde client:', e);
+    }
+}
+
+function menuEffacerClientSauvegarde() {
+    try {
+        localStorage.removeItem(MENU_CLIENT_STORAGE_KEY);
+        console.log('🗑️ Client mémorisé effacé');
+    } catch (e) {}
 }
 
 // ========== 🎬 v17 : SPLASH VIDÉO + WELCOME ==========
@@ -286,7 +325,7 @@ function renderMenuTactile() {
 
     var html = '';
 
-    // ===== HEADER ÉPURÉ : juste logo + nom E-SOLUTION =====
+    // ===== HEADER ÉPURÉ =====
     html += '<div class="menu-header">';
     html += '  <button class="menu-close-btn" onclick="closeMenuTactile()" aria-label="Fermer">&times;</button>';
     html += '  <div class="menu-header-content">';
@@ -321,7 +360,7 @@ function renderMenuTactile() {
 
     html += '</div>';
 
-    // ===== PANIER TOUJOURS VISIBLE (total + boutons) =====
+    // ===== PANIER TOUJOURS VISIBLE =====
     html += '<div class="menu-cart-fixed">';
     html += '  <div class="menu-cart-header">';
     html += '    <h3><i class="fas fa-shopping-cart"></i> Panier <span class="menu-cart-badge">' + totalArticles + '</span></h3>';
@@ -350,7 +389,6 @@ function renderMenuTactile() {
         html += '  </div>';
     }
 
-    // Total + boutons TOUJOURS affichés
     html += '  <div class="menu-cart-total"><span>Total</span><span>' + total.toFixed(2) + ' MAD</span></div>';
     html += '  <button class="menu-btn-validate" ' + (menuCart.length === 0 ? 'disabled' : '') + ' onclick="menuOuvrirModalClient()"><i class="fas fa-check-circle"></i> Commander</button>';
     html += '  <button class="menu-btn-clear" ' + (menuCart.length === 0 ? 'disabled' : '') + ' onclick="menuClearCart()"><i class="fas fa-trash-alt"></i> Vider</button>';
@@ -831,7 +869,7 @@ function menuConfirmOptions() {
     renderMenuTactile();
 }
 
-// ========== MODAL CLIENT (Nom / Téléphone / Adresse / Email) ==========
+// ========== 🆕 v20 : MODAL CLIENT (avec mémorisation) ==========
 function menuOuvrirModalClient() {
     if (menuCart.length === 0) {
         alert('⚠️ Panier vide.');
@@ -840,14 +878,38 @@ function menuOuvrirModalClient() {
 
     var total = menuCart.reduce(function(sum, item) { return sum + (item.prixUnitaire * item.quantite); }, 0);
 
+    // 🔍 Vérifier si un client est déjà mémorisé
+    var savedClient = menuGetClientSauvegarde();
+    var hasSaved = savedClient && savedClient.nom && savedClient.telephone;
+
+    var preNom = hasSaved ? savedClient.nom : '';
+    var preTel = hasSaved ? savedClient.telephone : '';
+    var preAdresse = hasSaved ? (savedClient.adresse || '') : '';
+    var preEmail = hasSaved ? (savedClient.email || '') : '';
+
+    // Bandeau "Bienvenue" si client déjà mémorisé
+    var savedBanner = '';
+    if (hasSaved) {
+        savedBanner = '<div style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:linear-gradient(135deg,#ECFDF5,#D1FAE5);border:1.5px solid #10B981;border-radius:12px;margin-bottom:14px;">' +
+            '<i class="fas fa-check-circle" style="color:#10B981;font-size:1.3rem;flex-shrink:0;"></i>' +
+            '<div style="flex:1;min-width:0;">' +
+            '<div style="font-size:0.85rem;font-weight:800;color:#065F46;">Bienvenue ' + escapeHtml(preNom) + ' 👋</div>' +
+            '<div style="font-size:0.75rem;color:#047857;font-weight:600;">Vos informations sont déjà enregistrées</div>' +
+            '</div>' +
+            '<button type="button" onclick="menuOublierClient()" title="Effacer mes infos" style="background:#fff;border:1.5px solid #10B981;color:#047857;border-radius:8px;padding:6px 10px;font-size:0.72rem;font-weight:800;cursor:pointer;white-space:nowrap;">Effacer</button>' +
+            '</div>';
+    }
+
     var h = '<div style="padding:6px;">' +
-        '<div style="text-align:center;margin-bottom:18px;">' +
+        '<div style="text-align:center;margin-bottom:16px;">' +
         '<div style="width:64px;height:64px;margin:0 auto 12px;border-radius:50%;background:linear-gradient(135deg,#3B82F6,#7C3AED);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(37,99,235,0.35);">' +
         '<i class="fas fa-user-check" style="font-size:1.8rem;color:#fff;"></i>' +
         '</div>' +
         '<h3 style="margin:0;font-size:1.25rem;font-weight:800;color:#07122B;font-family:Plus Jakarta Sans,Inter,sans-serif;">Vos coordonnées</h3>' +
         '<p style="margin:6px 0 0;font-size:0.88rem;color:#64748B;font-weight:600;">Pour confirmer votre commande</p>' +
         '</div>' +
+
+        savedBanner +
 
         '<div style="background:linear-gradient(135deg,#EFF6FF,#DBEAFE);border-radius:14px;padding:12px 16px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;">' +
         '<span style="font-size:0.85rem;font-weight:700;color:#1E293B;text-transform:uppercase;letter-spacing:0.05em;">Total à payer</span>' +
@@ -856,23 +918,31 @@ function menuOuvrirModalClient() {
 
         '<div style="margin-bottom:12px;">' +
         '<label style="display:block;font-size:0.85rem;font-weight:700;color:#334155;margin-bottom:6px;">Nom complet <span style="color:#EF4444;">*</span></label>' +
-        '<input type="text" id="menuClientNom" placeholder="Ex: Ahmed Benali" autocomplete="name" style="width:100%;padding:12px 14px;border:2px solid #E2E8F0;border-radius:12px;font-size:1rem;font-weight:600;color:#07122B;background:#F8FAFC;outline:none;box-sizing:border-box;font-family:Inter,sans-serif;transition:all 0.2s ease;" onfocus="this.style.borderColor=\'#3B82F6\';this.style.background=\'#fff\';this.style.boxShadow=\'0 0 0 3px rgba(37,99,235,0.15)\';" onblur="this.style.borderColor=\'#E2E8F0\';this.style.background=\'#F8FAFC\';this.style.boxShadow=\'none\';">' +
+        '<input type="text" id="menuClientNom" placeholder="Ex: Ahmed Benali" autocomplete="name" value="' + escapeHtml(preNom) + '" style="width:100%;padding:12px 14px;border:2px solid #E2E8F0;border-radius:12px;font-size:1rem;font-weight:600;color:#07122B;background:#F8FAFC;outline:none;box-sizing:border-box;font-family:Inter,sans-serif;transition:all 0.2s ease;" onfocus="this.style.borderColor=\'#3B82F6\';this.style.background=\'#fff\';this.style.boxShadow=\'0 0 0 3px rgba(37,99,235,0.15)\';" onblur="this.style.borderColor=\'#E2E8F0\';this.style.background=\'#F8FAFC\';this.style.boxShadow=\'none\';">' +
         '</div>' +
 
         '<div style="margin-bottom:12px;">' +
         '<label style="display:block;font-size:0.85rem;font-weight:700;color:#334155;margin-bottom:6px;">Téléphone <span style="color:#EF4444;">*</span></label>' +
-        '<input type="tel" id="menuClientTel" placeholder="Ex: 06 12 34 56 78" autocomplete="tel" style="width:100%;padding:12px 14px;border:2px solid #E2E8F0;border-radius:12px;font-size:1rem;font-weight:600;color:#07122B;background:#F8FAFC;outline:none;box-sizing:border-box;font-family:Inter,sans-serif;transition:all 0.2s ease;" onfocus="this.style.borderColor=\'#3B82F6\';this.style.background=\'#fff\';this.style.boxShadow=\'0 0 0 3px rgba(37,99,235,0.15)\';" onblur="this.style.borderColor=\'#E2E8F0\';this.style.background=\'#F8FAFC\';this.style.boxShadow=\'none\';">' +
+        '<input type="tel" id="menuClientTel" placeholder="Ex: 06 12 34 56 78" autocomplete="tel" value="' + escapeHtml(preTel) + '" style="width:100%;padding:12px 14px;border:2px solid #E2E8F0;border-radius:12px;font-size:1rem;font-weight:600;color:#07122B;background:#F8FAFC;outline:none;box-sizing:border-box;font-family:Inter,sans-serif;transition:all 0.2s ease;" onfocus="this.style.borderColor=\'#3B82F6\';this.style.background=\'#fff\';this.style.boxShadow=\'0 0 0 3px rgba(37,99,235,0.15)\';" onblur="this.style.borderColor=\'#E2E8F0\';this.style.background=\'#F8FAFC\';this.style.boxShadow=\'none\';">' +
         '</div>' +
 
         '<div style="margin-bottom:12px;">' +
         '<label style="display:block;font-size:0.85rem;font-weight:700;color:#334155;margin-bottom:6px;">Adresse <span style="font-size:0.75rem;color:#94A3B8;font-weight:500;">(optionnel)</span></label>' +
-        '<input type="text" id="menuClientAdresse" placeholder="Ex: 12 Rue Hassan II" autocomplete="street-address" style="width:100%;padding:12px 14px;border:2px solid #E2E8F0;border-radius:12px;font-size:1rem;font-weight:600;color:#07122B;background:#F8FAFC;outline:none;box-sizing:border-box;font-family:Inter,sans-serif;transition:all 0.2s ease;" onfocus="this.style.borderColor=\'#3B82F6\';this.style.background=\'#fff\';this.style.boxShadow=\'0 0 0 3px rgba(37,99,235,0.15)\';" onblur="this.style.borderColor=\'#E2E8F0\';this.style.background=\'#F8FAFC\';this.style.boxShadow=\'none\';">' +
+        '<input type="text" id="menuClientAdresse" placeholder="Ex: 12 Rue Hassan II" autocomplete="street-address" value="' + escapeHtml(preAdresse) + '" style="width:100%;padding:12px 14px;border:2px solid #E2E8F0;border-radius:12px;font-size:1rem;font-weight:600;color:#07122B;background:#F8FAFC;outline:none;box-sizing:border-box;font-family:Inter,sans-serif;transition:all 0.2s ease;" onfocus="this.style.borderColor=\'#3B82F6\';this.style.background=\'#fff\';this.style.boxShadow=\'0 0 0 3px rgba(37,99,235,0.15)\';" onblur="this.style.borderColor=\'#E2E8F0\';this.style.background=\'#F8FAFC\';this.style.boxShadow=\'none\';">' +
         '</div>' +
 
-        '<div style="margin-bottom:18px;">' +
+        '<div style="margin-bottom:16px;">' +
         '<label style="display:block;font-size:0.85rem;font-weight:700;color:#334155;margin-bottom:6px;">Email <span style="font-size:0.75rem;color:#94A3B8;font-weight:500;">(optionnel)</span></label>' +
-        '<input type="email" id="menuClientEmail" placeholder="Ex: ahmed@email.com" autocomplete="email" style="width:100%;padding:12px 14px;border:2px solid #E2E8F0;border-radius:12px;font-size:1rem;font-weight:600;color:#07122B;background:#F8FAFC;outline:none;box-sizing:border-box;font-family:Inter,sans-serif;transition:all 0.2s ease;" onfocus="this.style.borderColor=\'#3B82F6\';this.style.background=\'#fff\';this.style.boxShadow=\'0 0 0 3px rgba(37,99,235,0.15)\';" onblur="this.style.borderColor=\'#E2E8F0\';this.style.background=\'#F8FAFC\';this.style.boxShadow=\'none\';">' +
+        '<input type="email" id="menuClientEmail" placeholder="Ex: ahmed@email.com" autocomplete="email" value="' + escapeHtml(preEmail) + '" style="width:100%;padding:12px 14px;border:2px solid #E2E8F0;border-radius:12px;font-size:1rem;font-weight:600;color:#07122B;background:#F8FAFC;outline:none;box-sizing:border-box;font-family:Inter,sans-serif;transition:all 0.2s ease;" onfocus="this.style.borderColor=\'#3B82F6\';this.style.background=\'#fff\';this.style.boxShadow=\'0 0 0 3px rgba(37,99,235,0.15)\';" onblur="this.style.borderColor=\'#E2E8F0\';this.style.background=\'#F8FAFC\';this.style.boxShadow=\'none\';">' +
         '</div>' +
+
+        (!hasSaved ? '<div style="margin-bottom:16px;padding:12px 14px;background:linear-gradient(135deg,#F5F3FF,#EDE9FE);border:1.5px solid #C4B5FD;border-radius:12px;display:flex;align-items:flex-start;gap:10px;">' +
+        '<input type="checkbox" id="menuClientRemember" checked style="width:20px;height:20px;cursor:pointer;accent-color:#7C3AED;margin-top:2px;flex-shrink:0;">' +
+        '<label for="menuClientRemember" style="font-size:0.85rem;font-weight:700;color:#5B21B6;cursor:pointer;line-height:1.4;flex:1;">' +
+        '💾 Se souvenir de moi' +
+        '<div style="font-size:0.75rem;font-weight:500;color:#6D28D9;margin-top:3px;">Vos informations seront enregistrées sur cet appareil pour votre prochaine commande.</div>' +
+        '</label>' +
+        '</div>' : '') +
 
         '<div style="display:flex;gap:10px;justify-content:flex-end;">' +
         '<button onclick="closeModal()" style="padding:12px 22px;border:2px solid #E2E8F0;background:#fff;border-radius:12px;font-weight:700;cursor:pointer;font-size:0.95rem;color:#475569;transition:all 0.2s ease;">Annuler</button>' +
@@ -885,8 +955,6 @@ function menuOuvrirModalClient() {
     openModal('🛒 Confirmer la commande', h);
 
     setTimeout(function() {
-        var nomInput = document.getElementById('menuClientNom');
-        if (nomInput) nomInput.focus();
         var btn = document.getElementById('menuClientConfirmBtn');
         if (btn) btn.addEventListener('click', menuConfirmerCommandeAvecClient);
         ['menuClientNom', 'menuClientTel', 'menuClientAdresse', 'menuClientEmail'].forEach(function(id) {
@@ -895,19 +963,39 @@ function menuOuvrirModalClient() {
                 if (e.key === 'Enter') menuConfirmerCommandeAvecClient();
             });
         });
+
+        if (hasSaved) {
+            if (btn) btn.focus();
+        } else {
+            var nomInput = document.getElementById('menuClientNom');
+            if (nomInput) nomInput.focus();
+        }
     }, 100);
 }
 
+// 🆕 v20 : Effacer le client mémorisé + réouvrir la modal
+function menuOublierClient() {
+    if (!confirm('Effacer vos informations enregistrées ?')) return;
+    menuEffacerClientSauvegarde();
+    closeModal();
+    setTimeout(function() {
+        menuOuvrirModalClient();
+    }, 200);
+}
+
+// ========== 🆕 v20 : CONFIRMATION COMMANDE + SAUVEGARDE CLIENT ==========
 async function menuConfirmerCommandeAvecClient() {
     var nomEl = document.getElementById('menuClientNom');
     var telEl = document.getElementById('menuClientTel');
     var adresseEl = document.getElementById('menuClientAdresse');
     var emailEl = document.getElementById('menuClientEmail');
+    var rememberEl = document.getElementById('menuClientRemember');
 
     var nom = nomEl ? nomEl.value.trim() : '';
     var telephone = telEl ? telEl.value.trim() : '';
     var adresse = adresseEl ? adresseEl.value.trim() : '';
     var email = emailEl ? emailEl.value.trim() : '';
+    var remember = rememberEl ? rememberEl.checked : true;
 
     if (!nom) {
         alert('❌ Veuillez saisir votre nom.');
@@ -942,6 +1030,16 @@ async function menuConfirmerCommandeAvecClient() {
             paid: false,
             createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
+
+        // 💾 Sauvegarder le client si "Se souvenir de moi" est coché
+        if (remember) {
+            menuSauvegarderClient({
+                nom: nom,
+                telephone: telephone,
+                adresse: adresse,
+                email: email
+            });
+        }
 
         closeModal();
         alert('✅ Commande envoyée !\nMerci ' + nom + ' 🎉');
@@ -1114,7 +1212,7 @@ function injectMenuStyles() {
         flex-direction: column;
     }
 
-    /* ==================== HEADER ÉPURÉ (v19) : juste logo + nom ==================== */
+    /* ==================== HEADER ÉPURÉ (v19) ==================== */
     .menu-header {
         background: #FFFFFF !important;
         color: #07122B;
@@ -1567,4 +1665,4 @@ function injectMenuStyles() {
     document.head.appendChild(style);
 }
 
-console.log('🚀 Menu tactile E-SOLUTION v19 (Header épuré + Panier toujours visible + Modal client)');
+console.log('🚀 Menu tactile E-SOLUTION v20 (Mémorisation client + Header épuré + Panier toujours visible)');
