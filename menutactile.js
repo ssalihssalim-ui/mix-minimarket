@@ -1,7 +1,7 @@
 // ==================== MENU TACTILE - E-SOLUTION ====================
-// 🆕 v18 : DESIGN 2026 aligné sur le POS (mêmes polices, couleurs, boutons, cards)
+// 🆕 v19 : Header épuré + Panier toujours visible + Modal client (nom/tel/adresse/email)
+// v18 : DESIGN 2026 aligné sur le POS
 // v17 : Splash vidéo + Welcome ajoutés
-// v16 : PERFORMANCE MAX (cache rendu, debounce 80ms, content-visibility)
 
 var menuTableNum = null;
 var menuCart = [];
@@ -180,7 +180,7 @@ function playMenuSplashSequence(onComplete) {
     }, 10000);
 }
 
-// ========== EFFET 3D MOTION (optimisé : passive + throttle) ==========
+// ========== EFFET 3D MOTION ==========
 var _motion3DRAF = null;
 function initMenu3DMotion() {
     if ('ontouchstart' in window && window.innerWidth < 1024) return;
@@ -286,6 +286,7 @@ function renderMenuTactile() {
 
     var html = '';
 
+    // ===== HEADER ÉPURÉ : juste logo + nom E-SOLUTION =====
     html += '<div class="menu-header">';
     html += '  <button class="menu-close-btn" onclick="closeMenuTactile()" aria-label="Fermer">&times;</button>';
     html += '  <div class="menu-header-content">';
@@ -294,7 +295,6 @@ function renderMenuTactile() {
     html += '    </div>';
     html += '    <div class="menu-title-wrapper">';
     html += '      <h1>E-<span>SOLUTION</span></h1>';
-    html += '      <p>🍽️ Table n° ' + escapeHtml(String(menuTableNum || '—')) + '</p>';
     html += '    </div>';
     html += '  </div>';
     html += '</div>';
@@ -321,13 +321,14 @@ function renderMenuTactile() {
 
     html += '</div>';
 
+    // ===== PANIER TOUJOURS VISIBLE (total + boutons) =====
     html += '<div class="menu-cart-fixed">';
     html += '  <div class="menu-cart-header">';
     html += '    <h3><i class="fas fa-shopping-cart"></i> Panier <span class="menu-cart-badge">' + totalArticles + '</span></h3>';
     html += '  </div>';
 
     if (menuCart.length === 0) {
-        html += '  <div class="menu-cart-empty"><i class="fas fa-shopping-basket"></i><p>Panier vide</p></div>';
+        html += '  <div class="menu-cart-empty"><i class="fas fa-shopping-basket"></i><p>Panier vide — ajoutez des produits</p></div>';
     } else {
         html += '  <div class="menu-cart-items">';
         for (var k = 0; k < menuCart.length; k++) {
@@ -347,10 +348,13 @@ function renderMenuTactile() {
             html += '    </div>';
         }
         html += '  </div>';
-        html += '  <div class="menu-cart-total"><span>Total</span><span>' + total.toFixed(2) + ' MAD</span></div>';
-        html += '  <button class="menu-btn-validate" onclick="menuValiderCommande()"><i class="fas fa-check-circle"></i> Commander</button>';
-        html += '  <button class="menu-btn-clear" onclick="menuClearCart()"><i class="fas fa-trash-alt"></i> Vider</button>';
     }
+
+    // Total + boutons TOUJOURS affichés
+    html += '  <div class="menu-cart-total"><span>Total</span><span>' + total.toFixed(2) + ' MAD</span></div>';
+    html += '  <button class="menu-btn-validate" ' + (menuCart.length === 0 ? 'disabled' : '') + ' onclick="menuOuvrirModalClient()"><i class="fas fa-check-circle"></i> Commander</button>';
+    html += '  <button class="menu-btn-clear" ' + (menuCart.length === 0 ? 'disabled' : '') + ' onclick="menuClearCart()"><i class="fas fa-trash-alt"></i> Vider</button>';
+
     html += '</div>';
 
     html += '<button class="menu-fullscreen-btn" onclick="requestFullscreen()" title="Plein écran"><i class="fas fa-expand"></i></button>';
@@ -704,6 +708,7 @@ function menuRemoveItem(idx) {
 }
 
 function menuClearCart() {
+    if (menuCart.length === 0) return;
     if (confirm('Vider le panier ?')) {
         menuCart = [];
         renderMenuTactile();
@@ -826,24 +831,121 @@ function menuConfirmOptions() {
     renderMenuTactile();
 }
 
-// ========== VALIDATION ==========
-async function menuValiderCommande() {
-    if (menuCart.length === 0) { alert('⚠️ Panier vide.'); return; }
+// ========== MODAL CLIENT (Nom / Téléphone / Adresse / Email) ==========
+function menuOuvrirModalClient() {
+    if (menuCart.length === 0) {
+        alert('⚠️ Panier vide.');
+        return;
+    }
+
     var total = menuCart.reduce(function(sum, item) { return sum + (item.prixUnitaire * item.quantite); }, 0);
-    if (!confirm('📋 Confirmer la commande ?\nTable ' + menuTableNum + '\nTotal: ' + total.toFixed(2) + ' MAD')) return;
+
+    var h = '<div style="padding:6px;">' +
+        '<div style="text-align:center;margin-bottom:18px;">' +
+        '<div style="width:64px;height:64px;margin:0 auto 12px;border-radius:50%;background:linear-gradient(135deg,#3B82F6,#7C3AED);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(37,99,235,0.35);">' +
+        '<i class="fas fa-user-check" style="font-size:1.8rem;color:#fff;"></i>' +
+        '</div>' +
+        '<h3 style="margin:0;font-size:1.25rem;font-weight:800;color:#07122B;font-family:Plus Jakarta Sans,Inter,sans-serif;">Vos coordonnées</h3>' +
+        '<p style="margin:6px 0 0;font-size:0.88rem;color:#64748B;font-weight:600;">Pour confirmer votre commande</p>' +
+        '</div>' +
+
+        '<div style="background:linear-gradient(135deg,#EFF6FF,#DBEAFE);border-radius:14px;padding:12px 16px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;">' +
+        '<span style="font-size:0.85rem;font-weight:700;color:#1E293B;text-transform:uppercase;letter-spacing:0.05em;">Total à payer</span>' +
+        '<span style="font-size:1.35rem;font-weight:900;color:#2563EB;font-family:Manrope,Inter,sans-serif;">' + total.toFixed(2) + ' MAD</span>' +
+        '</div>' +
+
+        '<div style="margin-bottom:12px;">' +
+        '<label style="display:block;font-size:0.85rem;font-weight:700;color:#334155;margin-bottom:6px;">Nom complet <span style="color:#EF4444;">*</span></label>' +
+        '<input type="text" id="menuClientNom" placeholder="Ex: Ahmed Benali" autocomplete="name" style="width:100%;padding:12px 14px;border:2px solid #E2E8F0;border-radius:12px;font-size:1rem;font-weight:600;color:#07122B;background:#F8FAFC;outline:none;box-sizing:border-box;font-family:Inter,sans-serif;transition:all 0.2s ease;" onfocus="this.style.borderColor=\'#3B82F6\';this.style.background=\'#fff\';this.style.boxShadow=\'0 0 0 3px rgba(37,99,235,0.15)\';" onblur="this.style.borderColor=\'#E2E8F0\';this.style.background=\'#F8FAFC\';this.style.boxShadow=\'none\';">' +
+        '</div>' +
+
+        '<div style="margin-bottom:12px;">' +
+        '<label style="display:block;font-size:0.85rem;font-weight:700;color:#334155;margin-bottom:6px;">Téléphone <span style="color:#EF4444;">*</span></label>' +
+        '<input type="tel" id="menuClientTel" placeholder="Ex: 06 12 34 56 78" autocomplete="tel" style="width:100%;padding:12px 14px;border:2px solid #E2E8F0;border-radius:12px;font-size:1rem;font-weight:600;color:#07122B;background:#F8FAFC;outline:none;box-sizing:border-box;font-family:Inter,sans-serif;transition:all 0.2s ease;" onfocus="this.style.borderColor=\'#3B82F6\';this.style.background=\'#fff\';this.style.boxShadow=\'0 0 0 3px rgba(37,99,235,0.15)\';" onblur="this.style.borderColor=\'#E2E8F0\';this.style.background=\'#F8FAFC\';this.style.boxShadow=\'none\';">' +
+        '</div>' +
+
+        '<div style="margin-bottom:12px;">' +
+        '<label style="display:block;font-size:0.85rem;font-weight:700;color:#334155;margin-bottom:6px;">Adresse <span style="font-size:0.75rem;color:#94A3B8;font-weight:500;">(optionnel)</span></label>' +
+        '<input type="text" id="menuClientAdresse" placeholder="Ex: 12 Rue Hassan II" autocomplete="street-address" style="width:100%;padding:12px 14px;border:2px solid #E2E8F0;border-radius:12px;font-size:1rem;font-weight:600;color:#07122B;background:#F8FAFC;outline:none;box-sizing:border-box;font-family:Inter,sans-serif;transition:all 0.2s ease;" onfocus="this.style.borderColor=\'#3B82F6\';this.style.background=\'#fff\';this.style.boxShadow=\'0 0 0 3px rgba(37,99,235,0.15)\';" onblur="this.style.borderColor=\'#E2E8F0\';this.style.background=\'#F8FAFC\';this.style.boxShadow=\'none\';">' +
+        '</div>' +
+
+        '<div style="margin-bottom:18px;">' +
+        '<label style="display:block;font-size:0.85rem;font-weight:700;color:#334155;margin-bottom:6px;">Email <span style="font-size:0.75rem;color:#94A3B8;font-weight:500;">(optionnel)</span></label>' +
+        '<input type="email" id="menuClientEmail" placeholder="Ex: ahmed@email.com" autocomplete="email" style="width:100%;padding:12px 14px;border:2px solid #E2E8F0;border-radius:12px;font-size:1rem;font-weight:600;color:#07122B;background:#F8FAFC;outline:none;box-sizing:border-box;font-family:Inter,sans-serif;transition:all 0.2s ease;" onfocus="this.style.borderColor=\'#3B82F6\';this.style.background=\'#fff\';this.style.boxShadow=\'0 0 0 3px rgba(37,99,235,0.15)\';" onblur="this.style.borderColor=\'#E2E8F0\';this.style.background=\'#F8FAFC\';this.style.boxShadow=\'none\';">' +
+        '</div>' +
+
+        '<div style="display:flex;gap:10px;justify-content:flex-end;">' +
+        '<button onclick="closeModal()" style="padding:12px 22px;border:2px solid #E2E8F0;background:#fff;border-radius:12px;font-weight:700;cursor:pointer;font-size:0.95rem;color:#475569;transition:all 0.2s ease;">Annuler</button>' +
+        '<button id="menuClientConfirmBtn" style="padding:12px 26px;border:none;background:linear-gradient(135deg,#3B82F6 0%,#2563EB 55%,#7C3AED 100%);color:#fff;border-radius:12px;font-weight:800;cursor:pointer;font-size:0.95rem;box-shadow:0 8px 20px rgba(37,99,235,0.40);display:flex;align-items:center;gap:8px;transition:all 0.2s ease;">' +
+        '<i class="fas fa-check-circle"></i> Confirmer la commande' +
+        '</button>' +
+        '</div>' +
+        '</div>';
+
+    openModal('🛒 Confirmer la commande', h);
+
+    setTimeout(function() {
+        var nomInput = document.getElementById('menuClientNom');
+        if (nomInput) nomInput.focus();
+        var btn = document.getElementById('menuClientConfirmBtn');
+        if (btn) btn.addEventListener('click', menuConfirmerCommandeAvecClient);
+        ['menuClientNom', 'menuClientTel', 'menuClientAdresse', 'menuClientEmail'].forEach(function(id) {
+            var input = document.getElementById(id);
+            if (input) input.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') menuConfirmerCommandeAvecClient();
+            });
+        });
+    }, 100);
+}
+
+async function menuConfirmerCommandeAvecClient() {
+    var nomEl = document.getElementById('menuClientNom');
+    var telEl = document.getElementById('menuClientTel');
+    var adresseEl = document.getElementById('menuClientAdresse');
+    var emailEl = document.getElementById('menuClientEmail');
+
+    var nom = nomEl ? nomEl.value.trim() : '';
+    var telephone = telEl ? telEl.value.trim() : '';
+    var adresse = adresseEl ? adresseEl.value.trim() : '';
+    var email = emailEl ? emailEl.value.trim() : '';
+
+    if (!nom) {
+        alert('❌ Veuillez saisir votre nom.');
+        if (nomEl) nomEl.focus();
+        return;
+    }
+    if (!telephone) {
+        alert('❌ Veuillez saisir votre numéro de téléphone.');
+        if (telEl) telEl.focus();
+        return;
+    }
+
+    var btn = document.getElementById('menuClientConfirmBtn');
+    if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Envoi...';
+    }
+
+    var total = menuCart.reduce(function(sum, item) { return sum + (item.prixUnitaire * item.quantite); }, 0);
 
     try {
         await db.collection('commandes').add({
             items: JSON.parse(JSON.stringify(menuCart)),
             total: total,
-            table: String(menuTableNum),
-            clientName: 'Table ' + menuTableNum,
+            table: String(menuTableNum || '—'),
+            clientName: nom,
+            clientPhone: telephone,
+            clientAddress: adresse || '',
+            clientEmail: email || '',
             statut: 'en_attente',
             source: 'menu_tactile',
             paid: false,
             createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
-        alert('✅ Commande envoyée !');
+
+        closeModal();
+        alert('✅ Commande envoyée !\nMerci ' + nom + ' 🎉');
+
         menuCart = [];
         menuViewMode = 'categories';
         menuSelectedCategoryName = null;
@@ -852,7 +954,16 @@ async function menuValiderCommande() {
         window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (e) {
         alert('❌ Erreur: ' + e.message);
+        if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-check-circle"></i> Confirmer la commande';
+        }
     }
+}
+
+// ========== VALIDATION (ancienne — conservée pour compatibilité) ==========
+async function menuValiderCommande() {
+    return menuOuvrirModalClient();
 }
 
 // ========== INITIALISATION ==========
@@ -881,13 +992,13 @@ function initMenuTactile(tableNum) {
     });
 }
 
-// ========== STYLES (v18 — DESIGN 2026 aligné sur le POS) ==========
+// ========== STYLES (v19 — Header épuré) ==========
 function injectMenuStyles() {
-    if (document.getElementById('menuTactileStylesV18')) return;
+    if (document.getElementById('menuTactileStylesV19')) return;
 
-    ['menuTactileStylesV17', 'menuTactileStylesV16', 'menuTactileStylesV15',
-     'menuTactileStylesV14', 'menuTactileStylesV13', 'menuTactileStylesV12',
-     'menuTactileStylesV11', 'menuTactileStylesV10'].forEach(function(id) {
+    ['menuTactileStylesV18', 'menuTactileStylesV17', 'menuTactileStylesV16',
+     'menuTactileStylesV15', 'menuTactileStylesV14', 'menuTactileStylesV13',
+     'menuTactileStylesV12', 'menuTactileStylesV11', 'menuTactileStylesV10'].forEach(function(id) {
         var old = document.getElementById(id);
         if (old) old.remove();
     });
@@ -906,7 +1017,7 @@ function injectMenuStyles() {
     }
 
     var style = document.createElement('style');
-    style.id = 'menuTactileStylesV18';
+    style.id = 'menuTactileStylesV19';
     style.textContent = `
     /* ============================================================
        🎬 v17 : SPLASH VIDÉO + WELCOME (inchangé)
@@ -1003,18 +1114,18 @@ function injectMenuStyles() {
         flex-direction: column;
     }
 
-    /* ==================== HEADER ==================== */
+    /* ==================== HEADER ÉPURÉ (v19) : juste logo + nom ==================== */
     .menu-header {
-        background: linear-gradient(135deg, #0A0D12 0%, #1E293B 50%, #2563EB 100%);
-        color: #fff;
-        border-radius: 0 0 28px 28px;
-        padding: 22px 15px;
-        position: sticky;
-        top: 0;
-        z-index: 50;
+        background: #FFFFFF !important;
+        color: #07122B;
+        border-radius: 0 !important;
+        padding: 18px 15px 14px !important;
+        position: relative !important;
         text-align: center;
-        box-shadow: 0 8px 24px rgba(37, 99, 235, 0.25);
-        overflow: hidden;
+        box-shadow: none !important;
+        overflow: visible !important;
+        border-bottom: 1px solid rgba(15,23,42,0.06) !important;
+        margin-bottom: 4px;
     }
     .menu-header-content {
         display: flex;
@@ -1027,55 +1138,50 @@ function injectMenuStyles() {
         z-index: 1;
     }
     .menu-logo-wrapper {
-        width: 64px; height: 64px;
+        width: 58px; height: 58px;
         border-radius: 50%;
         background: linear-gradient(135deg, #3B82F6 0%, #2563EB 55%, #7C3AED 100%);
         display: flex; align-items: center; justify-content: center;
-        border: 2px solid rgba(255,255,255,0.25);
+        border: 2px solid #FFFFFF;
         overflow: hidden; flex-shrink: 0;
-        box-shadow: 0 6px 18px rgba(37,99,235,0.5), inset 0 1px 0 rgba(255,255,255,0.35);
+        box-shadow: 0 6px 18px rgba(37,99,235,0.35), inset 0 1px 0 rgba(255,255,255,0.35);
     }
     .menu-logo { width: 100%; height: 100%; object-fit: cover; }
-    .menu-logo-wrapper i { color: #fff; font-size: 24px; }
+    .menu-logo-wrapper i { color: #fff; font-size: 22px; }
     .menu-title-wrapper { text-align: left; min-width: 0; }
     .menu-title-wrapper h1 {
-        margin: 0; font-size: 1.4rem; font-weight: 800;
+        margin: 0; font-size: 1.5rem; font-weight: 800;
         font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
         letter-spacing: -0.5px; line-height: 1.15;
-        color: #FFFFFF;
+        color: #07122B;
     }
     .menu-title-wrapper h1 span {
-        color: #60A5FA;
-        background: linear-gradient(135deg, #60A5FA, #A78BFA);
+        background: linear-gradient(135deg, #3B82F6 0%, #2563EB 55%, #7C3AED 100%);
         -webkit-background-clip: text;
         background-clip: text;
         -webkit-text-fill-color: transparent;
     }
-    .menu-title-wrapper p {
-        margin: 4px 0 0; font-size: 0.88rem;
-        color: rgba(255,255,255,0.85);
-        font-weight: 600;
-    }
     .menu-close-btn {
         position: absolute; top: 14px; right: 16px;
-        width: 42px; height: 42px; border-radius: 50%; border: none;
-        background: rgba(255,255,255,0.15);
-        color: #fff;
-        font-size: 1.6rem; cursor: pointer;
+        width: 40px; height: 40px; border-radius: 50%; border: none;
+        background: #F1F5F9;
+        color: #475569;
+        font-size: 1.4rem; cursor: pointer;
         display: flex; align-items: center; justify-content: center;
         line-height: 1; transition: all 0.25s cubic-bezier(0.4,0,0.2,1); z-index: 2;
-        backdrop-filter: blur(10px);
     }
     .menu-close-btn:hover {
-        background: rgba(239,68,68,0.85);
+        background: linear-gradient(135deg,#EF4444,#DC2626);
+        color: #fff;
         transform: rotate(90deg) scale(1.08);
         box-shadow: 0 6px 18px rgba(239,68,68,0.4);
     }
 
     /* ==================== RECHERCHE ==================== */
     .menu-search-wrapper {
-        padding: 14px 16px; background: #FFFFFF;
-        position: sticky; top: 108px; z-index: 40;
+        padding: 10px 16px 14px; background: #FFFFFF;
+        position: sticky; top: 0; z-index: 40;
+        border-bottom: 1px solid rgba(15,23,42,0.06);
     }
     .menu-search-bar {
         display: flex; align-items: center;
@@ -1148,22 +1254,11 @@ function injectMenuStyles() {
         position: relative;
         overflow: hidden;
     }
-    .menu-cat-card::before {
-        content: '';
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(135deg, rgba(59,130,246,0.08), rgba(124,58,237,0.08));
-        opacity: 0;
-        transition: opacity 0.3s ease;
-        border-radius: 18px;
-        pointer-events: none;
-    }
     .menu-cat-card:hover {
         transform: translateY(-4px) !important;
         box-shadow: 0 16px 32px rgba(37,99,235,0.18), 0 4px 12px rgba(37,99,235,0.10), inset 0 1px 0 rgba(255,255,255,0.95) !important;
         border-color: rgba(37,99,235,0.25) !important;
     }
-    .menu-cat-card:hover::before { opacity: 1; }
     .menu-cat-card.active {
         background: linear-gradient(135deg, #3B82F6 0%, #2563EB 55%, #1D4ED8 100%) !important;
         color: #FFFFFF !important;
@@ -1249,7 +1344,7 @@ function injectMenuStyles() {
     }
     .menu-empty-state p { margin: 0; font-size: 1rem; font-weight: 600; }
 
-    /* ==================== PANIER ==================== */
+    /* ==================== PANIER TOUJOURS VISIBLE ==================== */
     .menu-cart-fixed {
         position: relative !important;
         background: #FFFFFF;
@@ -1387,7 +1482,12 @@ function injectMenuStyles() {
         transform: translateY(-2px);
         box-shadow: 0 22px 48px rgba(37,99,235,0.60), 0 8px 18px rgba(124,58,237,0.35), inset 0 1px 0 rgba(255,255,255,0.45);
     }
-    .menu-btn-validate:disabled { opacity: 0.5; cursor: not-allowed; }
+    .menu-btn-validate:disabled {
+        opacity: 0.5; cursor: not-allowed;
+        background: #E5E7EB;
+        color: #94A3B8;
+        box-shadow: none;
+    }
     .menu-btn-clear {
         width: 100%; padding: 12px 18px;
         border: 1px solid rgba(15,23,42,0.06);
@@ -1399,11 +1499,14 @@ function injectMenuStyles() {
         transition: all 0.22s cubic-bezier(0.4,0,0.2,1);
         display: flex; align-items: center; justify-content: center; gap: 8px;
     }
-    .menu-btn-clear:hover {
+    .menu-btn-clear:hover:not(:disabled) {
         background: linear-gradient(135deg, #FEF2F2 0%, #FEE2E2 100%);
         border-color: #FCA5A5;
         transform: translateY(-2px);
         box-shadow: 0 8px 20px rgba(239,68,68,0.20);
+    }
+    .menu-btn-clear:disabled {
+        opacity: 0.4; cursor: not-allowed;
     }
 
     /* ==================== BOUTON PLEIN ÉCRAN ==================== */
@@ -1441,14 +1544,13 @@ function injectMenuStyles() {
 
     /* ==================== RESPONSIVE ==================== */
     @media (max-width: 380px) {
-        .menu-title-wrapper h1 { font-size: 1.05rem; }
-        .menu-title-wrapper p { font-size: 0.72rem; }
+        .menu-title-wrapper h1 { font-size: 1.15rem; }
         .menu-logo-wrapper { width: 44px; height: 44px; }
         #menuSplashWelcome h1 { font-size: 2rem; }
         .menu-cart-total span:last-child { font-size: 1.15rem; }
     }
     @media (max-height: 500px) and (orientation: landscape) {
-        .menu-header { padding: 12px 16px; }
+        .menu-header { padding: 12px 16px !important; }
         .menu-logo-wrapper { width: 44px; height: 44px; }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -1465,4 +1567,4 @@ function injectMenuStyles() {
     document.head.appendChild(style);
 }
 
-console.log('🚀 Menu tactile E-SOLUTION v18 (Design 2026 aligné POS)');
+console.log('🚀 Menu tactile E-SOLUTION v19 (Header épuré + Panier toujours visible + Modal client)');
