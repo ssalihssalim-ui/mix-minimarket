@@ -1,5 +1,6 @@
 // ==================== POS.JS - E-SOLUTION (VERSION COMPLÈTE AVEC MODE CATÉGORIES) ====================
 // 🆕 v30 : Cartes produits modernes & responsive (grille 3 col mobile / 4 tablette / auto-fill desktop)
+// 🆕 v31 : Recette unitaire (modal "Combien d'unités ?" si tous les ingrédients sont en "unité")
 
 var posCart = [];
 var posStep = 1;
@@ -643,8 +644,6 @@ grid.innerHTML = html;
 updateClearButtonVisibility();
 }
 
-
-
 function afficherCategories(grid) {
 var isMobile = window.innerWidth < 700;
 var isTablette = window.innerWidth >= 700 && window.innerWidth <= 1024;
@@ -823,12 +822,18 @@ if(d && s && !s.contains(e.target) && !d.contains(e.target)) { d.style.display='
 function updatePaymentButtons(){ setTimeout(function(){ var cb=document.getElementById('posCreditBtn'),pb=document.getElementById('posPartielBtn'),cc=posCurrentClient&&posCurrentClient.id; if(cb){ cb.disabled=!cc; cb.style.opacity=cc?'1':'0.4'; } if(pb){ pb.disabled=!cc; pb.style.opacity=cc?'1':'0.4'; } },300); }
 function posSetTable(v){ posCurrentTable=v.trim(); if(posCurrentTable){ posCurrentClient=null; posPaymentMethod='espece'; var s=document.getElementById('posClientSearchInput'); if(s) s.value=''; document.getElementById('clientCreditDisplay').style.display='none'; var clearBtn=document.getElementById('posClientClearBtn'); if(clearBtn) clearBtn.style.display='none'; } }
 
-function posAddToCartOrOpenOptions(pid){
+async function posAddToCartOrOpenOptions(pid){
     var p=posProductsList.find(function(x){ return x.id===pid; });
     if(!p) return;
     if(p.stock!==undefined&&p.stock<=0){ alert('Rupture'); return; }
     var cat=posCategoriesList.find(function(c){ return c.nom===p.categorie; }),isRecette=cat&&cat.recette===true;
-    if(isRecette){ posCurrentProductId=pid; posOpenOptionsModal(pid); }
+    if(isRecette){
+        posCurrentProductId=pid;
+        // 🆕 Vérifier si la recette est "unitaire" (tous les ingrédients en "unité")
+        var isUnitaire = await posIsProduitUnitaire(pid);
+        if(isUnitaire){ posOpenUnitaireModal(pid); }
+        else { posOpenOptionsModal(pid); }
+    }
     else {
         var ex=posCart.find(function(x){ return x.id===pid; });
         if(ex){ if(p.stock!==undefined&&ex.quantite>=p.stock){ alert('Stock insuffisant'); return; } ex.quantite+=1; }
@@ -840,6 +845,136 @@ function posAddToCartOrOpenOptions(pid){
     posMultiCarts[posCurrentCartId] = posCart.slice();
     posSauvegarderDonneesPanier(posCurrentCartId);
     posSaveMultiCarts();
+}
+
+// ==================== 🆕 RECETTE UNITAIRE ====================
+
+async function posIsProduitUnitaire(pid) {
+    try {
+        var doc = await db.collection('products').doc(pid).get();
+        if (!doc.exists) return false;
+        var ingredients = doc.data().ingredients || [];
+        if (ingredients.length === 0) return false;
+        var stockIds = ingredients.map(function(i){ return i.idStock; }).filter(Boolean);
+        if (stockIds.length === 0) return false;
+        for (var i = 0; i < stockIds.length; i++) {
+            var stockDoc = await db.collection('stock').doc(stockIds[i]).get();
+            if (!stockDoc.exists) return false;
+            var unite = (stockDoc.data().unite || '').toLowerCase().trim();
+            if (unite !== 'unité') return false;
+        }
+        return true;
+    } catch(e) {
+        console.error('❌ posIsProduitUnitaire:', e);
+        return false;
+    }
+}
+
+function posOpenUnitaireModal(pid) {
+    var p = posProductsList.find(function(x){ return x.id===pid; });
+    if (!p) return;
+    posCurrentProductId = pid;
+
+    var h = '<h4 style="font-size:1.2rem;margin-bottom:8px;color:#07122B;">' + escapeHtml(p.nom) + '</h4>';
+    h += '<p style="color:#64748b;font-size:0.9rem;margin-bottom:16px;">Combien d\'unités voulez-vous commander ?</p>';
+
+    h += '<div style="display:flex;align-items:center;justify-content:center;gap:14px;margin:20px 0;">';
+    h += '<button type="button" onclick="posUpdateUnitaireQty(-1)" style="width:52px;height:52px;border-radius:50%;border:none;background:linear-gradient(135deg,#EFF6FF,#DBEAFE);color:#1D4ED8;font-size:22px;font-weight:800;cursor:pointer;box-shadow:0 2px 6px rgba(37,99,235,0.20);">−</button>';
+    h += '<input type="number" id="posUnitaireQty" value="1" min="1" step="1" onchange="if(this.value<1||isNaN(this.value))this.value=1;" style="width:110px;height:52px;text-align:center;font-size:26px;font-weight:800;border:2px solid #DBEAFE;border-radius:14px;color:#07122B;background:#fff;outline:none;">';
+    h += '<button type="button" onclick="posUpdateUnitaireQty(1)" style="width:52px;height:52px;border-radius:50%;border:none;background:linear-gradient(135deg,#EFF6FF,#DBEAFE);color:#1D4ED8;font-size:22px;font-weight:800;cursor:pointer;box-shadow:0 2px 6px rgba(37,99,235,0.20);">+</button>';
+    h += '</div>';
+
+    var pr = p.prixPromo && p.prixPromo > 0 ? p.prixPromo : p.prixVente;
+    h += '<div style="text-align:center;font-size:0.85rem;color:#64748b;margin-bottom:16px;">Prix unitaire : <strong style="color:#2563EB;">' + pr.toFixed(2) + ' MAD</strong></div>';
+
+    h += '<div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px;">';
+    h += '<button class="btn-cancel" onclick="closeModal()" style="padding:10px 20px;border-radius:10px;">Annuler</button>';
+    h += '<button class="btn-save" onclick="posConfirmUnitaire()" style="padding:10px 24px;border-radius:10px;"><i class="fas fa-check"></i> Ajouter au panier</button>';
+    h += '</div>';
+
+    openModal('Combien d\'unités ?', h);
+}
+
+function posUpdateUnitaireQty(delta) {
+    var input = document.getElementById('posUnitaireQty');
+    if (!input) return;
+    var v = parseInt(input.value) || 1;
+    v = Math.max(1, v + delta);
+    input.value = v;
+}
+
+async function posConfirmUnitaire() {
+    var qtyInput = document.getElementById('posUnitaireQty');
+    var qty = parseInt(qtyInput ? qtyInput.value : 1) || 1;
+    if (qty < 1) { alert('⚠️ La quantité doit être au moins 1.'); return; }
+
+    var p = posProductsList.find(function(x){ return x.id===posCurrentProductId; });
+    if (!p) { closeModal(); return; }
+
+    if (p.stock !== undefined && qty > p.stock) {
+        alert('⚠️ Stock insuffisant. Disponible : ' + p.stock);
+        return;
+    }
+
+    var pr = p.prixPromo && p.prixPromo > 0 ? p.prixPromo : p.prixVente;
+    var ex = posCart.find(function(x){ return x.id===posCurrentProductId; });
+    if (ex) {
+        if (p.stock !== undefined && (ex.quantite + qty) > p.stock) {
+            alert('⚠️ Stock insuffisant.');
+            return;
+        }
+        ex.quantite += qty;
+    } else {
+        posCart.push({
+            id: p.id, nom: p.nom, prixUnitaire: pr, prixAchat: p.prixAchat || 0,
+            prixPromo: p.prixPromo || 0, prixVente: p.prixVente || 0, quantite: qty,
+            categorie: p.categorie || '', imageBase64: p.imageBase64 || '',
+            sauces: [], interdits: [], epice: 'Normal', sel: 'Normal'
+        });
+    }
+    window.posCart = posCart;
+
+    decrementerIngredientsStockMulti(posCurrentProductId, [], qty);
+
+    if (typeof window.onProductAdded === 'function') window.onProductAdded(p.id);
+
+    closeModal();
+    updateCartOnly();
+    posMultiCarts[posCurrentCartId] = posCart.slice();
+    posSauvegarderDonneesPanier(posCurrentCartId);
+    posSaveMultiCarts();
+}
+
+function decrementerIngredientsStockMulti(productId, ingredientsExclus, qtyMultiplier) {
+    qtyMultiplier = qtyMultiplier || 1;
+    db.collection('products').doc(productId).get().then(function(doc) {
+        if (!doc.exists) return;
+        var ingredients = doc.data().ingredients || [];
+        ingredients.forEach(function(ing) {
+            var isExcluded = (ingredientsExclus || []).some(function(excl) {
+                return excl === (ing.nom || '').toLowerCase().trim();
+            });
+            if (!isExcluded && ing.idStock) {
+                var quantite = (ing.quantite || 1) * qtyMultiplier;
+                db.collection('stock').doc(ing.idStock).get().then(function(stockDoc) {
+                    if (!stockDoc.exists) return;
+                    var stockData = stockDoc.data();
+                    var nouveauStock = Math.max(0, (stockData.quantite || 0) - quantite);
+                    db.collection('stock').doc(ing.idStock).update({
+                        quantite: nouveauStock,
+                        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                    }).then(function() {
+                        var stockItem = allStockData.find(function(s){ return s.id===ing.idStock; });
+                        if (stockItem) {
+                            stockItem.quantite = nouveauStock;
+                            CacheDB.set('stock', ing.idStock, stockItem);
+                        }
+                        if (typeof renderStockTable === 'function') renderStockTable();
+                    });
+                }).catch(function(err){ console.error('❌ stock update:', err); });
+            }
+        });
+    }).catch(function(err){ console.error('❌ product get:', err); });
 }
 
 async function posOpenOptionsModal(pid) {
@@ -972,7 +1107,6 @@ var vb=document.querySelector('.pos-validate-btn');
 if(vb) { vb.disabled=posCart.length===0; }
 }
 
-
 function getNextFactureNum(){ factureCounter=parseInt(localStorage.getItem('factureCounter'))||0; factureCounter++; localStorage.setItem('factureCounter',factureCounter); return 'FACT-'+new Date().getFullYear()+'-'+String(factureCounter).padStart(5,'0'); }
 
 function renderPOS(){
@@ -1009,8 +1143,6 @@ var topBar = '<div class="pos-top-bar" style="display:flex;align-items:center;ga
 '<span style="overflow:hidden;text-overflow:ellipsis;">Paiement</span></div>' +
 '</div>';
 
-
-    /* --- DROITE : icônes Tables / En ligne 30% — alignées en haut --- */
 if (!window.posIsClientMode) {
 topBar += '<div class="pos-tables-enligne-bar" style="display:flex;align-items:center;justify-content:flex-end;gap:'+(isMobile?'8px':'10px')+';width:30%;flex:0 0 30%;min-width:0;overflow:visible;align-self:center;">' +
 '<button id="posTablesBtn" onclick="posAfficherCommandesTables()" title="Commandes Tables" style="position:relative;align-self:center;width:'+(isMobile?'48px':'54px')+';height:'+(isMobile?'48px':'54px')+';display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#3B82F6,#2563EB);color:#fff;border:none;border-radius:'+(isMobile?'14px':'16px')+';cursor:pointer;box-shadow:0 6px 16px rgba(37,99,235,0.45),inset 0 1px 0 rgba(255,255,255,0.30);overflow:visible;flex-shrink:0;">' +
@@ -1025,7 +1157,6 @@ topBar += '<div class="pos-tables-enligne-bar" style="display:flex;align-items:c
 }
 topBar += '</div>';
 
-/* ===== BARRE MULTI-PANIERS ===== */
 var multiCartBar = '<div class="pos-multi-carts-bar" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;background:rgba(255,255,255,0.9);backdrop-filter:blur(18px);border-radius:16px;box-shadow:0 6px 18px rgba(37,99,235,0.08);margin-bottom:6px;">';
 var cartCount = Object.keys(posMultiCarts).length;
 var isMax = cartCount >= MAX_PANIERS;
@@ -1056,7 +1187,6 @@ multiCartBar += '<span style="font-size:12px;color:#64748b;margin-left:auto;font
 if (cartKeys.length > 1) multiCartBar += '<button onclick="posResetAllCarts()" style="background:linear-gradient(135deg,#EF4444,#DC2626);color:#fff;border:none;border-radius:10px;padding:6px 10px;font-size:11px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(239,68,68,0.4);">🗑️ Tout</button>';
 multiCartBar += '</div>';
 
-/* ===== PANNEAU PRODUITS ===== */
 var productPanelDisplay = (posStep === 2) ? 'display:none;' : '';
 var mobileCartStyle = '';
 if (isMobile) mobileCartStyle = 'width:100% !important;max-height:35vh !important;min-height:150px !important;margin-top:4px !important;flex:1 !important;';
@@ -1206,7 +1336,6 @@ function posUpdateQtyInput(index, value) {
 
 function posRemoveItem(i){ posCart.splice(i,1); updateCartOnly(); posMultiCarts[posCurrentCartId] = posCart.slice(); posSauvegarderDonneesPanier(posCurrentCartId); posSaveMultiCarts(); }
 function posCalculateTotal(){ var t=0; for(var i=0;i<posCart.length;i++) t+=posCart[i].prixUnitaire*posCart[i].quantite; return t; }
-
 
 function posGoToStep2(){
 posMultiCarts[posCurrentCartId] = posCart.slice();
@@ -1535,7 +1664,6 @@ function posRenderModalCommandesTables() {
         }).join(', ');
         var apercuCourt = apercu.length > 45 ? apercu.substring(0, 45) + '…' : apercu;
 
-        // 🔍 Bloc client : nom + téléphone + adresse + email
         var clientNom = cmd.clientName || 'Passager';
         var clientTel = cmd.clientPhone || '';
         var clientAdresse = cmd.clientAddress || '';
@@ -1712,8 +1840,6 @@ async function posConfirmerAjoutClient() {
     } catch(e) { alert('❌ Erreur lors de l\'ajout du client: ' + e.message); }
 }
 
-
-
 function corrigerDispositionMobile() {
 if (window.innerWidth <= 700) {
 var row = document.querySelector('.pos-row');
@@ -1732,9 +1858,7 @@ window.buildFullPOS = function(c) { ancienBuildFullPOS(c); setTimeout(corrigerDi
 window.addEventListener('load', corrigerDispositionMobile);
 window.addEventListener('resize', corrigerDispositionMobile);
 
-window.posCart=posCart; window.posStep=posStep; window.posProductsList=posProductsList; window.posAllClients=posAllClients; window.posCurrentClient=posCurrentClient; window.posCurrentTable=posCurrentTable; window.posDiscountMAD=posDiscountMAD; window.posAmountGiven=posAmountGiven; window.posPaymentMethod=posPaymentMethod; window.posResetCart=posResetCart; window.posAddToCartOrOpenOptions=posAddToCartOrOpenOptions; window.posSetPaymentMethod=posSetPaymentMethod; window.posCalculateTotal=posCalculateTotal; window.posFinalizeSale=posFinalizeSale; window.posGoToStep2=posGoToStep2; window.posGoToStep1=posGoToStep1; window.posSearchProducts=posSearchProducts; window.clearPosSearch=clearPosSearch
-
-; window.clearClientSearch=clearClientSearch; window.updateClearButtonVisibility=updateClearButtonVisibility; window.updateCartOnly=updateCartOnly; window.renderPOS=renderPOS; window.updatePaymentButtons=updatePaymentButtons; window.loadMoreProducts=loadMoreProducts; window.loadClientCredits=loadClientCredits; window.updateClientCreditDisplay=updateClientCreditDisplay; window.posCalculateChange=posCalculateChange; window.posUpdateQtyInput=posUpdateQtyInput; window.onProductAdded=window.onProductAdded||function(pid){ console.log('Produit ajouté:',pid); };
+window.posCart=posCart; window.posStep=posStep; window.posProductsList=posProductsList; window.posAllClients=posAllClients; window.posCurrentClient=posCurrentClient; window.posCurrentTable=posCurrentTable; window.posDiscountMAD=posDiscountMAD; window.posAmountGiven=posAmountGiven; window.posPaymentMethod=posPaymentMethod; window.posResetCart=posResetCart; window.posAddToCartOrOpenOptions=posAddToCartOrOpenOptions; window.posSetPaymentMethod=posSetPaymentMethod; window.posCalculateTotal=posCalculateTotal; window.posFinalizeSale=posFinalizeSale; window.posGoToStep2=posGoToStep2; window.posGoToStep1=posGoToStep1; window.posSearchProducts=posSearchProducts; window.clearPosSearch=clearPosSearch; window.clearClientSearch=clearClientSearch; window.updateClearButtonVisibility=updateClearButtonVisibility; window.updateCartOnly=updateCartOnly; window.renderPOS=renderPOS; window.updatePaymentButtons=updatePaymentButtons; window.loadMoreProducts=loadMoreProducts; window.loadClientCredits=loadClientCredits; window.updateClientCreditDisplay=updateClientCreditDisplay; window.posCalculateChange=posCalculateChange; window.posUpdateQtyInput=posUpdateQtyInput; window.onProductAdded=window.onProductAdded||function(pid){ console.log('Produit ajouté:',pid); };
 window.posNaviguerEtape = posNaviguerEtape;
 window.buildFullPOS = buildFullPOS;
 window.decrementerIngredientsStock = decrementerIngredientsStock;
@@ -1767,6 +1891,13 @@ window.posChargerToutesDonneesPaniers = posChargerToutesDonneesPaniers;
 window.posAjouterNouveauClient = posAjouterNouveauClient;
 window.posConfirmerAjoutClient = posConfirmerAjoutClient;
 
+// 🆕 Recette unitaire
+window.posIsProduitUnitaire = posIsProduitUnitaire;
+window.posOpenUnitaireModal = posOpenUnitaireModal;
+window.posUpdateUnitaireQty = posUpdateUnitaireQty;
+window.posConfirmUnitaire = posConfirmUnitaire;
+window.decrementerIngredientsStockMulti = decrementerIngredientsStockMulti;
+
 // ===== NOUVEAUX EXPORTS : Commandes Tables (Menu Tactile) =====
 window.posChargerCommandesTables = posChargerCommandesTables;
 window.posChargerCommandesEnLigneCount = posChargerCommandesEnLigneCount;
@@ -1782,8 +1913,9 @@ window.posUpdateTablesBadge = posUpdateTablesBadge;
 window.posFormatHeure = posFormatHeure;
 window.posFormatDateHeure = posFormatDateHeure;
 
-console.log('🚀 E-SOLUTION - POS chargé (v30)');
+console.log('🚀 E-SOLUTION - POS chargé (v31)');
 console.log('✅ Cartes produits modernes & responsive (3 col mobile / 4 tablette / auto-fill desktop)');
+console.log('✅ Recette unitaire : modal "Combien d\'unités ?" si tous les ingrédients en "unité"');
 console.log('✅ Design 2026 complet');
 
 
