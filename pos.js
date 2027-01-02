@@ -1,6 +1,6 @@
 // ==================== POS.JS - E-SOLUTION (VERSION COMPLÈTE AVEC MODE CATÉGORIES) ====================
 // 🆕 v30 : Cartes produits modernes & responsive (grille 3 col mobile / 4 tablette / auto-fill desktop)
-// 🆕 v31 : Recette unitaire (modal "Combien d'unités ?" si tous les ingrédients sont en "unité")
+// 🆕 v31 : Recette unitaire (modal "Combien d'unités ?" si AU MOINS UN ingrédient en "unité")
 
 var posCart = [];
 var posStep = 1;
@@ -331,7 +331,6 @@ container.style.position = 'relative';
 }
 }
 
-// ✅ CORRECTIF 1 : loadClientCredits lit depuis 'ventes' (source de vérité)
 async function loadClientCredits(clientId) {
     if (!clientId) return 0;
     if (clientCreditsCache[clientId] !== undefined) return clientCreditsCache[clientId];
@@ -747,6 +746,7 @@ if (isOnPOSPage()) filterProductGrid();
 }
 
 
+
 function posSearchClient(query){
 var q = query.toLowerCase().trim();
 posCurrentClient = null;
@@ -829,7 +829,7 @@ async function posAddToCartOrOpenOptions(pid){
     var cat=posCategoriesList.find(function(c){ return c.nom===p.categorie; }),isRecette=cat&&cat.recette===true;
     if(isRecette){
         posCurrentProductId=pid;
-        // 🆕 Vérifier si la recette est "unitaire" (tous les ingrédients en "unité")
+        // 🆕 Vérifier si la recette est "unitaire" (AU MOINS UN ingrédient en "unité")
         var isUnitaire = await posIsProduitUnitaire(pid);
         if(isUnitaire){ posOpenUnitaireModal(pid); }
         else { posOpenOptionsModal(pid); }
@@ -857,13 +857,16 @@ async function posIsProduitUnitaire(pid) {
         if (ingredients.length === 0) return false;
         var stockIds = ingredients.map(function(i){ return i.idStock; }).filter(Boolean);
         if (stockIds.length === 0) return false;
+        // 🆕 Si AU MOINS UN ingrédient est en "unité" → produit unitaire
         for (var i = 0; i < stockIds.length; i++) {
             var stockDoc = await db.collection('stock').doc(stockIds[i]).get();
-            if (!stockDoc.exists) return false;
+            if (!stockDoc.exists) continue;
             var unite = (stockDoc.data().unite || '').toLowerCase().trim();
-            if (unite !== 'unité') return false;
+            if (unite === 'unité' || unite === 'unite' || unite === 'unités' || unite === 'unites') {
+                return true;
+            }
         }
-        return true;
+        return false;
     } catch(e) {
         console.error('❌ posIsProduitUnitaire:', e);
         return false;
@@ -1525,6 +1528,7 @@ async function posChargerCommandesEnLigneCount() {
     }
 }
 
+
 function posUpdateTablesBadge() {
     var badge = document.querySelector('#posTablesBtn span');
     if (badge) badge.textContent = posCommandesTablesCount;
@@ -1915,9 +1919,8 @@ window.posFormatDateHeure = posFormatDateHeure;
 
 console.log('🚀 E-SOLUTION - POS chargé (v31)');
 console.log('✅ Cartes produits modernes & responsive (3 col mobile / 4 tablette / auto-fill desktop)');
-console.log('✅ Recette unitaire : modal "Combien d\'unités ?" si tous les ingrédients en "unité"');
+console.log('✅ Recette unitaire : modal "Combien d\'unités ?" si AU MOINS UN ingrédient en "unité"');
 console.log('✅ Design 2026 complet');
-
 
 // ==================== 🎨 BLOC STYLE 2026 ====================
 (function injectPosDesign2026() {
