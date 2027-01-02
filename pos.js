@@ -1,6 +1,6 @@
 // ==================== POS.JS - E-SOLUTION (VERSION COMPLÈTE AVEC MODE CATÉGORIES) ====================
 // 🆕 v30 : Cartes produits modernes & responsive (grille 3 col mobile / 4 tablette / auto-fill desktop)
-// 🆕 v31 : Recette unitaire (modal "Combien d'unités ?" si AU MOINS UN ingrédient en "unité")
+// 🆕 v32 : Recette unitaire — modal dynamique "Combien de [ingrédient] ?" pour chaque ingrédient en "unité"
 
 var posCart = [];
 var posStep = 1;
@@ -61,6 +61,9 @@ var posMultiCartCounter = 1;
 var posMultiPaniersData = {};
 
 var MAX_PANIERS = 5;
+
+// 🆕 Stockage des ingrédients unitaires en cours d'édition (pour la modal)
+var posUnitaireIngredients = [];
 
 async function forceUpdateClient(clientId, total, profitTotal) {
 try {
@@ -746,7 +749,6 @@ if (isOnPOSPage()) filterProductGrid();
 }
 
 
-
 function posSearchClient(query){
 var q = query.toLowerCase().trim();
 posCurrentClient = null;
@@ -829,10 +831,13 @@ async function posAddToCartOrOpenOptions(pid){
     var cat=posCategoriesList.find(function(c){ return c.nom===p.categorie; }),isRecette=cat&&cat.recette===true;
     if(isRecette){
         posCurrentProductId=pid;
-        // 🆕 Vérifier si la recette est "unitaire" (AU MOINS UN ingrédient en "unité")
-        var isUnitaire = await posIsProduitUnitaire(pid);
-        if(isUnitaire){ posOpenUnitaireModal(pid); }
-        else { posOpenOptionsModal(pid); }
+        // 🆕 Chercher les ingrédients en "unité"
+        var unitesIngs = await posGetIngredientsUnites(pid);
+        if(unitesIngs.length > 0){
+            posOpenUnitaireModal(pid, unitesIngs);
+        } else {
+            posOpenOptionsModal(pid);
+        }
     }
     else {
         var ex=posCart.find(function(x){ return x.id===pid; });
@@ -849,95 +854,149 @@ async function posAddToCartOrOpenOptions(pid){
 
 // ==================== 🆕 RECETTE UNITAIRE ====================
 
-async function posIsProduitUnitaire(pid) {
+// Retourne la liste des ingrédients dont l'article en stock a unite === 'unité'
+async function posGetIngredientsUnites(pid) {
     try {
         var doc = await db.collection('products').doc(pid).get();
-        if (!doc.exists) return false;
+        if (!doc.exists) return [];
         var ingredients = doc.data().ingredients || [];
-        if (ingredients.length === 0) return false;
-        var stockIds = ingredients.map(function(i){ return i.idStock; }).filter(Boolean);
-        if (stockIds.length === 0) return false;
-        // 🆕 Si AU MOINS UN ingrédient est en "unité" → produit unitaire
-        for (var i = 0; i < stockIds.length; i++) {
-            var stockDoc = await db.collection('stock').doc(stockIds[i]).get();
+        if (ingredients.length === 0) return [];
+        var unites = [];
+        for (var i = 0; i < ingredients.length; i++) {
+            var ing = ingredients[i];
+            if (!ing.idStock) continue;
+            var stockDoc = await db.collection('stock').doc(ing.idStock).get();
             if (!stockDoc.exists) continue;
-            var unite = (stockDoc.data().unite || '').toLowerCase().trim();
+            var stockData = stockDoc.data();
+            var unite = (stockData.unite || '').toLowerCase().trim();
             if (unite === 'unité' || unite === 'unite' || unite === 'unités' || unite === 'unites') {
-                return true;
+                unites.push({
+                    nom: ing.nom || stockData.nom || 'Ingrédient',
+                    idStock: ing.idStock,
+                    quantiteRecette: ing.quantite || 1,
+                    stockDisponible: stockData.quantite || 0,
+                    unite: stockData.unite || 'unité'
+                });
             }
         }
-        return false;
+        return unites;
     } catch(e) {
-        console.error('❌ posIsProduitUnitaire:', e);
-        return false;
+        console.error('❌ posGetIngredientsUnites:', e);
+        return [];
     }
 }
 
-function posOpenUnitaireModal(pid) {
+function posOpenUnitaireModal(pid, unitesIngs) {
     var p = posProductsList.find(function(x){ return x.id===pid; });
     if (!p) return;
     posCurrentProductId = pid;
+    posUnitaireIngredients = unitesIngs || [];
 
-    var h = '<h4 style="font-size:1.2rem;margin-bottom:8px;color:#07122B;">' + escapeHtml(p.nom) + '</h4>';
-    h += '<p style="color:#64748b;font-size:0.9rem;margin-bottom:16px;">Combien d\'unités voulez-vous commander ?</p>';
+    var h = '<h4 style="font-size:1.2rem;margin-bottom:6px;color:#07122B;display:flex;align-items:center;gap:8px;">';
+    h += '<i class="fas fa-mortar-pestle" style="color:#2563EB;"></i>' + escapeHtml(p.nom);
+    h += '</h4>';
+    h += '<p style="color:#64748b;font-size:0.85rem;margin-bottom:14px;">Précisez la quantité de chaque ingrédient :</p>';
 
-    h += '<div style="display:flex;align-items:center;justify-content:center;gap:14px;margin:20px 0;">';
-    h += '<button type="button" onclick="posUpdateUnitaireQty(-1)" style="width:52px;height:52px;border-radius:50%;border:none;background:linear-gradient(135deg,#EFF6FF,#DBEAFE);color:#1D4ED8;font-size:22px;font-weight:800;cursor:pointer;box-shadow:0 2px 6px rgba(37,99,235,0.20);">−</button>';
-    h += '<input type="number" id="posUnitaireQty" value="1" min="1" step="1" onchange="if(this.value<1||isNaN(this.value))this.value=1;" style="width:110px;height:52px;text-align:center;font-size:26px;font-weight:800;border:2px solid #DBEAFE;border-radius:14px;color:#07122B;background:#fff;outline:none;">';
-    h += '<button type="button" onclick="posUpdateUnitaireQty(1)" style="width:52px;height:52px;border-radius:50%;border:none;background:linear-gradient(135deg,#EFF6FF,#DBEAFE);color:#1D4ED8;font-size:22px;font-weight:800;cursor:pointer;box-shadow:0 2px 6px rgba(37,99,235,0.20);">+</button>';
+    // Générer un champ par ingrédient en "unité"
+    for (var i = 0; i < posUnitaireIngredients.length; i++) {
+        var ing = posUnitaireIngredients[i];
+        var maxStock = ing.stockDisponible || 0;
+        var disabled = maxStock <= 0 ? 'disabled' : '';
+        var stockBadge = maxStock > 0
+            ? '<span style="font-size:0.72rem;color:#16a34a;font-weight:600;">Stock: ' + maxStock + ' ' + escapeHtml(ing.unite) + '</span>'
+            : '<span style="font-size:0.72rem;color:#ef4444;font-weight:600;">❌ Rupture</span>';
+
+        h += '<div style="margin-bottom:14px;padding:12px;border:2px solid #E2E8F0;border-radius:12px;background:' + (maxStock <= 0 ? '#FEF2F2' : '#F8FAFC') + ';">';
+        h += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">';
+        h += '<label style="font-weight:700;font-size:0.95rem;color:#07122B;text-transform:capitalize;">' + escapeHtml(ing.nom) + '</label>';
+        h += stockBadge;
+        h += '</div>';
+        h += '<div style="display:flex;align-items:center;justify-content:center;gap:10px;">';
+        h += '<button type="button" onclick="posUpdateUnitaireIngQty(' + i + ', -1)" style="width:44px;height:44px;border-radius:50%;border:none;background:linear-gradient(135deg,#EFF6FF,#DBEAFE);color:#1D4ED8;font-size:20px;font-weight:800;cursor:pointer;box-shadow:0 2px 6px rgba(37,99,235,0.20);"' + (maxStock <= 0 ? ' disabled style="opacity:0.4;cursor:not-allowed;width:44px;height:44px;border-radius:50%;border:none;background:#E5E7EB;color:#94a3b8;font-size:20px;font-weight:800;"' : '') + '>−</button>';
+        h += '<input type="number" id="posUnitaireQty_' + i + '" value="' + (ing.quantiteRecette || 1) + '" min="1" max="' + maxStock + '" step="1" ' + disabled + ' onchange="if(this.value<' + 1 + '||isNaN(this.value))this.value=' + (ing.quantiteRecette || 1) + ';if(this.value>' + maxStock + ')this.value=' + maxStock + ';" style="width:100px;height:44px;text-align:center;font-size:22px;font-weight:800;border:2px solid #DBEAFE;border-radius:12px;color:#07122B;background:#fff;outline:none;' + (maxStock <= 0 ? 'background:#F3F4F6;color:#94a3b8;' : '') + '">';
+        h += '<button type="button" onclick="posUpdateUnitaireIngQty(' + i + ', 1)" style="width:44px;height:44px;border-radius:50%;border:none;background:linear-gradient(135deg,#EFF6FF,#DBEAFE);color:#1D4ED8;font-size:20px;font-weight:800;cursor:pointer;box-shadow:0 2px 6px rgba(37,99,235,0.20);"' + (maxStock <= 0 ? ' disabled style="opacity:0.4;cursor:not-allowed;width:44px;height:44px;border-radius:50%;border:none;background:#E5E7EB;color:#94a3b8;font-size:20px;font-weight:800;"' : '') + '>+</button>';
+        h += '</div>';
+        h += '</div>';
+    }
+
+    // Prix du produit (fixe)
+    var pr = p.prixPromo && p.prixPromo > 0 ? p.prixPromo : p.prixVente;
+    h += '<div style="text-align:center;padding:10px;background:linear-gradient(135deg,#EFF6FF,#DBEAFE);border-radius:12px;margin-bottom:14px;">';
+    h += '<span style="font-size:0.78rem;color:#64748b;">Prix du produit : </span>';
+    h += '<strong style="color:#2563EB;font-size:1rem;">' + pr.toFixed(2) + ' MAD</strong>';
     h += '</div>';
 
-    var pr = p.prixPromo && p.prixPromo > 0 ? p.prixPromo : p.prixVente;
-    h += '<div style="text-align:center;font-size:0.85rem;color:#64748b;margin-bottom:16px;">Prix unitaire : <strong style="color:#2563EB;">' + pr.toFixed(2) + ' MAD</strong></div>';
-
-    h += '<div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px;">';
+    h += '<div style="display:flex;gap:10px;justify-content:flex-end;">';
     h += '<button class="btn-cancel" onclick="closeModal()" style="padding:10px 20px;border-radius:10px;">Annuler</button>';
     h += '<button class="btn-save" onclick="posConfirmUnitaire()" style="padding:10px 24px;border-radius:10px;"><i class="fas fa-check"></i> Ajouter au panier</button>';
     h += '</div>';
 
-    openModal('Combien d\'unités ?', h);
+    openModal('Ingrédients - ' + escapeHtml(p.nom), h);
 }
 
-function posUpdateUnitaireQty(delta) {
-    var input = document.getElementById('posUnitaireQty');
+function posUpdateUnitaireIngQty(index, delta) {
+    var input = document.getElementById('posUnitaireQty_' + index);
     if (!input) return;
+    var ing = posUnitaireIngredients[index];
+    if (!ing) return;
+    var max = ing.stockDisponible || 999;
     var v = parseInt(input.value) || 1;
-    v = Math.max(1, v + delta);
+    v = v + delta;
+    if (v < 1) v = 1;
+    if (v > max) v = max;
     input.value = v;
 }
 
 async function posConfirmUnitaire() {
-    var qtyInput = document.getElementById('posUnitaireQty');
-    var qty = parseInt(qtyInput ? qtyInput.value : 1) || 1;
-    if (qty < 1) { alert('⚠️ La quantité doit être au moins 1.'); return; }
-
     var p = posProductsList.find(function(x){ return x.id===posCurrentProductId; });
     if (!p) { closeModal(); return; }
 
-    if (p.stock !== undefined && qty > p.stock) {
-        alert('⚠️ Stock insuffisant. Disponible : ' + p.stock);
-        return;
+    // Récupérer les quantités choisies pour chaque ingrédient
+    var ingredientsChoisis = [];
+    for (var i = 0; i < posUnitaireIngredients.length; i++) {
+        var ing = posUnitaireIngredients[i];
+        var input = document.getElementById('posUnitaireQty_' + i);
+        var qty = parseInt(input ? input.value : 0) || 0;
+        if (qty < 1) { alert('⚠️ La quantité pour "' + ing.nom + '" doit être au moins 1.'); return; }
+        if (qty > (ing.stockDisponible || 0)) {
+            alert('⚠️ Stock insuffisant pour "' + ing.nom + '" (max ' + ing.stockDisponible + ').');
+            return;
+        }
+        ingredientsChoisis.push({
+            nom: ing.nom,
+            idStock: ing.idStock,
+            quantite: qty,
+            unite: ing.unite
+        });
     }
 
+    // Ajouter au panier (le produit = 1 seul article)
     var pr = p.prixPromo && p.prixPromo > 0 ? p.prixPromo : p.prixVente;
     var ex = posCart.find(function(x){ return x.id===posCurrentProductId; });
     if (ex) {
-        if (p.stock !== undefined && (ex.quantite + qty) > p.stock) {
-            alert('⚠️ Stock insuffisant.');
-            return;
-        }
-        ex.quantite += qty;
+        ex.quantite += 1;
+        // Fusionner les ingrédients choisis (si déjà présents, additionner)
+        if (!ex.ingredientsChoisis) ex.ingredientsChoisis = [];
+        ingredientsChoisis.forEach(function(newIng) {
+            var existing = ex.ingredientsChoisis.find(function(ic){ return ic.idStock === newIng.idStock; });
+            if (existing) existing.quantite += newIng.quantite;
+            else ex.ingredientsChoisis.push(newIng);
+        });
     } else {
         posCart.push({
             id: p.id, nom: p.nom, prixUnitaire: pr, prixAchat: p.prixAchat || 0,
-            prixPromo: p.prixPromo || 0, prixVente: p.prixVente || 0, quantite: qty,
+            prixPromo: p.prixPromo || 0, prixVente: p.prixVente || 0, quantite: 1,
             categorie: p.categorie || '', imageBase64: p.imageBase64 || '',
-            sauces: [], interdits: [], epice: 'Normal', sel: 'Normal'
+            sauces: [], interdits: [], epice: 'Normal', sel: 'Normal',
+            ingredientsChoisis: ingredientsChoisis
         });
     }
     window.posCart = posCart;
 
-    decrementerIngredientsStockMulti(posCurrentProductId, [], qty);
+    // 🆕 Décrémenter stock des ingrédients :
+    // - Ingrédients en "unité" → décrémente de la quantité CHOISIE
+    // - Autres ingrédients → décrémente de la quantité RECETTE (×1)
+    decrementerIngredientsStockUnitaire(posCurrentProductId, ingredientsChoisis);
 
     if (typeof window.onProductAdded === 'function') window.onProductAdded(p.id);
 
@@ -948,34 +1007,33 @@ async function posConfirmUnitaire() {
     posSaveMultiCarts();
 }
 
-function decrementerIngredientsStockMulti(productId, ingredientsExclus, qtyMultiplier) {
-    qtyMultiplier = qtyMultiplier || 1;
+// Décrémente le stock : les ingrédients en "unité" avec la quantité CHOISIE, les autres avec la quantité RECETTE
+function decrementerIngredientsStockUnitaire(productId, ingredientsChoisis) {
     db.collection('products').doc(productId).get().then(function(doc) {
         if (!doc.exists) return;
         var ingredients = doc.data().ingredients || [];
         ingredients.forEach(function(ing) {
-            var isExcluded = (ingredientsExclus || []).some(function(excl) {
-                return excl === (ing.nom || '').toLowerCase().trim();
-            });
-            if (!isExcluded && ing.idStock) {
-                var quantite = (ing.quantite || 1) * qtyMultiplier;
-                db.collection('stock').doc(ing.idStock).get().then(function(stockDoc) {
-                    if (!stockDoc.exists) return;
-                    var stockData = stockDoc.data();
-                    var nouveauStock = Math.max(0, (stockData.quantite || 0) - quantite);
-                    db.collection('stock').doc(ing.idStock).update({
-                        quantite: nouveauStock,
-                        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-                    }).then(function() {
-                        var stockItem = allStockData.find(function(s){ return s.id===ing.idStock; });
-                        if (stockItem) {
-                            stockItem.quantite = nouveauStock;
-                            CacheDB.set('stock', ing.idStock, stockItem);
-                        }
-                        if (typeof renderStockTable === 'function') renderStockTable();
-                    });
-                }).catch(function(err){ console.error('❌ stock update:', err); });
-            }
+            if (!ing.idStock) return;
+            // Chercher si cet ingrédient a une quantité choisie (unitaire)
+            var chosen = (ingredientsChoisis || []).find(function(ic){ return ic.idStock === ing.idStock; });
+            var quantiteADecrementer = chosen ? chosen.quantite : (ing.quantite || 1);
+
+            db.collection('stock').doc(ing.idStock).get().then(function(stockDoc) {
+                if (!stockDoc.exists) return;
+                var stockData = stockDoc.data();
+                var nouveauStock = Math.max(0, (stockData.quantite || 0) - quantiteADecrementer);
+                db.collection('stock').doc(ing.idStock).update({
+                    quantite: nouveauStock,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                }).then(function() {
+                    var stockItem = allStockData.find(function(s){ return s.id===ing.idStock; });
+                    if (stockItem) {
+                        stockItem.quantite = nouveauStock;
+                        CacheDB.set('stock', ing.idStock, stockItem);
+                    }
+                    if (typeof renderStockTable === 'function') renderStockTable();
+                });
+            }).catch(function(err){ console.error('❌ stock update:', err); });
         });
     }).catch(function(err){ console.error('❌ product get:', err); });
 }
@@ -1080,6 +1138,11 @@ var it=posCart[k], opts='';
 if(it.interdits&&it.interdits.length) opts+=' <span style="color:#ef4444;font-size:0.5rem;">🚫'+escapeHtml(it.interdits.join(','))+'</span>';
 if(it.epice&&it.epice!=='Normal') opts+=' <span style="color:#d97706;font-size:0.5rem;">🌶️'+escapeHtml(it.epice)+'</span>';
 if(it.sel&&it.sel!=='Normal') opts+=' <span style="color:#4f46e5;font-size:0.5rem;">🧂'+escapeHtml(it.sel)+'</span>';
+// 🆕 Afficher les ingrédients choisis (recette unitaire)
+if(it.ingredientsChoisis && it.ingredientsChoisis.length > 0) {
+    var ingsText = it.ingredientsChoisis.map(function(ic){ return ic.quantite + ' ' + ic.nom; }).join(', ');
+    opts += ' <span style="color:#2563EB;font-size:0.55rem;font-weight:700;">🧪 ' + escapeHtml(ingsText) + '</span>';
+}
 var btnSize = isMobile ? '28px' : '24px';
 var fontSize = isMobile ? '0.6rem' : '0.5rem';
 var qtySize = isMobile ? '0.8rem' : '0.65rem';
@@ -1229,6 +1292,11 @@ var it=posCart[k], opts='';
 if(it.interdits&&it.interdits.length) opts+=' <span style="color:#ef4444;font-size:0.55rem;">🚫'+escapeHtml(it.interdits.join(','))+'</span>';
 if(it.epice&&it.epice!=='Normal') opts+=' <span style="color:#d97706;font-size:0.55rem;">🌶️'+escapeHtml(it.epice)+'</span>';
 if(it.sel&&it.sel!=='Normal') opts+=' <span style="color:#4f46e5;font-size:0.55rem;">🧂'+escapeHtml(it.sel)+'</span>';
+// 🆕 Afficher les ingrédients choisis
+if(it.ingredientsChoisis && it.ingredientsChoisis.length > 0) {
+    var ingsText = it.ingredientsChoisis.map(function(ic){ return ic.quantite + ' ' + ic.nom; }).join(', ');
+    opts += ' <span style="color:#2563EB;font-size:0.65rem;font-weight:700;">🧪 ' + escapeHtml(ingsText) + '</span>';
+}
 var btnSize = isMobile ? '30px' : '28px';
 var fontSize = isMobile ? '0.65rem' : '0.7rem';
 var qtySize = isMobile ? '0.9rem' : '0.95rem';
@@ -1895,12 +1963,12 @@ window.posChargerToutesDonneesPaniers = posChargerToutesDonneesPaniers;
 window.posAjouterNouveauClient = posAjouterNouveauClient;
 window.posConfirmerAjoutClient = posConfirmerAjoutClient;
 
-// 🆕 Recette unitaire
-window.posIsProduitUnitaire = posIsProduitUnitaire;
+// 🆕 Recette unitaire (v32 — demander "Combien de [ingrédient] ?")
+window.posGetIngredientsUnites = posGetIngredientsUnites;
 window.posOpenUnitaireModal = posOpenUnitaireModal;
-window.posUpdateUnitaireQty = posUpdateUnitaireQty;
+window.posUpdateUnitaireIngQty = posUpdateUnitaireIngQty;
 window.posConfirmUnitaire = posConfirmUnitaire;
-window.decrementerIngredientsStockMulti = decrementerIngredientsStockMulti;
+window.decrementerIngredientsStockUnitaire = decrementerIngredientsStockUnitaire;
 
 // ===== NOUVEAUX EXPORTS : Commandes Tables (Menu Tactile) =====
 window.posChargerCommandesTables = posChargerCommandesTables;
@@ -1917,10 +1985,11 @@ window.posUpdateTablesBadge = posUpdateTablesBadge;
 window.posFormatHeure = posFormatHeure;
 window.posFormatDateHeure = posFormatDateHeure;
 
-console.log('🚀 E-SOLUTION - POS chargé (v31)');
-console.log('✅ Cartes produits modernes & responsive (3 col mobile / 4 tablette / auto-fill desktop)');
-console.log('✅ Recette unitaire : modal "Combien d\'unités ?" si AU MOINS UN ingrédient en "unité"');
+console.log('🚀 E-SOLUTION - POS chargé (v32)');
+console.log('✅ Cartes produits modernes & responsive');
+console.log('✅ Recette unitaire : demande "Combien de [ingrédient] ?" pour chaque ingrédient en "unité"');
 console.log('✅ Design 2026 complet');
+
 
 // ==================== 🎨 BLOC STYLE 2026 ====================
 (function injectPosDesign2026() {
